@@ -2,10 +2,10 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
-<script>window.CP=function(n){try{return window.Capacitor&&Capacitor.isPluginAvailable&&Capacitor.isPluginAvailable(n)?Capacitor.registerPlugin(n):null}catch(e){return null}};</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>حسابینو | مدیریت مالی</title>
-<meta name="description" content="مدیریت مالی شخصی و مغازه؛ آفلاین و خصوصی"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png" type="image/png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0b1220"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="حسابینو"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="icon-192.png"><meta name="theme-color" content="#0b1220">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap">
 <style>
 :root{--bg1:#d9e9ff;--bg2:#eef5ff;--g:rgba(255,255,255,.62);--gl:rgba(255,255,255,.85);--tx:#102244;--mu:#5d7194;--pr:#1d6df2;--gr:#0fa968;--rd:#ef4466;--or:#f59e0b;--sh:0 10px 30px rgba(30,90,200,.12);--hero1:#0a3585;--hero2:#1f6df0}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#06132b;--bg2:#0a1e3f;--g:rgba(20,40,80,.55);--gl:rgba(120,170,255,.16);--tx:#e8f0ff;--mu:#8ea6cf;--sh:0 10px 30px rgba(0,0,0,.35);--hero1:#072a6b;--hero2:#1858d0}}
@@ -113,14 +113,6 @@ html[data-acc="green"] body{background:radial-gradient(900px 500px at 90% -5%,rg
 html[data-acc="green"] .fab{background:radial-gradient(circle at 35% 30%,#3ddc9a,#0f9d6e 70%);box-shadow:0 10px 25px rgba(15,157,110,.5),0 0 0 6px var(--bg2)}
 html[data-acc="green"] .btn,html[data-acc="green"] .av{background:linear-gradient(160deg,#0f9d6e,#3bc79a)}
 .st svg{width:14px;height:14px;vertical-align:-2px}html[data-acc="green"] .nb button.on{background:rgba(15,157,110,.16)}
-.app,.sheet{overflow-wrap:anywhere}.sheet{overflow-x:hidden}.item .m,.row span,.row b{min-width:0}
-</style>
-<style>
-.ai-home{display:flex;align-items:center;gap:12px;width:100%;text-align:right;border:1px solid rgba(52,117,235,.24);border-radius:20px;padding:12px;margin:12px 0;background:var(--g);color:var(--tx);cursor:pointer}
-.ai-home img{width:76px;height:76px;flex-shrink:0}.ai-home span{display:grid;gap:5px}.ai-home small{color:var(--mu);line-height:1.8}.ai-home em{color:var(--pr);font-style:normal;font-weight:700;font-size:12px}
-.ai-intro{display:flex;align-items:center;gap:10px;border-radius:16px;padding:12px;margin:12px 0}.ai-intro img{width:78px;height:78px}.ai-intro p{font-size:13px;line-height:1.9;margin:4px 0}
-.ai-quick{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.ai-quick button{font-size:12px}.ai-result{padding:14px;border-radius:14px;line-height:2;margin-top:12px;min-height:64px}
-@media(prefers-reduced-motion:reduce){.ai-home,.ai-intro{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -147,7 +139,7 @@ const D=(off=0)=>{const d=new Date();d.setDate(d.getDate()+off);return d.toLocal
 const dt=s=>new Date(s+'T12:00:00');
 const jf=(s,o)=>{const f=new Intl.DateTimeFormat('fa-IR-u-ca-persian',o),p=f.formatToParts(dt(s)),g=t=>(p.find(x=>x.type===t)||{}).value,a=[g('weekday'),g('day'),g('month'),g('year')].filter(Boolean);return a.length?a.join(' '):f.format(dt(s))};
 const mk=s=>{const p=new Intl.DateTimeFormat('en-u-ca-persian-nu-latn',{year:'numeric',month:'numeric'}).formatToParts(dt(s));return p.find(x=>x.type==='year').value+'-'+p.find(x=>x.type==='month').value};
-const dig=s=>String(s).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776).replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/\D/g,'').slice(0,13);
+const dig=s=>String(s).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776).replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/\D/g,'');
 let id=0;const T=(k,t,a,d)=>({id:++id+Date.now(),k,t,a,d});
 function seed(){return{hide:false,theme:'',tx:[
 T('inc','فروش و تعمیرات',12400000,D(-3)),T('inc','فروش وی‌پی‌ان',6500000,D(-1)),
@@ -157,8 +149,8 @@ T('debt','مشتری: آقای رضایی',1800000,D(-5)),T('debt','مشتری: 
 T('sav','صندوق اضطراری',3000000,D(-6)),
 T('inc','حقوق ماه قبل',18300000,D(-34)),T('exp','هزینه‌های ماه قبل',11000000,D(-33))]}}
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!S||!S.tx)S={tx:[]};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('ذخیره نشد؛ حافظه‌ی دستگاه پر است')}};
+if(!S||!S.tx)S={hide:false,theme:'',tx:[]};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let cur=mk(D());
 const $=q=>document.querySelector(q);
 const sum=(k,m)=>S.tx.filter(x=>x.k===k&&(!m||mk(x.d)===m)).reduce((a,x)=>a+x.a,0);
@@ -182,56 +174,42 @@ const CATS=['قطعه و تجهیزات','اجاره','حمل و نقل','حقو
 const catsel=()=>'<select class="f" id="fc">'+CATS.map(c=>'<option>'+c+'</option>').join('')+'</select>';
 function toast(m){let t=$('#ts');if(!t){t=document.createElement('div');t.id='ts';t.style.cssText='position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:40;padding:10px 18px;border-radius:16px;background:var(--tx);color:var(--bg2);font-size:13px;transition:opacity .3s;opacity:0;pointer-events:none';document.body.append(t)}t.textContent=m;t.style.opacity=1;clearTimeout(t._t);t._t=setTimeout(()=>t.style.opacity=0,1600)}
 function jfix(){const y=+$('#jy').value,m=+$('#jm').value,ds=$('#jd'),mx=m<=6?31:m<12?30:(jp(iso(j2g(y,12,30))).join()===[y,12,30].join()?30:29);[...ds.options].forEach(o=>o.hidden=o.disabled=+o.value>mx);if(+ds.value>mx)ds.value=mx}
-
-/* V30: deterministic offline financial assistant. No external API, no invented data. */
-function aiStats(m=cur){
- const tx=S.tx.filter(x=>x&&x.d&&mk(x.d)===m);
- const total=k=>tx.filter(x=>x.k===k).reduce((n,x)=>n+(Number(x.a)||0),0);
- const inc=total('inc'),exp=total('exp'),prev=sum('exp',m===cur?prevKey():m);
- const categories={};tx.filter(x=>x.k==='exp').forEach(x=>{const k=x.cat||'سایر';categories[k]=(categories[k]||0)+(Number(x.a)||0)});
- return {inc,exp,net:inc-exp,prev,count:tx.filter(x=>['inc','exp'].includes(x.k)).length,
- categories,budget:Number(S.bud)||0,month:m};
+function aiDailyItems(){
+ const inc=sum('inc',cur), exp=sum('exp',cur), net=inc-exp;
+ const savings=sum('sav',cur);
+ const due=S.tx.filter(x=>x.k==='ins'&&x.d>=D()&&x.d<=D(7)).sort((a,b)=>a.d.localeCompare(b.d));
+ const top=S.tx.filter(x=>x.k==='exp'&&mk(x.d)===cur).sort((a,b)=>b.a-a.a)[0];
+ const items=[];
+ if(!S.tx.length || (!inc&&!exp)) items.push('برای پیشنهاد دقیق‌تر، درآمد و هزینه‌های واقعی خود را ثبت کنید؛ فعلاً اطلاعات کافی برای تحلیل این ماه وجود ندارد.');
+ if(due.length) items.push(`برنامه‌ریزی سررسید: تا ۷ روز آینده ${due.length.toLocaleString('fa-IR')} قسط دارید. مبلغ آن‌ها را با موجودی حساب‌ها مقایسه کنید.`);
+ if(inc>0&&exp>inc) items.push(`هشدار بودجه: هزینه‌های این ماه ${fa(exp-inc)} تومان بیشتر از درآمد ثبت‌شده است. خریدهای غیرضروری را موقتاً بررسی کنید.`);
+ else if(inc>0&&net>=0) items.push(`مانده ثبت‌شده این ماه ${fa(net)} تومان است. اگر هزینه‌های ضروری پرداخت شده‌اند، بخشی از این مبلغ را به هدف پس‌انداز اختصاص دهید.`);
+ if(inc>0&&exp/inc>=.8) items.push(`هزینه‌ها به ${Math.round(exp/inc*100).toLocaleString('fa-IR')}٪ درآمد این ماه رسیده‌اند. یک سقف مشخص برای مخارج باقی‌مانده ماه تعیین کنید.`);
+ if(top) items.push(`بزرگ‌ترین هزینه ثبت‌شده این ماه «${esc(top.t)}» به مبلغ ${fa(top.a)} تومان است. بررسی کنید آیا امکان کاهش یا زمان‌بندی بهتر آن وجود دارد.`);
+ if(savings>0) items.push(`پس‌انداز ثبت‌شده این ماه ${fa(savings)} تومان است. برای پیگیری بهتر، هدف ماهانه مشخص کنید و میزان پیشرفت را مرتب بررسی کنید.`);
+ const expItems=S.tx.filter(x=>x.k==='exp'&&mk(x.d)===cur);
+ if(expItems.length>=3){const cats={};expItems.forEach(x=>{const c=x.cat||'سایر';cats[c]=(cats[c]||0)+x.a});const topCat=Object.entries(cats).sort((a,b)=>b[1]-a[1])[0];if(topCat)items.push(`دسته «${esc(topCat[0])}» بیشترین سهم هزینه‌های ثبت‌شده را دارد (${fa(topCat[1])} تومان). برای صرفه‌جویی، ابتدا همین دسته را بررسی کنید.`)}
+ items.push('پیشنهاد ساده امروز: پیش از خرید غیرضروری، آن را در فهرست هزینه‌ها ثبت کنید و ۲۴ ساعت برای تصمیم‌گیری صبر کنید.');
+ items.push('برای داشتن تصویر دقیق‌تر از وضعیت مالی، تراکنش‌های امروز را ثبت و رسیدها را نگه‌داری کنید.');
+ return [...new Set(items)];
 }
-function aiInsight(){
- const a=aiStats(),top=Object.entries(a.categories).sort((x,y)=>y[1]-x[1])[0];
- if(!a.count)return {mood:'welcome',message:'هنوز درآمد یا هزینه‌ای در این ماه ثبت نشده؛ با اولین تراکنش شروع کنیم.'};
- if(a.exp>a.inc)return {mood:'thoughtful',message:'هزینه‌های ثبت‌شده این ماه از درآمد بیشتر است. بهتر است جزئیات مخارج را بررسی کنیم.'};
- if(a.budget&&a.exp>=a.budget)return {mood:'alert',message:'هزینه‌های ثبت‌شده به سقف بودجه ماهانه رسیده است.'};
- if(a.prev>0&&a.exp>a.prev*1.3)return {mood:'alert',message:'هزینه ثبت‌شده این ماه بیش از ۳۰٪ از ماه قبل بیشتر است؛ مقایسه را با توجه به روزهای سپری‌شده انجام بده.'};
- if(a.net>0)return {mood:'happy',message:'تا اینجای ماه درآمد ثبت‌شده بیشتر از هزینه بوده است.'};
- return {mood:'calm',message:'درآمد و هزینه ثبت‌شده این ماه برابر است.'};
+function aiDailyCard(){
+ const today=D(); const list=aiDailyItems();
+ if(!S.aiDay||S.aiDay.date!==today){S.aiDay={date:today,index:0};save();}
+ const idx=((S.aiDay.index||0)%list.length+list.length)%list.length;
+ return `<section class="item g" style="display:block;margin:12px 0;padding:14px;border:1px solid rgba(47,111,228,.22);background:linear-gradient(135deg,rgba(47,111,228,.10),rgba(124,92,240,.07))">
+ <div class="row" style="align-items:center;gap:10px"><div class="ic" style="background:rgba(47,111,228,.15);font-size:20px">✦</div><div class="m"><b>دستیار هوشمند حسابینو</b><small>پیشنهاد روزانه · آفلاین و رایگان</small></div><span class="pill">${(idx+1).toLocaleString('fa-IR')} از ${list.length.toLocaleString('fa-IR')}</span></div>
+ <p style="font-size:13px;line-height:2;margin:12px 0;color:var(--tx)">${list[idx]}</p>
+ <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn s" data-a="aiNext" style="flex:1">پیشنهاد بعدی ↻</button><button class="btn s" data-a="ana" style="flex:1;background:var(--pr)">تحلیل مالی</button></div>
+ <small style="display:block;color:var(--mu);font-size:10px;margin-top:8px">پیشنهادها بر اساس اطلاعات ثبت‌شده در همین دستگاه تولید می‌شوند؛ جایگزین مشاوره مالی تخصصی نیستند.</small></section>`;
 }
-function aiAnswer(q){
- const a=aiStats(),t=q.trim().replace(/[ي]/g,'ی').replace(/[ك]/g,'ک');
- if(!t)return 'یک سؤال درباره درآمد، هزینه، بودجه، پس‌انداز یا وضعیت ماه جاری بنویس.';
- if(!a.count)return 'هنوز تراکنش درآمد یا هزینه‌ای برای ماه انتخابی ثبت نشده است. پس از ثبت اطلاعات، می‌توانم آن‌ها را تحلیل کنم.';
- if(/بودجه|سقف/.test(t))return a.budget?`بودجه ماهانه ${fa(a.budget)} تومان است؛ ${fa(a.exp)} تومان هزینه ثبت شده و ${fa(Math.max(0,a.budget-a.exp))} تومان از بودجه باقی مانده است.${a.exp>a.budget?' هزینه از سقف بودجه عبور کرده است.':''}`:'هنوز بودجه ماهانه تعیین نشده است. از تنظیمات می‌توانی بودجه را مشخص کنی.';
- if(/دسته|بیشتر|بالاترین|خرج/.test(t)){const top=Object.entries(a.categories).sort((x,y)=>y[1]-x[1])[0];return top?`بیشترین هزینه دسته‌بندی‌شده این ماه مربوط به «${top[0]}» با ${fa(top[1])} تومان است. کل هزینه ثبت‌شده ${fa(a.exp)} تومان است.`:'هزینه دسته‌بندی‌شده‌ای در این ماه ثبت نشده است.'}
- if(/ماه قبل|مقایسه|روند/.test(t)){const pi=sum('inc',prevKey()),pe=sum('exp',prevKey());return `ماه انتخابی: درآمد ${fa(a.inc)} و هزینه ${fa(a.exp)} تومان. ماه قبل از ماه جاری: درآمد ${fa(pi)} و هزینه ${fa(pe)} تومان. توجه: ماه جاری ممکن است هنوز کامل نشده باشد.`}
- if(/پس‌انداز|مازاد|سود|مانده/.test(t))return `تفاضل درآمد و هزینه ثبت‌شده در ماه انتخابی ${fa(a.net)} تومان است. این عدد موجودی بانکی یا سود قطعی کسب‌وکار نیست و اقساط، طلب‌ها و انتقال داخلی در آن دوباره‌شماری نشده‌اند.`;
- if(/درآمد/.test(t))return `مجموع درآمد ثبت‌شده در ماه انتخابی ${fa(a.inc)} تومان است.`;
- if(/هزینه/.test(t))return `مجموع هزینه ثبت‌شده در ماه انتخابی ${fa(a.exp)} تومان است.`;
- return `خلاصه ماه انتخابی: درآمد ${fa(a.inc)}، هزینه ${fa(a.exp)} و مازاد ${fa(a.net)} تومان. می‌توانی درباره «بودجه»، «بیشترین خرج»، «مقایسه ماه قبل» یا «پس‌انداز» بپرسی.`;
-}
-function aiPanel(){
- const a=aiStats(),i=aiInsight();
- open(`<h2>دستیار هوشمند داخلی حسابینو</h2><p class="empty" style="padding:5px 0">تحلیل آفلاین و مبتنی بر قوانین؛ بدون ارسال اطلاعات به اینترنت. این بخش مدل زبانی آنلاین نیست و توصیه مالی قطعی ارائه نمی‌کند.</p><div class="ai-intro g"><img src="mascot.svg" alt="شخصیت حسابینو"><div><b>تحلیل ماه انتخابی</b><p>${i.message}</p></div></div><div class="ai-quick"><button class="btn s" data-ai-q="بودجه من چطور است؟">بودجه</button><button class="btn s" data-ai-q="بیشترین خرج من چیست؟">بیشترین خرج</button><button class="btn s" data-ai-q="مقایسه ماه قبل">مقایسه ماه قبل</button><button class="btn s" data-ai-q="مازاد این ماه">مازاد</button></div><label for="ai-question">سؤال مالی خودت</label><div class="row" style="gap:8px"><input class="f" id="ai-question" maxlength="180" placeholder="مثلاً این ماه چقدر خرج کردم؟" style="flex:1;min-width:0"><button class="btn s" data-ai-send="1">بپرس</button></div><div id="ai-result" class="ai-result g" role="status" aria-live="polite">برای شروع یکی از سؤال‌های بالا را انتخاب کن.</div><small>مبالغ به تومان هستند؛ پاسخ‌ها فقط از داده‌های ثبت‌شده محاسبه می‌شوند.</small>`);
-}
-document.addEventListener('click',e=>{
- const openButton=e.target.closest('[data-ai-open]');
- if(openButton){aiPanel();return}
- const q=e.target.closest('[data-ai-q]');if(q){const v=document.querySelector('#ai-question');if(v)v.value=q.dataset.aiQ;const r=document.querySelector('#ai-result');if(r)r.textContent=aiAnswer(q.dataset.aiQ);return}
- if(e.target.closest('[data-ai-send]')){const r=document.querySelector('#ai-result'),v=document.querySelector('#ai-question');if(r&&v)r.textContent=aiAnswer(v.value)}
-});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='ai-question'){e.preventDefault();const r=document.querySelector('#ai-result');if(r)r.textContent=aiAnswer(e.target.value)}});
-
 function render(){
 const inc=sum('inc',cur),exp=sum('exp',cur),ins=sum('ins',cur),debt=S.tx.filter(x=>x.k==='debt'&&x.s<0).reduce((a,x)=>a+x.a-(x.paid||0),0);
 const bal=sum('inc')-sum('exp')+(S.ba||[]).reduce((s,a)=>s+(a.open||0),0);const col=S.tx.filter(x=>x.k==='col'),net=col.reduce((a,x)=>a+x.a*(x.s||1),0);
 const pi=sum('inc',prevKey());const ch=pi?((inc-pi)/pi*100):null;
 const base=S.bud||inc,pct=base?Math.min(100,Math.round(exp/base*100)):0;
 const up=S.tx.filter(x=>x.k==='ins'&&x.d>=D()).sort((a,b)=>a.d<b.d?-1:1).slice(0,3);
-const tiles=[['add','inc','inc','درآمد','ثبت درآمد','سریع','rgba(15,169,104,.15)','#0fa968'],['add','exp','exp','هزینه','ثبت هزینه','سریع','rgba(239,68,102,.15)','#ef4466'],['list','ins','cal','اقساط','اقساط',S.tx.filter(x=>x.k==='ins').length.toLocaleString('fa-IR')+' مورد','rgba(29,109,242,.15)','#1d6df2'],['list','debt','users','بدهی','بدهی و طلب','مشتری‌ها','rgba(245,158,11,.18)','#f59e0b'],['v:day','','clock','حساب روزانه','حساب روزانه',(typeof dsub==='function'?dsub():'امروز'),'rgba(47,111,228,.15)','#2f6fe4'],['v:bank','','bank','حساب بانکی','حساب بانکی',(S.ba||[]).length.toLocaleString('fa-IR')+' حساب','rgba(29,109,242,.15)','#1d6df2'],['v:chq','','chq','چک‌ها','چک‌ها',(S.ck||[]).filter(x=>x.st==='open').length.toLocaleString('fa-IR')+' باز','rgba(124,92,240,.15)','#7c5cf0'],['v:more','','more','بیشتر','بیشتر','همه امکانات','rgba(100,116,139,.15)','#64748b']];
+const tiles=[['add','inc','inc','درآمد','ثبت درآمد','سریع','rgba(15,169,104,.15)','#0fa968'],['add','exp','exp','هزینه','ثبت هزینه','سریع','rgba(239,68,102,.15)','#ef4466'],['list','ins','cal','اقساط','اقساط',S.tx.filter(x=>x.k==='ins').length.toLocaleString('fa-IR')+' مورد','rgba(29,109,242,.15)','#1d6df2'],['list','debt','users','بدهی','بدهی و طلب','مشتری‌ها','rgba(245,158,11,.18)','#f59e0b'],['v:day','','clock','حساب روزانه','حساب روزانه','امروز','rgba(47,111,228,.15)','#2f6fe4'],['v:bank','','bank','حساب بانکی','حساب بانکی',(S.ba||[]).length.toLocaleString('fa-IR')+' حساب','rgba(29,109,242,.15)','#1d6df2'],['v:chq','','chq','چک‌ها','چک‌ها',(S.ck||[]).filter(x=>x.st==='open').length.toLocaleString('fa-IR')+' باز','rgba(124,92,240,.15)','#7c5cf0'],['v:more','','more','بیشتر','بیشتر','همه امکانات','rgba(100,116,139,.15)','#64748b']];
 $('#app').innerHTML=`
 <header><div class="brand"><img class="logo" src="icon-192.png" alt=""><div><h1>حسابینو</h1><div class="dt">${jf(D(),{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</div></div></div>
 <button class="ib g" data-a="hide" aria-label="نمایش یا مخفی کردن مبلغ">${ic2(S.hide?'eyeoff':'eye','currentColor')}</button>
@@ -246,8 +224,7 @@ ${ch===null?'':`<div class="chg">${ch>=0?'<span class="up">▲':'<span class="dn
 <div class="st"><span class="dn">▼</span> <span>هزینه‌ها</span><b>${mask(fa(exp))}</b><i>تومان</i></div>
 <div class="st"><span>${ic2('cal','#fff')}</span> <span>اقساط</span><b>${mask(fa(ins))}</b><i>تومان</i></div>
 <div class="st"><span>${ic2('users','#fff')}</span> <span>بدهی‌ها</span><b>${mask(fa(debt))}</b><i>تومان</i></div></div></section>
-<button class="ai-home g" data-ai-open="1"><img src="mascot.svg" alt=""><span><b>دستیار هوشمند حسابینو</b><small>${aiInsight().message}</small><em>تحلیل مالی من ‹</em></span></button>
-${typeof pxTile==='function'?pxTile():''}<div class="tiles">${tiles.map(t=>`<button class="tile g" ${t[0][1]===':'?'data-v="'+t[0].slice(2)+'"':'data-a="'+t[0]+'"'} data-k="${t[1]}"><div class="ti" style="background:${t[6]}">${ic2(t[2],t[7])}</div><b>${t[4]}</b><small style="color:${t[7]}">${t[5]}</small></button>`).join('')}</div>
+${typeof pxTile==='function'?pxTile():''}${aiDailyCard()}<div class="tiles">${tiles.map(t=>`<button class="tile g" ${t[0][1]===':'?'data-v="'+t[0].slice(2)+'"':'data-a="'+t[0]+'"'} data-k="${t[1]}"><div class="ti" style="background:${t[6]}">${ic2(t[2],t[7])}</div><b>${t[4]}</b><small style="color:${t[7]}">${t[5]}</small></button>`).join('')}</div>
 
 <div class="sum g"><h3>📊 خلاصه این ماه</h3><div class="sm"><div class="l"><div class="r"><span><i style="background:var(--gr)"></i>درآمد</span><b style="color:var(--gr)">${mask(fa(inc))}</b></div><div class="r"><span><i style="background:var(--rd)"></i>هزینه</span><b style="color:var(--rd)">${mask(fa(exp))}</b></div><div class="r"><span><i style="background:var(--pr)"></i>مانده</span><b style="color:var(--pr)">${mask(fa(inc-exp))}</b></div></div><div class="rg"><svg viewBox="0 0 100 100"><defs><linearGradient id="rgd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${pct>80?'#ff8aa0':'#22d3a0'}"/><stop offset="1" style="stop-color:${pct>80?'#ef4466':'var(--pr)'}"/></linearGradient></defs><circle cx="50" cy="50" r="40" fill="none" stroke="var(--gl)" stroke-width="11"/><circle cx="50" cy="50" r="40" fill="none" stroke="url(#rgd)" stroke-width="${pct?11:0}" stroke-linecap="round" stroke-dasharray="${pct*2.513} 251.3"/></svg><div>${pct.toLocaleString('fa-IR')}٪<small>${S.bud?'از بودجه':'هزینه از درآمد'}</small></div></div></div></div>${chart()}
 <div class="up-h"><h3>🗓️ اقساط نزدیک</h3><button class="link" data-a="list" data-k="ins">مشاهده همه ‹</button></div>
@@ -255,7 +232,7 @@ ${up.length?up.map(x=>item(x,true)).join(''):'<div class="empty g">قسط نزد
 $('#mon').onchange=e=>{cur=e.target.value;render()}}
 function item(x,ro){const k=K[x.k],dl=Math.round((dt(x.d)-dt(D()))/864e5);
 const tag=x.k==='ins'&&dl>=0?`<span class="tag">${dl?dl.toLocaleString('fa-IR')+' روز مانده':'امروز'}</span>`:'';
-return `<div class="item g">${x.bk&&BK[x.bk]?bb(x.bk):`<div class="ic" style="background:${k.bg}">${ic2(k.e,k.c)}</div>`}<div class="m"><b>${esc(x.k==='col'&&x.w?x.w:x.t)}</b><small>${x.k==='col'?(x.s<0?'بدهی به همکار':'طلب از همکار'):k.n} - ${jf(x.d,{day:'numeric',month:'long'})}</small>${x.nt?'<br><small style="color:var(--mu)">'+esc(x.nt)+'</small>':''}</div>
+return `<div class="item g">${x.bk&&BK[x.bk]?bb(x.bk):`<div class="ic" style="background:${k.bg}">${ic2(k.e,k.c)}</div>`}<div class="m"><b>${esc(x.k==='col'&&x.w?x.w:x.t)}</b><small>${x.k==='col'?(x.s<0?'بدهی به همکار':'طلب از همکار'):k.n} - ${jf(x.d,{day:'numeric',month:'long'})}</small></div>
 <div class="a"><b style="color:${x.k==='col'?(x.s<0?'var(--rd)':'var(--gr)'):k.c}">${mask(fa(x.a))}</b>${tag}</div>
 ${ro?'':`${x.k==='ins'?`<button class="btn s" data-a="pay" data-i="${x.id}">پرداخت شد</button>`:''}${x.sid?'':`<button class="x" style="color:var(--pr)" data-a="edit" data-i="${x.id}" aria-label="ویرایش">✎</button>`}<button class="x" data-a="del" data-i="${x.id}" aria-label="حذف">✕</button>`}</div>`}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -264,7 +241,7 @@ function close(){$('#sh').classList.remove('o');$('#ov').classList.remove('o')}
 function addSheet(k,x){x=x||{};if(k==='ins'&&!x.id)return insSheet();if(k==='debt')return debtForm(x.id?x:null);const tabs=['inc','exp','ins','debt','sav','col'];
 open(`<h2>${x.id?'ویرایش':'ثبت جدید'}</h2>${x.id?'':`<div class="tabs">${tabs.map(t=>`<button class="${t===k?'on':''}" data-a="add" data-k="${t}">${K[t].n}</button>`).join('')}</div>`}
 <input class="f" id="ft" value="${esc(x.t||'')}" placeholder="${K[k].p}" maxlength="60" aria-label="عنوان">${k==='col'?`<input class="f" id="fw" value="${esc(x.w||'')}" placeholder="شرح کار یا تعمیر، مثلاً تعویض LCD"><input class="f" id="fp" inputmode="numeric" value="${x.ph||''}" placeholder="شماره همکار (اختیاری، برای واتساپ)">`:''}
-<input class="f" id="fa" inputmode="numeric" placeholder="مبلغ (تومان)" aria-label="مبلغ" value="${x.a||''}">${(k==='inc'||k==='exp')&&typeof accSel==='function'?accSel(x):''}${k==='exp'?catsel():''}${(k==='inc'||k==='exp')?`<input class="f" id="fn" value="${esc(x.nt||'')}" placeholder="یادداشت (اختیاری)" maxlength="300" aria-label="یادداشت">`:''}${k==='col'?'<select class="f" id="fs"><option value="1">همکار به من بدهکار است</option><option value="-1">من به همکار بدهکارم</option></select>':''}
+<input class="f" id="fa" inputmode="numeric" placeholder="مبلغ (تومان)" aria-label="مبلغ" value="${x.a||''}">${(k==='inc'||k==='exp')&&typeof accSel==='function'?accSel(x):''}${k==='exp'?catsel():''}${k==='col'?'<select class="f" id="fs"><option value="1">همکار به من بدهکار است</option><option value="-1">من به همکار بدهکارم</option></select>':''}
 ${jsel(x.d||D(),k==='ins'?'تاریخ سررسید':'تاریخ')}
 <button class="btn" data-a="save" data-k="${k}" data-i="${x.id||''}">ذخیره ${K[k].n}</button>`)}
 let LK='all';function listSheet(k){LK=k;if(k==='col')return colSheet();if(k==='debt')return debtSheet();if(k==='day')return daySheet();if(k==='bank')return bankSheet();const l=S.tx.filter(x=>k==='all'||x.k===k).sort((a,b)=>k==='ins'?(a.d<b.d?-1:1):(a.d<b.d?1:-1));
@@ -279,7 +256,7 @@ if(r<0)L.push('هزینه‌ها از درآمد بیشتر شده؛ هزینه�
 if(top)L.push(`بزرگ‌ترین هزینه: ${esc(top.t)} (${fa(top.a)} تومان).`);
 const dueSoon=S.tx.filter(x=>x.k==='ins'&&x.d>=D()&&x.d<=D(7));if(dueSoon.length)L.push(`${dueSoon.length.toLocaleString('fa-IR')} قسط تا هفت روز آینده سررسید دارد.`);
 open(`<h2>تحلیل مالی</h2>${L.map(t=>`<div class="item g">${t}</div>`).join('')}`)}
-function setSheet(){open(`<h2>تنظیمات</h2>${typeof appearanceRow==='function'?appearanceRow():''}<div class="set g"><span>داده‌ی نمونه (فقط وقتی برنامه خالی است)</span><button class="btn s" data-v="seed">بارگذاری</button></div><div class="set g"><span>پشتیبان‌گیری و قفل</span><button class="btn s" data-v="bkp">باز کردن</button></div><div class="set g" style="display:block"><b>مشخصات فاکتور</b><input class="f" id="sn" value="${esc(shop().n)}" style="margin:8px 0"><input class="f" id="sa" value="${esc(shop().a)}"><button class="btn s" data-v="shop">ذخیره</button></div>
+function setSheet(){open(`<h2>تنظیمات</h2>${typeof appearanceRow==='function'?appearanceRow():''}<div class="set g"><span>پشتیبان‌گیری و قفل</span><button class="btn s" data-v="bkp">باز کردن</button></div><div class="set g" style="display:block"><b>مشخصات فاکتور</b><input class="f" id="sn" value="${esc(shop().n)}" style="margin:8px 0"><input class="f" id="sa" value="${esc(shop().a)}"><button class="btn s" data-v="shop">ذخیره</button></div>
 <div class="set g" style="display:block"><b>بودجه ماهانه (تومان)</b><input class="f" id="bd" inputmode="numeric" placeholder="${S.bud?fa(S.bud):'مثلاً ۳۰۰۰۰۰۰۰'}" style="margin:8px 0"><button class="btn s" data-a="bud">ذخیره بودجه</button></div>
 <div class="set g"><span>پوسته تیره</span><button class="btn s" data-a="dark">تغییر</button></div>
 <div class="set g"><span>پاک‌کردن داده‌های نمونه و شروع از صفر</span><button class="btn s" data-a="clear" style="background:var(--rd)">پاک کن</button></div>
@@ -287,12 +264,13 @@ function setSheet(){open(`<h2>تنظیمات</h2>${typeof appearanceRow==='funct
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b){if(e.target.id==='ov')close();return}
 const a=b.dataset.a,k=b.dataset.k,i=b.dataset.i;
 if(a==='home'){close();scrollTo({top:0,behavior:'smooth'})}
+else if(a==='aiNext'){const list=aiDailyItems();S.aiDay=S.aiDay&&S.aiDay.date===D()?S.aiDay:{date:D(),index:0};S.aiDay.index=((S.aiDay.index||0)+1)%list.length;save();render()}
 else if(a==='add')addSheet(k||'exp');else if(a==='list')listSheet(k);else if(a==='rep')repSheet();else if(a==='ana')anaSheet();else if(a==='set')setSheet();
 else if(a==='hide'){S.hide=!S.hide;save();render()}
 else if(a==='dark'){const d=document.documentElement.dataset.theme==='dark'||(!S.theme&&matchMedia('(prefers-color-scheme:dark)').matches);S.theme=d?'light':'dark';theme();save()}
 else if(a==='save'){const t=$('#ft').value.trim(),n=+dig($('#fa').value),[jy,jm,jd]=['#jy','#jm','#jd'].map(q=>+$(q).value),g=j2g(jy,jm,jd),d=g[0]+'-'+String(g[1]).padStart(2,'0')+'-'+String(g[2]).padStart(2,'0'),ok=jp(d).join()===[jy,jm,jd].join();
 if(!ok){$('#jd').style.outline='2px solid var(--rd)';return}if(!t||!n){$('#ft').style.borderColor=t?'':'var(--rd)';$('#fa').style.borderColor=n?'':'var(--rd)';return}
-const ed=i&&S.tx.find(z=>z.id==i),nx=ed||T(k,t,n,d);if(ed){ed.t=t;ed.a=n;ed.d=d}if(k==='col'){nx.s=+$('#fs').value;nx.w=$('#fw').value.trim();nx.ph=dig($('#fp').value)}if(k==='exp')nx.cat=$('#fc').value;if($('#fk')){nx.acc=$('#fk').value;if(!ed)S.la=nx.acc}if($('#fn'))nx.nt=$('#fn').value.trim().slice(0,300);if(!ed)S.tx.push(nx);toast(ed?'ذخیره شد':'ثبت شد');cur=mk(d);save();close();render()}
+const ed=i&&S.tx.find(z=>z.id==i),nx=ed||T(k,t,n,d);if(ed){ed.t=t;ed.a=n;ed.d=d}if(k==='col'){nx.s=+$('#fs').value;nx.w=$('#fw').value.trim();nx.ph=dig($('#fp').value)}if(k==='exp')nx.cat=$('#fc').value;if($('#fk')){nx.acc=$('#fk').value;if(!ed)S.la=nx.acc}if(!ed)S.tx.push(nx);toast(ed?'ذخیره شد':'ثبت شد');cur=mk(d);save();close();render()}
 else if(a==='del'){S.tx=S.tx.filter(x=>x.id!=i);save();render();listSheet(LK)}
 else if(a==='pay'){const x=S.tx.find(x=>x.id==i);if(x){x.k='exp';x.d=D();x.t='قسط: '+x.t;save();render();listSheet('ins')}}
 else if(a==='bud'){S.bud=+dig($('#bd').value)||0;save();render();toast('بودجه ذخیره شد')}
@@ -310,7 +288,7 @@ let VT='dash',VF='all',VQ='';
 const TABS=[['dash','داشبورد'],['sales','فروش‌ها'],['cust','مشتری‌ها'],['plan','پلن‌ها'],['exp','هزینه‌ها'],['tool','ابزار']];
 function stat(){const t=D(),w=D(-6),m=mk(t),f=p=>S.vs.filter(x=>p(x.d));return{d:sm(f(x=>x===t)),w:sm(f(x=>x>=w)),m:sm(f(x=>mk(x)===m)),act:S.vs.filter(x=>x.e>=t).length,debt:S.vs.reduce((s,x)=>s+rem(x),0),ex:S.vx.filter(x=>mk(x.d)===m).reduce((s,x)=>s+x.a,0)}}
 function vcard(){const s=stat();return `<button class="acct g" data-v="open"><div class="av" style="background:linear-gradient(160deg,#6d4af0,#38a0ff)">${ic2('🛡️','#fff')}</div><div><b>پنل فروش VPN</b><p>سود خالص این ماه: ${mask(fa(s.m[1]-s.ex))} تومان</p></div><span class="pill">${s.act.toLocaleString('fa-IR')} فعال</span></button>`}
-function catRep(){const m={};S.tx.filter(x=>x.k==='exp'&&mk(x.d)===cur).forEach(x=>{const c=x.cat||'سایر';m[c]=(m[c]||0)+x.a});const e=Object.entries(m).sort((a,b)=>b[1]-a[1]),mx=e[0]?e[0][1]:1;return e.length?'<h3 style="margin:16px 0 6px">هزینه‌ها بر اساس دسته</h3>'+e.map(([c,a])=>`<div class="row"><small>${esc(c)}</small><small>${fa(a)}</small></div><div class="bar"><i style="width:${a/mx*100}%;background:var(--rd)"></i></div>`).join(''):''}
+function catRep(){const m={};S.tx.filter(x=>x.k==='exp'&&mk(x.d)===cur).forEach(x=>{const c=x.cat||'سایر';m[c]=(m[c]||0)+x.a});const e=Object.entries(m).sort((a,b)=>b[1]-a[1]),mx=e[0]?e[0][1]:1;return e.length?'<h3 style="margin:16px 0 6px">هزینه‌ها بر اساس دسته</h3>'+e.map(([c,a])=>`<div class="row"><small>${c}</small><small>${fa(a)}</small></div><div class="bar"><i style="width:${a/mx*100}%;background:var(--rd)"></i></div>`).join(''):''}
 const bk='<button class="link" data-v="back">‹ بازگشت</button>';
 const li=(ic,bg,m,sub,a,x)=>`<div class="item g"><div class="ic" style="background:${bg}">${ic2(ic)}</div><div class="m"><b>${m}</b><small>${sub}</small></div>${a}<button class="x" style="color:var(--pr)" data-v="ed" data-t="${x[0]}" data-i="${x[1]}" aria-label="ویرایش">✎</button><button class="x" data-v="del" data-t="${x[0]}" data-i="${x[1]}" aria-label="حذف">✕</button></div>`;
 function salesList(){const t=D(),q=VQ.trim(),l=S.vs.filter(x=>(VF==='all'||(VF==='act'&&x.e>=t)||(VF==='exp'&&x.e<t)||(VF==='debt'&&rem(x)>0))&&(!q||(x.cn+x.pn).includes(q))).sort((a,b)=>a.d<b.d?1:-1);
@@ -325,9 +303,9 @@ sales(){return srch('salesList','جستجوی مشتری یا پلن')+`<div cla
 cust(){return srch('custList','جستجوی مشتری')+`<div id="vl">${custList()}</div><button class="btn" data-v="newc">+ مشتری جدید</button>`},
 plan(){return (S.vp.length?S.vp.map(x=>li('📦','rgba(124,92,240,.15)',esc(x.n),`${x.mo.toLocaleString('fa-IR')} ماهه - خرید ${fa(x.c)}`,`<b>${fa(x.s)}</b>`,['vp',x.id])).join(''):'<div class="empty">هنوز پلنی نساخته‌اید.</div>')+'<button class="btn" data-v="newp">+ پلن جدید</button>'},
 exp(){return (S.vx.length?S.vx.slice().sort((a,b)=>a.d<b.d?1:-1).map(x=>li('🧾','rgba(239,68,102,.15)',esc(x.t),jf(x.d,{day:'numeric',month:'long'}),`<b style="color:var(--rd)">${fa(x.a)}</b>`,['vx',x.id])).join(''):'<div class="empty">هزینه‌ای ثبت نشده.</div>')+'<button class="btn" data-v="newx">+ هزینه جدید</button>'},
-tool(){return `<div class="item g" style="display:block"><b>پشتیبان‌گیری</b><textarea class="f" id="bk" readonly rows="3" style="margin-top:8px">${esc(JSON.stringify(S))}</textarea><button class="btn s" data-v="copy">کپی پشتیبان</button> <button class="btn s" data-v="dl">ذخیره فایل</button></div><div class="item g" style="display:block"><b>بازگردانی</b><textarea class="f" id="rs" rows="3" placeholder="متن پشتیبان را اینجا جایگذاری کنید" style="margin-top:8px"></textarea><button class="btn s" data-v="restore">بازگردانی</button></div><div class="item g" style="display:block"><b>قفل برنامه ${S.pin?'(فعال)':'(غیرفعال)'}</b><p class="empty" style="padding:2px 0 6px;font-size:11px">قفل فقط جلوی دید دیگران را می‌گیرد؛ داده‌ها روی گوشی رمزنگاری نمی‌شوند.</p><input class="f" id="pin" type="password" maxlength="32" placeholder="رمز عبور (عدد یا حرف)؛ خالی یعنی بدون قفل" style="margin-top:8px"><div class="row" style="gap:6px"><button class="btn s" data-v="pin">ذخیره رمز</button><button class="btn s" data-v="bio">${S.bio?'غیرفعال کردن اثر انگشت':'فعال‌سازی اثر انگشت'}</button></div><p class="empty" style="padding:6px 0 0;font-size:11px">قفل ساده است و فقط جلوی دید دیگران را می‌گیرد.</p></div>`}};
+tool(){return `<div class="item g" style="display:block"><b>پشتیبان‌گیری</b><textarea class="f" id="bk" readonly rows="3" style="margin-top:8px">${esc(JSON.stringify(exportS()))}</textarea><button class="btn s" data-v="copy">کپی پشتیبان</button> <button class="btn s" data-v="dl">ذخیره فایل</button></div><div class="item g" style="display:block"><b>بازگردانی</b><textarea class="f" id="rs" rows="3" placeholder="متن پشتیبان را اینجا جایگذاری کنید" style="margin-top:8px"></textarea><button class="btn s" data-v="restore">بازگردانی</button></div><div class="item g" style="display:block"><b>قفل برنامه ${S.pin?'(فعال)':'(غیرفعال)'}</b><input class="f" id="pin" type="password" maxlength="32" placeholder="رمز عبور (عدد یا حرف)؛ خالی یعنی بدون قفل" style="margin-top:8px"><div class="row" style="gap:6px"><button class="btn s" data-v="pin">ذخیره رمز</button><button class="btn s" data-v="bio">${S.bio?'غیرفعال کردن اثر انگشت':'فعال‌سازی اثر انگشت'}</button></div><p class="empty" style="padding:6px 0 0;font-size:11px">قفل ساده است و فقط جلوی دید دیگران را می‌گیرد.</p></div>`}};
 function vpn(){open(`<h2>🛡️ پنل فروش VPN</h2><div class="tabs">${TABS.map(([k,n])=>`<button class="${k===VT?'on':''}" data-v="tab" data-k="${k}">${n}</button>`).join('')}</div>`+V[VT]())}
-const inp=(id,ph,m,x='')=>`<input class="f" id="${id}" value="${esc(String(x??''))}" placeholder="${ph}" ${m?'inputmode="numeric" maxlength="14"':'maxlength="120"'} aria-label="${ph}">`;
+const inp=(id,ph,m,x='')=>`<input class="f" id="${id}" value="${esc(String(x??''))}" placeholder="${ph}" ${m?'inputmode="numeric"':''} aria-label="${ph}">`;
 const FM={
 newc:()=>bk+'<h2>مشتری جدید</h2>'+inp('v1','نام مشتری')+inp('v2','شماره تماس',1)+inp('v3','آیدی تلگرام')+'<button class="btn" data-v="sc">ذخیره</button>',
 newp:()=>bk+'<h2>پلن جدید</h2>'+inp('v1','نام پلن، مثلاً یک ماهه')+inp('v2','مدت (ماه)',1)+inp('v3','قیمت فروش (تومان)',1)+inp('v4','قیمت خرید (تومان)',1)+'<button class="btn" data-v="sp">ذخیره</button>',
@@ -351,8 +329,8 @@ else if(a==='ed'){const t=b.dataset.t;open(({vc:FM.newc,vp:FM.newp,vx:FM.newx,vs
 else if(a==='recv'){const x=S.vs.find(x=>x.id===i);S.tx.push({...T('inc','باقی‌مانده VPN: '+x.cn,rem(x),D()),sid:i});x.paid=x.sale;done()}
 else if(a==='del'){const t=b.dataset.t;S[t]=S[t].filter(x=>x.id!==i);if(t==='vs'||t==='vx')S.tx=S.tx.filter(x=>x.sid!==i);done()}
 else if(a==='copy'){const t=$('#bk');t.select();try{navigator.clipboard.writeText(t.value)}catch(_){}b.textContent='کپی شد'}
-else if(a==='dl'){try{const u=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download='hesabino-backup.json';l.click()}catch(_){}}
-else if(a==='restore'){try{const o=JSON.parse($('#rs').value);if(!Array.isArray(o.tx))throw 0;S=o;S.vc=S.vc||[];S.vp=S.vp||[];S.vs=S.vs||[];S.vx=S.vx||[];done()}catch(_){bad('rs')}}
+else if(a==='dl'){try{const u=URL.createObjectURL(new Blob([JSON.stringify(exportS())],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download='hesabino-backup.json';l.click()}catch(_){}}
+else if(a==='restore'){try{const o=JSON.parse($('#rs').value);if(!Array.isArray(o.tx))throw 0;const kp={pin:S.pin,bio:S.bio,bioId:S.bioId,tg:S.tg,px:S.px};S=o;for(const k in kp)if(kp[k]!==undefined)S[k]=kp[k];S.vc=S.vc||[];S.vp=S.vp||[];S.vs=S.vs||[];S.vx=S.vx||[];done()}catch(_){bad('rs')}}
 else if(a==='pin'){S.pin=val('pin');if(!S.pin)S.bio=false;save();b.textContent='ذخیره شد'}});
 
 render();
@@ -393,10 +371,10 @@ const txt=`📊 گزارش ${ml}\nدرآمد: ${fa(inc)} تومان\nهزینه:
 open(`<h2>گزارش ماهانه</h2><select class="f" onchange="repSheet(this.value)" aria-label="ماه">${months().map(o=>`<option value="${o.m}"${o.m===m?' selected':''}>${o.l}</option>`).join('')}</select>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">${card('درآمد',fa(inc),'var(--gr)')}${card('هزینه',fa(exp),'var(--rd)')}${card('مانده',fa(inc-exp),'var(--pr)')}${card('نرخ پس‌انداز',rate.toLocaleString('fa-IR')+'٪','var(--tx)')}${card('میانگین هزینه روزانه',fa(exp/nd),'var(--tx)')}${card('هزینه نسبت به ماه قبل',dE===null?'—':(dE>0?'▲ ':'▼ ')+Math.abs(dE).toLocaleString('fa-IR')+'٪',dE>0?'var(--rd)':'var(--gr)')}</div>
 <div class="ch g" style="margin-bottom:12px"><div class="row"><h3>روند روزانه</h3><div class="lg"><span><i style="background:var(--gr)"></i>درآمد</span><span><i style="background:var(--rd)"></i>هزینه</span></div></div><svg viewBox="0 0 340 140" style="width:100%;margin-top:8px"><line x1="10" x2="330" y1="120" y2="120" stroke="var(--gl)"/><polyline points="${pt(di)}" fill="none" stroke="var(--gr)" stroke-width="2.2" stroke-linejoin="round"/><polyline points="${pt(de)}" fill="none" stroke="var(--rd)" stroke-width="2.2" stroke-linejoin="round"/><text x="10" y="136" font-size="9" style="fill:var(--mu)">۱</text><text x="330" y="136" font-size="9" text-anchor="end" style="fill:var(--mu)">${nd.toLocaleString('fa-IR')}</text></svg></div>
-${es.length?`<div class="ch g" style="margin-bottom:12px"><h3>هزینه‌ها بر اساس دسته</h3><div class="row" style="gap:14px;margin-top:10px"><svg viewBox="0 0 100 100" style="width:110px;height:110px;transform:rotate(-90deg);flex:none"><circle cx="50" cy="50" r="36" fill="none" stroke="var(--gl)" stroke-width="13"/>${dn}</svg><div style="flex:1">${es.map(([c,a],i)=>`<div class="row" style="font-size:12px;margin:5px 0"><span><i style="display:inline-block;width:9px;height:9px;border-radius:3px;margin-left:6px;background:${CL[i%6]}"></i>${esc(c)}</span><b>${Math.round(a/exp*100).toLocaleString('fa-IR')}٪</b></div>`).join('')}</div></div></div>`:''}
-<button class="btn s" data-v="yr" style="margin-bottom:10px">گزارش سالانه</button><br><small style="color:var(--mu)">ارسال خلاصه:</small>${shr(txt)}`)}
+${es.length?`<div class="ch g" style="margin-bottom:12px"><h3>هزینه‌ها بر اساس دسته</h3><div class="row" style="gap:14px;margin-top:10px"><svg viewBox="0 0 100 100" style="width:110px;height:110px;transform:rotate(-90deg);flex:none"><circle cx="50" cy="50" r="36" fill="none" stroke="var(--gl)" stroke-width="13"/>${dn}</svg><div style="flex:1">${es.map(([c,a],i)=>`<div class="row" style="font-size:12px;margin:5px 0"><span><i style="display:inline-block;width:9px;height:9px;border-radius:3px;margin-left:6px;background:${CL[i%6]}"></i>${c}</span><b>${Math.round(a/exp*100).toLocaleString('fa-IR')}٪</b></div>`).join('')}</div></div></div>`:''}
+<small style="color:var(--mu)">ارسال خلاصه:</small>${shr(txt)}`)}
 const lbT=()=>S.lb?'آخرین پشتیبان: '+jf(new Date(S.lb).toLocaleDateString('sv'),{day:'numeric',month:'long'}):'هنوز پشتیبان نگرفته‌اید';
-function backupHTML(){return `<div class="item g" style="display:block"><b>پشتیبان‌گیری</b><p class="empty" style="padding:4px 0 8px;font-size:12px">${lbT()}</p><div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn s" data-v="bsh">ارسال یا ذخیره در برنامه‌ها</button><button class="btn s" data-v="dl">ذخیره فایل</button><button class="btn s" data-v="copy">کپی متن</button><button class="btn s" data-v="csv">خروجی CSV</button></div><div class="row" style="gap:6px;margin:8px 0"><input class="f" id="bp" type="password" maxlength="64" placeholder="رمز پشتیبان رمزدار (حداقل ۶ نویسه)" style="margin:0;flex:1"><button class="btn s" data-v="benc">پشتیبان رمزدار</button></div><textarea class="f" id="bk" readonly rows="2" style="margin-top:8px">${esc(JSON.stringify(S))}</textarea></div><div class="item g" style="display:block"><b>بازگردانی</b><div class="row" style="gap:6px;margin:8px 0"><button class="btn s" data-v="pick">انتخاب فایل پشتیبان</button><button class="btn s" data-v="restore">بازگردانی از متن</button></div><input type="file" id="bf" accept=".json,application/json" hidden><textarea class="f" id="rs" rows="2" placeholder="یا متن پشتیبان را اینجا بچسبانید"></textarea></div><div class="item g" style="display:block"><b>قفل برنامه ${S.pin?'(فعال)':'(غیرفعال)'}</b><p class="empty" style="padding:2px 0 6px;font-size:11px">قفل فقط جلوی دید دیگران را می‌گیرد؛ داده‌ها روی گوشی رمزنگاری نمی‌شوند.</p><input class="f" id="pin" type="password" maxlength="32" placeholder="رمز عبور (عدد یا حرف)؛ خالی یعنی بدون قفل" style="margin-top:8px"><div class="row" style="gap:6px"><button class="btn s" data-v="pin">ذخیره رمز</button><button class="btn s" data-v="bio">${S.bio?'غیرفعال کردن اثر انگشت':'فعال‌سازی اثر انگشت'}</button></div></div>`}
+function backupHTML(){return `<div class="item g" style="display:block"><b>پشتیبان‌گیری</b><p class="empty" style="padding:4px 0 8px;font-size:12px">${lbT()}</p><div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn s" data-v="bsh">ارسال یا ذخیره در برنامه‌ها</button><button class="btn s" data-v="dl">ذخیره فایل</button><button class="btn s" data-v="copy">کپی متن</button></div><textarea class="f" id="bk" readonly rows="2" style="margin-top:8px">${esc(JSON.stringify(exportS()))}</textarea></div><div class="item g" style="display:block"><b>بازگردانی</b><div class="row" style="gap:6px;margin:8px 0"><button class="btn s" data-v="pick">انتخاب فایل پشتیبان</button><button class="btn s" data-v="restore">بازگردانی از متن</button></div><input type="file" id="bf" accept=".json,application/json" hidden><textarea class="f" id="rs" rows="2" placeholder="یا متن پشتیبان را اینجا بچسبانید"></textarea></div><div class="item g" style="display:block"><b>قفل برنامه ${S.pin?'(فعال)':'(غیرفعال)'}</b><input class="f" id="pin" type="password" maxlength="32" placeholder="رمز عبور (عدد یا حرف)؛ خالی یعنی بدون قفل" style="margin-top:8px"><div class="row" style="gap:6px"><button class="btn s" data-v="pin">ذخیره رمز</button><button class="btn s" data-v="bio">${S.bio?'غیرفعال کردن اثر انگشت':'فعال‌سازی اثر انگشت'}</button></div></div>${window.tgHTML?tgHTML():''}`}
 V.tool=backupHTML;const bkp=()=>{BKM=true;open('<h2>پشتیبان‌گیری و قفل</h2>'+backupHTML())},_v=vpn;vpn=function(){return BKM?bkp():_v()};
 function bnr(){return S.tx.length>3&&(!S.lb||Date.now()-S.lb>6048e5)?`<div class="item g" style="margin-bottom:12px"><div class="m"><b>پشتیبان نگرفته‌اید</b><small>داده‌ها فقط روی همین دستگاه‌اند</small></div><button class="btn s" data-v="bkp">پشتیبان بگیر</button></div>`:''}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b&&['open','tab'].includes(b.dataset.v))BKM=false},true);
@@ -408,7 +386,7 @@ else if(a==='cpt'){try{navigator.clipboard.writeText(SHT)}catch(_){}b.textConten
 else if(a==='nsh'){try{navigator.share({text:SHT}).catch(()=>{})}catch(_){}}
 else if(a==='bkp')bkp();
 else if(a==='shop'){S.shop={n:val('sn')||'موبایل علی',a:val('sa')||'طالقانی غربی، موبایل علی'};save();toast('ذخیره شد')}
-else if(a==='bsh'){const j=JSON.stringify(S),f=new File([j],'hesabino-backup.json',{type:'application/json'});try{(navigator.canShare&&navigator.canShare({files:[f]})?navigator.share({files:[f],title:'پشتیبان حسابینو'}):navigator.share({text:j})).then(()=>{S.lb=Date.now();save()}).catch(()=>{})}catch(_){b.textContent='از «کپی متن» استفاده کنید'}}
+else if(a==='bsh'){const j=JSON.stringify(exportS()),f=new File([j],'hesabino-backup.json',{type:'application/json'});try{(navigator.canShare&&navigator.canShare({files:[f]})?navigator.share({files:[f],title:'پشتیبان حسابینو'}):navigator.share({text:j})).then(()=>{S.lb=Date.now();save()}).catch(()=>{})}catch(_){b.textContent='از «کپی متن» استفاده کنید'}}
 else if(a==='pick')$('#bf').click();
 else if(a==='copy'||a==='dl'){S.lb=Date.now();save()}
 else if(a==='isave'){const nm=Math.min(120,+dig($('#in').value)||0),am=+dig($('#fa').value),d=jv();if(!d)return $('#jd').style.outline='2px solid var(--rd)';if(!am||!nm)return[['fa',am],['in',nm]].forEach(([q,v])=>v||bad(q));const bk=$('#ib').value,lt=$('#il').value;
@@ -446,7 +424,7 @@ function bellBtn(){const n=alerts().length;return `<button class="ib g" data-v="
 function notify(f){try{if(Notification.permission!=='granted'||(S.ln===D()&&!f))return;const A=alerts().filter(a=>a.c!=='var(--pr)');if(!A.length)return;S.ln=D();save();const o={body:A.slice(0,3).map(a=>a.t.replace(/&amp;/g,'&')+' - '+a.s).join('\n'),icon:'icon-192.png',dir:'rtl',lang:'fa'};if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r?r.showNotification('حسابینو',o):new Notification('حسابینو',o));else new Notification('حسابینو',o)}catch(_){}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;const a=b.dataset.v,n=b.dataset.n,id=b.dataset.i,X=()=>S.tx.find(z=>z.id==id);
 if(a==='bell'){const A=alerts();open(`<h2>🔔 اعلان‌ها</h2>${A.length?A.map(z=>`<div class="item g" style="border-right:4px solid ${z.c}"><div class="m"><b>${z.t}</b><small>${z.s}</small></div><button class="btn s" ${z.at}>${z.b}</button></div>`).join(''):'<div class="empty">اعلان مهمی ندارید ✅</div>'}<div class="item g" style="display:block"><b>اعلان روی گوشی</b><p class="empty" style="padding:4px 0 8px;font-size:12px">با فعال‌سازی، هر بار برنامه را باز کنید خلاصه‌ی سررسیدها به‌صورت اعلان گوشی هم می‌آید. اعلان وقتی برنامه کاملاً بسته است فقط در نسخه‌ی اندروید ممکن می‌شود.</p><button class="btn s" data-v="perm">فعال‌سازی اعلان</button></div>`)}
-else if(a==='perm'){try{Notification.requestPermission().then(p=>{b.textContent=p==='granted'?'فعال شد':'اجازه داده نشد';notify(true)})}catch(_){b.textContent='این دستگاه پشتیبانی نمی‌کند'}}
+else if(a==='perm'){const LNx=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;if(LNx){LNx.requestPermissions().then(p=>{b.textContent=p.display==='granted'?'فعال شد ✅':'اجازه داده نشد';if(window.hesPlan)hesPlan()}).catch(()=>{b.textContent='خطا در فعال‌سازی'});return}try{Notification.requestPermission().then(p=>{b.textContent=p==='granted'?'فعال شد':'اجازه داده نشد';notify(true)})}catch(_){b.textContent='این دستگاه پشتیبانی نمی‌کند'}}
 else if(a==='day')daySheet(D());else if(a==='dd')daySheet(dayAdd(DY,+n));else if(a==='dgo'){const d=jv();if(d)daySheet(d)}
 else if(a==='dg')debtLines(n);else if(a==='db')debtSheet();
 else if(a==='dsave'){const t=val('dn'),am=+dig(val('da')),d=jv(),du=$('#dh').checked?jv2('u'):'';if(!d||du===null)return;if(!t||!am)return['dn','da'].forEach(q=>val(q)||bad(q));const o={k:'debt',t,w:val('dw'),ph:dig(val('dp')),a:am,s:+$('#ds').value,d,due:du},ed=X();if(ed)Object.assign(ed,o);else{const x=T('debt',t,am,d);Object.assign(x,o);S.tx.push(x)}save();render();toast('ذخیره شد');debtSheet()}
@@ -468,7 +446,7 @@ function chqForm(x){x=x||{};open(`<button class="link" data-v="chq">‹ بازگ
 function cdiff(){const o=+dig($('#co').value)||0,cv=$('#cc').value.trim(),e=o+CI-CE,x=$('#cx');$('#ce').textContent=fa(e);if(cv===''){x.textContent='—';x.style.color='';return}const d=+dig(cv)-e;x.textContent=d===0?'بدون اختلاف ✅':fa(Math.abs(d))+(d<0?' کسری':' اضافی');x.style.color=d===0?'var(--gr)':d<0?'var(--rd)':'var(--or)'}
 function cashSheet(){const t=D(),C=CC(),pv=C.filter(x=>x.d<t).sort((a,b)=>a.d<b.d?1:-1)[0],td=C.find(x=>x.d===t);CI=S.tx.filter(x=>x.d===t&&x.k==='inc').reduce((s,x)=>s+x.a,0);CE=S.tx.filter(x=>x.d===t&&x.k==='exp').reduce((s,x)=>s+x.a,0);const op=td?td.open:(pv?pv.next:0);
 open(`<h2>بستن صندوق</h2><b>${jf(t,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0">${dcard('درآمد امروز',fa(CI),'var(--gr)')}${dcard('خرج امروز',fa(CE),'var(--rd)')}</div>${inp('co','موجودی اول روز (تومان)',1,op)}<div class="item g" style="margin-bottom:10px"><div class="m"><b>موجودی مورد انتظار</b><small>اول روز + درآمد − خرج</small></div><b id="ce"></b></div>${inp('cc','پول شمرده‌شده در صندوق (تومان)',1,td?td.counted:'')}${inp('cw','برداشت یا انتقال به حساب (اختیاری)',1,td&&td.wd||'')}<div class="item g" style="margin-bottom:10px"><b>اختلاف</b><b id="cx">—</b></div><button class="btn" data-v="cclose">${td?'ویرایش بستن امروز':'ثبت بستن صندوق'}</button><h3 style="margin:16px 0 8px">آخرین بستن‌ها</h3>${C.length?C.slice().sort((a,b)=>a.d<b.d?1:-1).slice(0,7).map(x=>`<div class="item g"><div class="m"><b>${jf(x.d,{day:'numeric',month:'long'})}</b><small>شمرده‌شده ${fa(x.counted)}</small></div><b style="color:${x.diff===0?'var(--gr)':x.diff<0?'var(--rd)':'var(--or)'}">${x.diff===0?'بدون اختلاف':fa(Math.abs(x.diff))+(x.diff<0?' کسری':' اضافی')}</b></div>`).join(''):'<div class="empty">هنوز صندوقی بسته نشده.</div>'}`);['co','cc','cw'].forEach(q=>$('#'+q).oninput=cdiff);cdiff()}
-function moreSheet(){const L=[['v:safe','','safe','گاو صندوق','#b8860b','rgba(217,180,106,.22)'],['v:goal','','wallet','اهداف پس‌انداز','#7c5cf0','rgba(124,92,240,.15)'],['v:adv','','pulse','پیشنهاد روزانه','#f59e0b','rgba(245,158,11,.18)'],['list','all','list','تراکنش‌ها','#2f6fe4','rgba(47,111,228,.15)'],['rep','','bar','گزارش‌ها','#0fa968','rgba(15,169,104,.15)'],['ana','','pulse','تحلیل مالی','#ef4466','rgba(239,68,102,.15)'],['list','col','users','حساب همکار','#0e9f9a','rgba(14,159,154,.15)'],['v:open','','shield','پنل VPN','#6d4af0','rgba(109,74,240,.15)'],['v:cash','','cash','بستن صندوق','#0fa968','rgba(15,169,104,.15)'],['v:bkp','','box','پشتیبان','#64748b','rgba(100,116,139,.15)'],['set','','set','تنظیمات','#64748b','rgba(100,116,139,.15)']];
+function moreSheet(){const L=[['list','sav','wallet','پس‌انداز','#7c5cf0','rgba(124,92,240,.15)'],['list','all','list','تراکنش‌ها','#2f6fe4','rgba(47,111,228,.15)'],['rep','','bar','گزارش‌ها','#0fa968','rgba(15,169,104,.15)'],['ana','','pulse','تحلیل مالی','#ef4466','rgba(239,68,102,.15)'],['list','col','users','حساب همکار','#0e9f9a','rgba(14,159,154,.15)'],['v:open','','shield','پنل VPN','#6d4af0','rgba(109,74,240,.15)'],['v:cash','','cash','بستن صندوق','#0fa968','rgba(15,169,104,.15)'],['v:bkp','','box','پشتیبان','#64748b','rgba(100,116,139,.15)'],['set','','set','تنظیمات','#64748b','rgba(100,116,139,.15)']];
 open(`<h2>بیشتر</h2><div class="tiles">${L.map(t=>`<button class="tile g" ${t[0][1]===':'?'data-v="'+t[0].slice(2)+'"':'data-a="'+t[0]+'"'} data-k="${t[1]}"><div class="ti" style="background:${t[5]}">${ic2(t[2],t[4])}</div><b>${t[3]}</b></button>`).join('')}</div>`)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;const a=b.dataset.v,id=b.dataset.i,F=()=>CK().find(z=>z.id==id);
 if(a==='more')moreSheet();else if(a==='chq')chqSheet();else if(a==='cash')cashSheet();
@@ -496,18 +474,18 @@ function bankForm(x){x=x||{};open(`<button class="link" data-v="bk">‹ بازگ
 function tfForm(){const o=`<option value="cash">نقد و بدون حساب</option>`+ACCS().map(a=>`<option value="${a.id}">${esc(a.n)}</option>`).join('');
 open(`<button class="link" data-v="bk">‹ بازگشت</button><h2>انتقال بین حساب‌ها</h2><small style="color:var(--mu)">از</small><select class="f" id="tf1">${o}</select><small style="color:var(--mu)">به</small><select class="f" id="tf2">${o}</select>${inp('ta','مبلغ (تومان)',1)}${jsel(D(),'تاریخ')}<br><button class="btn" data-v="btsave">ثبت انتقال</button>`);$('#tf2').selectedIndex=Math.min(1,$('#tf2').options.length-1)}
 const PU='https://raw.githubusercontent.com/HosseinOdd/Navasan-API/main/data/';
-async function pxFetch(f){try{const[a,b]=await Promise.all(['fiat','gold'].map(n=>fetch(PU+n+'.json',{cache:'no-store'}).then(r=>r.json()))),n=v=>v&&+v.value>0?+v.value:0,p={usd:n(a.usd),eur:n(a.eur),g18:n(b['18ayar']),sekkeh:n(b.sekkeh),nim:n(b.nim),rob:n(b.rob),tmt:n(a.tmt)};if(!p.usd&&!p.g18)throw 0;S.px=Object.assign(S.px||{},Object.fromEntries(Object.entries(p).filter(e=>e[1])),{t:Date.now()});save();render();if(f)toast('قیمت‌ها بروز شد')}catch(e){if(f)toast('اتصال برقرار نشد؛ قیمت را دستی وارد کنید')}}
-const pxAuto=()=>{if(S.pxc&&!(S.px&&S.px.t&&Date.now()-S.px.t<6e5))pxFetch()},tstr=t=>new Date(t).toLocaleString('fa-IR-u-ca-persian',{month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'});
+async function pxFetch(f){try{const[a,b]=await Promise.all(['fiat','gold'].map(n=>fetch(PU+n+'.json',{cache:'no-store'}).then(r=>r.json()))),n=v=>v&&+v.value>0?+v.value:0,p={usd:n(a.usd),eur:n(a.eur),g18:n(b['18ayar']),sekkeh:n(b.sekkeh),nim:n(b.nim),rob:n(b.rob)};if(!p.usd&&!p.g18)throw 0;S.px=Object.assign(S.px||{},Object.fromEntries(Object.entries(p).filter(e=>e[1])),{t:Date.now()});save();render();if(f)toast('قیمت‌ها بروز شد')}catch(e){if(f)toast('اتصال برقرار نشد؛ قیمت را دستی وارد کنید')}}
+const pxAuto=()=>{if(!(S.px&&S.px.t&&Date.now()-S.px.t<6e5))pxFetch()},tstr=t=>new Date(t).toLocaleString('fa-IR-u-ca-persian',{month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'});
 function pxTile(){const p=S.px||{};return `<button class="item g" style="width:100%;text-align:right;padding:9px 12px;margin-bottom:12px" data-v="px"><div class="m" style="display:flex;gap:18px"><span><small style="color:var(--mu)">دلار</small><br><b>${p.usd?fa(p.usd):'—'}</b></span><span><small style="color:var(--mu)">طلا ۱۸ عیار (گرم)</small><br><b>${p.g18?fa(p.g18):'—'}</b></span></div><small style="color:var(--mu);font-size:10px">${p.t?tstr(p.t):'بروزرسانی'}</small></button>`}
 function pxSheet(){const p=S.px||{},row=(l,v)=>`<div class="item g" style="margin-bottom:8px"><div class="m"><b>${l}</b></div><b>${v?fa(v)+' تومان':'—'}</b></div>`;
-open(`<h2>قیمت دلار و طلا</h2>${row('دلار آمریکا',p.usd)}${row('یورو',p.eur)}${row('طلا ۱۸ عیار (هر گرم)',p.g18)}${row('سکه امامی',p.sekkeh)}${row('نیم‌سکه',p.nim)}${row('ربع‌سکه',p.rob)}<p class="empty" style="padding:4px 0 10px;font-size:12px">${p.t?'آخرین بروزرسانی: '+tstr(p.t):'هنوز قیمتی دریافت نشده'}. منبع: داده‌ی عمومی نوسان که حدود هر ۳۰ دقیقه بروز می‌شود؛ ممکن است قطع یا دیر باشد و دقیقاً با قیمت بازار یکی نباشد.</p>${S.pxc?'<button class="btn" data-v="pxr">بروزرسانی الان</button><button class="btn s" style="margin-top:8px;background:var(--mu)" data-v="pxoff">خاموش کردن بروزرسانی خودکار</button>':'<div class="item g" style="display:block;font-size:13px;line-height:1.8">برای دریافت خودکار قیمت، برنامه به اینترنت وصل می‌شود و فایل عمومی قیمت‌ها را از GitHub می‌خواند. هیچ اطلاعات مالی شما ارسال نمی‌شود. فعال شود؟<br><button class="btn s" data-v="pxc">موافقم، فعال شود</button></div>'}<h3 style="margin:16px 0 6px">ورود دستی</h3>${inp('pu','دلار (تومان)',1,p.usd)}${inp('pg','طلا ۱۸ عیار (تومان)',1,p.g18)}<button class="btn s" data-v="pxs">ذخیره دستی</button>`)}
+open(`<h2>قیمت دلار و طلا</h2>${row('دلار آمریکا',p.usd)}${row('یورو',p.eur)}${row('طلا ۱۸ عیار (هر گرم)',p.g18)}${row('سکه امامی',p.sekkeh)}${row('نیم‌سکه',p.nim)}${row('ربع‌سکه',p.rob)}<p class="empty" style="padding:4px 0 10px;font-size:12px">${p.t?'آخرین بروزرسانی: '+tstr(p.t):'هنوز قیمتی دریافت نشده'}. منبع: داده‌ی عمومی نوسان که حدود هر ۳۰ دقیقه بروز می‌شود؛ ممکن است قطع یا دیر باشد و دقیقاً با قیمت بازار یکی نباشد.</p><button class="btn" data-v="pxr">بروزرسانی الان</button><h3 style="margin:16px 0 6px">ورود دستی</h3>${inp('pu','دلار (تومان)',1,p.usd)}${inp('pg','طلا ۱۸ عیار (تومان)',1,p.g18)}<button class="btn s" data-v="pxs">ذخیره دستی</button>`)}
 const applyAcc=()=>{if(S.acc==='green')document.documentElement.dataset.acc='green';else delete document.documentElement.dataset.acc};
 function appearanceRow(){return `<div class="set g" style="display:block"><b>رنگ برنامه</b><div class="row" style="gap:10px;margin-top:10px"><button class="btn s" style="flex:1;background:linear-gradient(160deg,#1c4aa8,#2f6fe4)" data-v="acc" data-k="blue">${S.acc!=='green'?'✓ ':''}آبی</button><button class="btn s" style="flex:1;background:linear-gradient(160deg,#0a6b4b,#12a073)" data-v="acc" data-k="green">${S.acc==='green'?'✓ ':''}سبز</button></div></div>`}
-async function bioVerify(){const NB=CP('NativeBiometric');
+async function bioVerify(){const NB=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.NativeBiometric;
 if(NB){try{const a=await NB.isAvailable({useFallback:false});if(!a.isAvailable)return false;await NB.verifyIdentity({reason:'ورود به حسابینو',title:'ورود به حسابینو',subtitle:'اثر انگشت یا چهره',useFallback:false,maxAttempts:3});return true}catch(e){return false}}
 if(window.PublicKeyCredential&&S.bioId){try{const id=Uint8Array.from(atob(S.bioId),c=>c.charCodeAt(0));await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id}],userVerification:'required',timeout:60000}});return true}catch(e){return false}}
 return false}
-async function bioEnable(){const NB=CP('NativeBiometric');
+async function bioEnable(){const NB=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.NativeBiometric;
 if(NB){try{const a=await NB.isAvailable({useFallback:false});if(!a.isAvailable)return 'نبود';await NB.verifyIdentity({reason:'فعال‌سازی اثر انگشت',title:'فعال‌سازی',useFallback:false});S.bio=true;return 'ok'}catch(e){return 'خطا'}}
 if(window.PublicKeyCredential){try{const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'Hesabino'},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'hesabino',displayName:'Hesabino'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'},timeout:60000}});S.bioId=btoa(String.fromCharCode(...new Uint8Array(c.rawId)));S.bio=true;return 'ok'}catch(e){return 'خطا'}}
 return 'نبود'}
@@ -525,81 +503,9 @@ else if(a==='bio'){if(!S.pin)return toast('اول رمز عبور را ذخیر�
 applyAcc();lock();render();pxAuto();
 </script>
 <script>
-const SCH={tx:'id:z!,k:e(inc|exp|ins|debt|sav|col)!,t:s!,a:n!,d:d!,cat:s,acc:s,w:s,nt:s,ph:s,s:u,bk:s,due:D,paid:n,sid:z',vc:'id:z!,n:s!,ph:s,tg:s',vp:'id:z!,n:s!,mo:n!,s:n!,c:n',vs:'id:z!,ci:z,cn:s!,pi:z,pn:s!,sale:n!,cost:n,d:d!,e:d!,paid:n',vx:'id:z!,t:s!,a:n!,d:d!',ck:'id:z!,st:e(open|done|bad)!,dir:u!,n:s!,no:s,bank:s,a:n!,due:d!',cc:'id:z!,d:d!,open:n,inc:n,exp:n,counted:n!,diff:z,wd:n,next:n',ba:'id:s!,n:s!,bank:s,no:s,open:z',tf:'id:z!,f:s!,t:s!,a:n!,d:d!',sg:'id:z!,n:s!,target:n!,saved:n',ah:'d:d!,id:s!,title:s!,body:s!,why:s',sf:'id:z!,t:e(gold|usd|tmt)!,k:s,q:n!,nt:s'};
-function cv(v,t){const m=/^e\((.*)\)$/.exec(t);if(m)return typeof v==='string'&&m[1].split('|').includes(v);
-switch(t){case's':return typeof v==='string'&&v.length<=300;case'n':return typeof v==='number'&&isFinite(v)&&v>=0&&v<=1e13;case'z':return typeof v==='number'&&isFinite(v)&&Math.abs(v)<=1e15;case'u':return v===1||v===-1;case'd':return typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&!isNaN(Date.parse(v));case'D':return v===''||cv(v,'d');case'b':return typeof v==='boolean'}return false}
-function rec(o,sc){if(!o||typeof o!=='object'||Array.isArray(o))return null;const r={};for(const f of sc.split(',')){const i=f.indexOf(':'),k=f.slice(0,i);let t=f.slice(i+1);const rq=t.endsWith('!');if(rq)t=t.slice(0,-1);if(o[k]===undefined){if(rq)return null;continue}if(!cv(o[k],t)){if(rq)return null;continue}r[k]=o[k]}return r}
-function clean(o){if(!o||typeof o!=='object'||Array.isArray(o))throw 'ساختار فایل نامعتبر است';const C={v:2};let bad=0;
-for(const k in SCH){const a=o[k];if(a===undefined)continue;if(!Array.isArray(a)||a.length>20000)throw 'بخش «'+k+'» نامعتبر یا خیلی بزرگ است';C[k]=a.map(x=>rec(x,SCH[k])).filter(x=>{if(!x)bad++;return x})}
-if(!C.tx)C.tx=[];Object.assign(C,rec(o,'hide:b,theme:e(light|dark|),acc:e(blue|green),bud:n,lb:z,la:s,ln:s,pin:s,bio:b,bioId:s,pxc:b,sfu:n,sfg:n,sfm:n,sfut:n,sfgt:n,sfmt:n'));
-if(o.shop)C.shop=rec(o.shop,'n:s,a:s');if(o.px)C.px=rec(o.px,'usd:n,eur:n,g18:n,sekkeh:n,nim:n,rob:n,tmt:n,t:n');C.__bad=bad;return C}
-let PEND=null,PENC=null,YY=0;
-const B64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)},U8=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-async function kd(pw,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:200000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
-async function encB(pw){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),k=await kd(pw,salt),d=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify(S)));return JSON.stringify({enc:1,salt:B64(salt),iv:B64(iv),data:B64(new Uint8Array(d))})}
-async function decB(o,pw){const k=await kd(pw,U8(o.salt)),d=await crypto.subtle.decrypt({name:'AES-GCM',iv:U8(o.iv)},k,U8(o.data));return JSON.parse(new TextDecoder().decode(d))}
-async function deliver(text,name,mime){const FS=CP('Filesystem'),SH=CP('Share');
-if(FS&&SH){try{const f=await FS.writeFile({path:name,data:text,directory:'CACHE',encoding:'utf8'});await SH.share({title:name,url:f.uri});return true}catch(e){return false}}
-try{const f=new File([text],name,{type:mime});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return true}}catch(e){if(e&&e.name==='AbortError')return false}
-try{const u=URL.createObjectURL(new Blob([text],{type:mime})),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('فایل ذخیره شد');return true}catch(e){}
-try{await navigator.clipboard.writeText(text);toast('متن کپی شد');return true}catch(e){toast('ذخیره‌ی فایل ممکن نشد');return false}}
-function csvText(){const q=v=>{v=String(v==null?'':v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'},nm={inc:'درآمد',exp:'هزینه',ins:'قسط',debt:'بدهی/طلب',sav:'پس‌انداز',col:'همکار'},ac=id=>(ACCS().find(a=>a.id===id)||{}).n||'',dj=s=>jp(s).map((n,i)=>i?String(n).padStart(2,'0'):n).join('/');
-return '\ufeff'+['تاریخ شمسی,نوع,عنوان,مبلغ (تومان),دسته,حساب,یادداشت'].concat(S.tx.slice().sort((a,b)=>a.d<b.d?-1:1).map(x=>[dj(x.d),nm[x.k],x.t,x.a,x.cat||'',ac(x.acc),x.nt||x.w||''].map(q).join(','))).join('\r\n')}
-function restoreFrom(text){try{if(!text)throw 'متن یا فایل پشتیبان را وارد کنید';if(text.length>5e6)throw 'فایل پشتیبان خیلی بزرگ است';const o=JSON.parse(text);if(o&&o.enc===1&&typeof o.data==='string'){PENC=o;open('<h2>پشتیبان رمزدار</h2><input class="f" id="rp" type="password" placeholder="رمز پشتیبان"><button class="btn" data-v="rdec">باز کردن</button>');return}stage(o)}catch(e){toast(typeof e==='string'?e:'فایل پشتیبان معتبر نیست')}}
-function stage(o){const c=clean(o),bd=c.__bad;delete c.__bad;PEND=c;const N=n=>(n||[]).length.toLocaleString('fa-IR');
-open(`<h2>تأیید بازگردانی</h2><div class="item g" style="display:block;line-height:1.9">این پشتیبان شامل <b>${N(c.tx)}</b> تراکنش، ${N(c.ba)} حساب بانکی و ${N(c.sg)} هدف است.<br>با تأیید، <b style="color:var(--rd)">همه‌ی داده‌های فعلی جایگزین می‌شوند.</b> (یک نسخه‌ی امن از داده‌ی فعلی روی دستگاه نگه داشته می‌شود.)</div>${bd?`<p class="empty" style="font-size:12px">${bd.toLocaleString('fa-IR')} مورد نامعتبر نادیده گرفته می‌شود.</p>`:''}<button class="btn" data-v="rok">تأیید و جایگزینی</button><button class="btn s" data-v="bkp" style="margin-top:8px">انصراف</button>`)}
-const GL=()=>S.sg=S.sg||[];
-function goalSheet(){const G=GL();open(`<h2>اهداف پس‌انداز</h2>${G.length?G.map(g=>{const p=Math.min(100,Math.round((g.saved||0)/g.target*100));return `<div class="item g" style="display:block"><div class="row"><b>${esc(g.n)}</b><span>${p.toLocaleString('fa-IR')}٪</span></div><div class="bar"><i style="width:${p}%;background:var(--gr)"></i></div><small style="color:var(--mu)">${fa(g.saved||0)} از ${fa(g.target)} تومان</small><div class="row" style="gap:6px;margin-top:8px"><button class="btn s" data-v="gadd" data-i="${g.id}">+ افزودن مبلغ</button><button class="x" style="color:var(--pr)" data-v="gedit" data-i="${g.id}" aria-label="ویرایش">✎</button><button class="x" data-v="gdel" data-i="${g.id}" aria-label="حذف">✕</button></div></div>`}).join(''):'<div class="empty">هنوز هدفی نساخته‌اید.</div>'}<button class="btn" data-v="gnew">+ هدف جدید</button>`)}
-function goalForm(g){g=g||{};open(`<button class="link" data-v="goal">‹ بازگشت</button><h2>${g.id?'ویرایش هدف':'هدف جدید'}</h2>${inp('gn','نام هدف، مثلاً خرید گوشی',0,g.n)}${inp('gt','مبلغ هدف (تومان)',1,g.target)}${inp('gs','مبلغ پس‌انداز شده تا الان',1,g.saved)}<br><button class="btn" data-v="gsave" data-i="${g.id||''}">ذخیره</button>`)}
-function yearSheet(y){YY=y||YY||jp(D())[0];y=YY;const I=Array(13).fill(0),E=Array(13).fill(0);S.tx.forEach(x=>{const p=jp(x.d);if(p[0]===y){if(x.k==='inc')I[p[1]]+=x.a;if(x.k==='exp')E[p[1]]+=x.a}});const mx=Math.max(1,...I,...E),ti=I.reduce((s,v)=>s+v,0),te=E.reduce((s,v)=>s+v,0);let b='<line x1="0" x2="340" y1="115" y2="115" stroke="var(--gl)"/>';
-for(let m=1;m<=12;m++){const c=(m-1)*28+14;[[I[m],'var(--gr)',-6],[E[m],'var(--rd)',1]].forEach(([a,col,o])=>{const h=a/mx*95;b+=`<rect x="${c+o}" y="${115-h}" width="7" height="${h}" rx="2" fill="${col}"/>`});b+=`<text x="${c}" y="130" text-anchor="middle" font-size="9" style="fill:var(--mu)">${m.toLocaleString('fa-IR')}</text>`}
-open(`<h2>گزارش سالانه</h2><div class="row" style="margin-bottom:10px"><button class="ib g" data-v="yy" data-n="-1" aria-label="سال قبل">›</button><b>${y.toLocaleString('fa-IR',{useGrouping:false})}</b><button class="ib g" data-v="yy" data-n="1" aria-label="سال بعد">‹</button></div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px">${dcard('درآمد سال',fa(ti),'var(--gr)')}${dcard('هزینه سال',fa(te),'var(--rd)')}${dcard('مانده',fa(ti-te),'var(--pr)')}</div><div class="ch g"><svg viewBox="0 0 340 138" style="width:100%">${b}</svg></div><button class="btn s" data-a="rep" style="margin-top:10px">گزارش ماهانه</button>`)}
-function advCands(){const t=D(),m=cur,pm=prevKey(),n=S.tx.length,F=fa;
-if(n<5)return[{id:'few',p:1,t:'داده‌ی کافی ثبت نشده',b:'برای پیشنهاد دقیق‌تر، چند روز درآمد و هزینه‌ی خود را ثبت کنید.',why:'تا الان '+n.toLocaleString('fa-IR')+' تراکنش ثبت شده؛ برای تحلیل حداقل ۵ تراکنش لازم است.'}];
-const A=[],inc=sum('inc',m),exp=sum('exp',m);
-if(inc>0&&exp>inc)A.push({id:'deficit',p:9,t:'هزینه‌های این ماه از درآمد بیشتر شده',b:'فاصله‌ی '+F(exp-inc)+' تومان؛ هزینه‌های غیرضروری را مرور کنید.',why:'درآمد: '+F(inc)+' | هزینه: '+F(exp)});
-else if(inc>0&&(inc-exp)/inc<.1)A.push({id:'rate',p:6,t:'نرخ پس‌انداز این ماه کمتر از ۱۰٪ است',b:'اگر ممکن است بخشی از هزینه‌های متغیر را کم کنید.',why:'مانده '+F(inc-exp)+' از درآمد '+F(inc)});
-const cm={},cp={};S.tx.forEach(x=>{if(x.k!=='exp')return;const c=x.cat||'سایر';if(mk(x.d)===m)cm[c]=(cm[c]||0)+x.a;else if(mk(x.d)===pm)cp[c]=(cp[c]||0)+x.a});
-let best=null;for(const c in cm){const p0=cp[c]||0,d=cm[c]-p0;if(p0>0&&d/p0>=.3&&d>=100000&&(!best||d>best.d))best={c,d,p0,v:cm[c]}}
-if(best)A.push({id:'cat:'+best.c,p:7,t:'هزینه‌ی «'+best.c+'» نسبت به ماه قبل بیشتر شده',b:'حدود '+F(best.d)+' تومان افزایش.',why:'ماه قبل '+F(best.p0)+' | این ماه '+F(best.v)});
-const due=[...S.tx.filter(x=>x.k==='ins'&&x.d>=t&&x.d<=D(7)),...S.tx.filter(x=>x.k==='debt'&&x.s<0&&dr(x)>0&&x.due&&x.due>=t&&x.due<=D(7))],ds=due.reduce((s,x)=>s+(x.k==='ins'?x.a:dr(x)),0);
-if(due.length)A.push({id:'due7',p:8,t:'در ۷ روز آینده '+due.length.toLocaleString('fa-IR')+' پرداخت دارید',b:'جمع: '+F(ds)+' تومان؛ موجودی را آماده کنید.',why:'اقساط و بدهی‌های دارای سررسید تا یک هفته‌ی آینده'});
-const od=S.tx.filter(x=>x.k==='debt'&&x.s>0&&dr(x)>0&&x.due&&x.due<t);
-if(od.length)A.push({id:'overdue',p:8,t:od.length.toLocaleString('fa-IR')+' طلب شما سررسیدش گذشته',b:'جمع '+F(od.reduce((s,x)=>s+dr(x),0))+' تومان؛ پیام یادآوری بفرستید.',why:'طلب‌های دارای سررسید گذشته'});
-const fq={};S.tx.filter(x=>x.k==='exp'&&(mk(x.d)===m||mk(x.d)===pm)).forEach(x=>{const k=x.t.trim();fq[k]=fq[k]||[0,0];fq[k][0]++;fq[k][1]+=x.a});
-const ff=Object.entries(fq).filter(e=>e[1][0]>=3).sort((a,b)=>b[1][1]-a[1][1])[0];
-if(ff)A.push({id:'freq',p:5,t:'«'+ff[0]+'» هزینه‌ی پرتکرار شماست',b:ff[1][0].toLocaleString('fa-IR')+' بار در دو ماه اخیر، جمعاً '+F(ff[1][1])+' تومان.',why:'تکرار عنوان یکسان در هزینه‌های دو ماه اخیر'});
-if(inc>exp&&!GL().length)A.push({id:'goal',p:4,t:'یک هدف پس‌انداز بسازید',b:'پیشنهاد: ماهانه '+F((inc-exp)*.1)+' تومان (۱۰٪ مانده‌ی این ماه).',why:'مانده‌ی این ماه '+F(inc-exp)});
-A.push({id:'ok',p:2,t:'وضعیت این ماه را مرور کنید',b:'درآمد '+F(inc)+' و هزینه '+F(exp)+' تومان.',why:'خلاصه‌ی ثبت‌های ماه جاری'});return A}
-function advToday(){const H=S.ah=S.ah||[];let td=H.find(x=>x.d===D());if(td&&td.id==='few'&&S.tx.length>=5){H.splice(H.indexOf(td),1);td=null}if(td)return td;
-const pv=H.filter(x=>x.d<D()).slice(-1)[0],c=advCands().sort((a,b)=>b.p-a.p),pk=c.find(x=>!pv||x.id!==pv.id)||c[0];td={d:D(),id:pk.id,title:pk.t,body:pk.b,why:pk.why};H.push(td);if(H.length>30)H.shift();save();return td}
-function advSheet(){const t=advToday(),H=S.ah.filter(x=>x.d<t.d).slice(-3).reverse();
-open(`<h2>پیشنهاد روزانه</h2><div class="item g" style="display:block;border-right:4px solid var(--pr)"><b>${esc(t.title)}</b><p style="margin:6px 0">${esc(t.body)}</p><small style="color:var(--mu)">چرا این پیشنهاد؟ ${esc(t.why||'')}</small></div><p class="empty" style="padding:2px 0 10px;font-size:11px">این‌ها راهنمای عمومی بر پایه‌ی داده‌های ثبت‌شده‌ی شماست، نه توصیه‌ی مالی قطعی. محاسبه‌ها روی همین دستگاه انجام می‌شود.</p>${H.length?'<h3 style="margin:8px 0">پیشنهادهای قبلی</h3>'+H.map(x=>`<div class="item g" style="display:block"><b>${esc(x.title)}</b><br><small style="color:var(--mu)">${jf(x.d,{day:'numeric',month:'long'})} — ${esc(x.body)}</small></div>`).join(''):''}`)}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a="del"],[data-v="del"],[data-v="cdel"],[data-v="gdel"]');if(!b||b.dataset.c==='1')return;e.stopImmediatePropagation();e.preventDefault();b.dataset.c='1';const o=b.innerHTML;b.innerHTML='حذف؟';b.style.fontSize='12px';setTimeout(()=>{b.dataset.c='';b.innerHTML=o;b.style.fontSize=''},3000)},true);
-document.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;const a=b.dataset.v;
-if(a==='restore'){e.stopImmediatePropagation();restoreFrom($('#rs').value.trim())}
-else if(a==='bsh'||a==='dl'){e.stopImmediatePropagation();deliver(JSON.stringify(S),'hesabino-backup.json','application/json').then(ok=>{if(ok){S.lb=Date.now();save()}})}},true);
-document.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;const a=b.dataset.v,id=b.dataset.i;
-if(a==='goal')goalSheet();else if(a==='gnew')goalForm();else if(a==='gedit')goalForm(GL().find(z=>z.id==id));
-else if(a==='gsave'){const n=val('gn'),t=+dig(val('gt')),s=+dig(val('gs'))||0;if(!n)return bad('gn');if(!t)return bad('gt');const ed=GL().find(z=>z.id==id),o={n,target:t,saved:Math.min(s,t)};if(ed)Object.assign(ed,o);else GL().push({id:Date.now(),...o});save();toast('ذخیره شد');goalSheet()}
-else if(a==='gadd'){const g=GL().find(z=>z.id==id);open(`<button class="link" data-v="goal">‹ بازگشت</button><h2>${esc(g.n)}</h2>${inp('ga','مبلغ افزوده‌شده (تومان)',1)}<br><button class="btn" data-v="gadd2" data-i="${g.id}">ثبت</button>`)}
-else if(a==='gadd2'){const g=GL().find(z=>z.id==id),m=+dig(val('ga'));if(!m)return bad('ga');g.saved=Math.min(g.target,(g.saved||0)+m);save();toast(g.saved>=g.target?'به هدف رسیدید 🎉':'ثبت شد');goalSheet()}
-else if(a==='gdel'){S.sg=GL().filter(z=>z.id!=id);save();goalSheet()}
-else if(a==='csv')deliver(csvText(),'hesabino-transactions.csv','text/csv');
-else if(a==='benc'){const pw=$('#bp').value;if(pw.length<6)return bad('bp');encB(pw).then(t=>deliver(t,'hesabino-backup-encrypted.json','application/json')).then(ok=>{if(ok){S.lb=Date.now();save()}})}
-else if(a==='rdec'){decB(PENC,$('#rp').value).then(o=>{try{stage(o)}catch(er){toast(typeof er==='string'?er:'ساختار پشتیبان نامعتبر است')}},()=>{toast('رمز اشتباه است یا فایل خراب است');bad('rp')})}
-else if(a==='rok'){localStorage.setItem('hesabino-prev',JSON.stringify(S));S=PEND;PEND=null;save();applyAcc();theme();close();render();toast('بازگردانی انجام شد')}
-else if(a==='yr')yearSheet();else if(a==='yy'){YY+=+b.dataset.n;yearSheet(YY)}else if(a==='adv')advSheet();
-else if(a==='seed'){if(S.tx.length)toast('برنامه خالی نیست');else{S.tx=seed().tx;save();render();toast('داده‌ی نمونه بارگذاری شد')}}
-else if(a==='pxc'){S.pxc=true;save();pxFetch(true).then(pxSheet)}else if(a==='pxoff'){S.pxc=false;save();pxSheet()}});
-window.addEventListener('offline',()=>toast('بدون اینترنت؛ برنامه آفلاین کار می‌کند'));
-try{const raw=localStorage.getItem(KEY);if(raw&&!localStorage.getItem('hesabino-pre27'))localStorage.setItem('hesabino-pre27',raw);const c=clean(S);delete c.__bad;S=c;save()}catch(e){toast('بخشی از داده‌ها نامعتبر بود؛ نسخه‌ی اصلی نگه‌داری شد')}
-applyAcc();render();
-</script>
-<script>
-(function(){const LN=CP('LocalNotifications');if(!LN)return;let tm;
+(function(){const LN=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;if(!LN)return;let tm;
 async function plan(){try{let p=await LN.checkPermissions();if(p.display!=='granted'){p=await LN.requestPermissions();if(p.display!=='granted')return}
-const pend=await LN.getPending();const old=pend.notifications.filter(n=>n.id!==999);if(old.length)await LN.cancel({notifications:old});
+const pend=await LN.getPending();if(pend.notifications.length)await LN.cancel({notifications:pend.notifications});
 const out=[],now=Date.now(),pd=n=>String(n).padStart(2,'0'),add=(t,b,d,h,m)=>{const w=new Date(d+'T'+pd(h)+':'+pd(m)+':00');if(w.getTime()>now)out.push({title:t,body:b,schedule:{at:w,allowWhileIdle:true}})};
 const dm=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return x.toLocaleDateString('sv')};
 S.tx.filter(x=>x.k==='ins').forEach(x=>{const b=x.t+' — '+fa(x.a)+' تومان';add('قسط فردا سررسید است',b,dm(x.d,-1),9,0);add('قسط امروز سررسید است',b,x.d,9,0)});
@@ -608,78 +514,159 @@ CK().filter(x=>x.st==='open').forEach(x=>{const b=x.n+' — '+fa(x.a)+' توما
 out.sort((a,b)=>a.schedule.at-b.schedule.at);const list=out.slice(0,150).map((o,i)=>({id:i+1,...o}));
 list.push({id:900,title:'بستن صندوق',body:'موجودی صندوق را بشمارید و ثبت کنید',schedule:{on:{hour:18,minute:30},allowWhileIdle:true}});
 list.push({id:901,title:'پشتیبان‌گیری',body:'یک نسخه‌ی پشتیبان از حسابینو بگیرید',schedule:{on:{weekday:6,hour:10,minute:0},allowWhileIdle:true}});
-await LN.schedule({notifications:list})}catch(e){window.__lnErr=String(e&&e.message||e)}}
-const go=()=>{clearTimeout(tm);tm=setTimeout(plan,800)};go();document.addEventListener('visibilitychange',()=>{if(document.hidden)go()});
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-v="perm"]');if(!b)return;e.stopImmediatePropagation();e.preventDefault();try{let p=await LN.checkPermissions();if(p.display!=='granted')p=await LN.requestPermissions();if(p.display!=='granted'){b.textContent='اجازه داده نشد؛ از تنظیمات گوشی، اعلان برنامه را روشن کنید';return}await LN.schedule({notifications:[{id:999,title:'حسابینو',body:'اعلان‌ها فعال است ✅',schedule:{at:new Date(Date.now()+5000),allowWhileIdle:true}}]});b.textContent='فعال شد؛ اعلان آزمایشی تا چند ثانیه‌ی دیگر می‌آید';go()}catch(err){b.textContent='خطا: '+(err&&err.message||err)}},true);
+try{(window.tgNotif?tgNotif():[]).forEach(n=>list.push(n))}catch(_){}await LN.schedule({notifications:list})}catch(e){}}
+const go=()=>{clearTimeout(tm);tm=setTimeout(plan,800)};window.hesPlan=go;go();document.addEventListener('visibilitychange',()=>{if(document.hidden)go()});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-v="bsh"],[data-v="dl"]');if(!b)return;const FS=Capacitor.Plugins.Filesystem,SH=Capacitor.Plugins.Share;if(!FS||!SH)return;e.stopImmediatePropagation();e.preventDefault();try{const f=await FS.writeFile({path:'hesabino-backup.json',data:JSON.stringify(exportS()),directory:'CACHE',encoding:'utf8'});await SH.share({title:'پشتیبان حسابینو',url:f.uri});S.lb=Date.now();save()}catch(_){}},true);
 })();
 </script>
 <script>
-function dsub(){const v=S.tx.filter(x=>x.k==='exp'&&x.d===D()).reduce((a,x)=>a+x.a,0);return 'خرج '+(v>=1e6?(v/1e6).toLocaleString('fa-IR',{maximumFractionDigits:1})+' م':fa(v))}
-const wkStart=s=>dayAdd(s,-((dt(s).getDay()+1)%7));
-function setJ(s){const p=jp(s);['y','m','d'].forEach((c,i)=>{const e=$('#j'+c);if(e)e.value=p[i]})}
-function daySheet(s){DY=s||DY||D();LK='day';const t=D(),ws=wkStart(DY),days=[0,1,2,3,4,5,6].map(i=>dayAdd(ws,i)),
-at=d=>S.tx.filter(x=>x.d===d&&(x.k==='inc'||x.k==='exp')),sm=(a,k)=>a.filter(x=>x.k===k).reduce((q,x)=>q+x.a,0),
-W=days.map(d=>{const a=at(d);return{d,i:sm(a,'inc'),e:sm(a,'exp')}}),jm=jp(DY)[1],nd=jm<=6?31:jm<12?30:29,cap=S.bud>0?S.bud/nd:0,
-mx=Math.max(1,...W.map(x=>Math.max(x.i,x.e)),cap*1.15),hh=v=>v>0?Math.max(3,v/mx*105):0,tI=W.reduce((q,x)=>q+x.i,0),tE=W.reduce((q,x)=>q+x.e,0),
-a=at(DY),I=a.filter(x=>x.k==='inc'),E=a.filter(x=>x.k==='exp'),ci=sm(a,'inc'),ce=sm(a,'exp'),pd=dayAdd(DY,-1),pa=at(pd),pi=sm(pa,'inc'),pe=sm(pa,'exp'),
-isT=DY===t,pl=isT?'دیروز':'روز قبل',nl=isT?'امروز':'این روز',wd=d=>jf(d,{weekday:'long'}),dn=d=>jp(d)[2].toLocaleString('fa-IR'),
-cmp=(l,c,p)=>c===p?`${l} با ${pl} برابر است`:p===0?`${l} ${fa(c)} است (${pl} صفر بود)`:`${l} ${fa(Math.abs(c-p))} (${Math.round(Math.abs(c-p)/p*100).toLocaleString('fa-IR')}٪) ${c>p?'بیشتر':'کمتر'} از ${pl} است`;
-const a1=pa.length?`${cmp('درآمد '+nl,ci,pi)}؛ ${cmp('خرج',ce,pe).replace(' از '+pl+' است',' شده').replace(' با '+pl+' برابر است',' برابر است')}.`:`برای مقایسه، ${pl} چیزی ثبت نشده.`;
-const a2=pa.length?`مانده‌ی ${nl} ${fa(ci-ce)} است، یعنی ${fa(Math.abs((ci-ce)-(pi-pe)))} ${(ci-ce)>=(pi-pe)?'بیشتر':'کمتر'} از مانده‌ی ${pl} (${fa(pi-pe)}).`:`مانده‌ی ${nl} ${fa(ci-ce)} تومان است.`;
-const rng=(jp(ws)[1]===jp(days[6])[1]?dn(ws):jf(ws,{day:'numeric',month:'long'}))+' تا '+jf(days[6],{day:'numeric',month:'long',year:'numeric'});
-let sv='',i=0;for(const w of W){const c=340-(i+.5)*340/7,on=w.d===DY,eh=hh(w.e),ih=hh(w.i),over=cap&&w.e>cap;
-sv+=`<g data-v="dsel" data-i="${w.d}" role="button" tabindex="0" aria-label="${wd(w.d)} ${dn(w.d)}: درآمد ${fa(w.i)}، خرج ${fa(w.e)}"><rect x="${c-24}" y="0" width="48" height="168" rx="12" fill="${on?'var(--pr)':'transparent'}" fill-opacity="${on?.12:1}"/>${ih?`<rect x="${c+2}" y="${130-ih}" width="14" height="${ih}" rx="4" fill="var(--gr)"/>`:''}${eh?`<rect x="${c-16}" y="${130-eh}" width="14" height="${eh}" rx="4" fill="${over?'#a5163a':'var(--rd)'}"/>`:''}<text x="${c}" y="147" text-anchor="middle" font-size="11" ${on?'font-weight="700" style="fill:var(--pr)"':'style="fill:var(--mu)"'}>${wd(w.d)}</text><text x="${c}" y="162" text-anchor="middle" font-size="10" ${on?'font-weight="700" style="fill:var(--pr)"':'style="fill:var(--mu)"'}>${dn(w.d)}</text></g>`;i++}
-const cy=130-cap/mx*105,card=(l,v,c)=>dcard(l,v,c);
-open(`<h2>حساب روزانه</h2><div class="row" style="gap:8px;margin-bottom:10px"><button class="ib g" style="border-radius:14px" data-v="wk" data-n="-7" aria-label="هفته‌ی قبل">›</button><div style="flex:1;text-align:center;font-weight:700;font-size:15px">${rng}</div><button class="ib g" style="border-radius:14px" data-v="wk" data-n="7" aria-label="هفته‌ی بعد">‹</button></div>${isT?'':'<button class="btn s" style="margin-bottom:10px" data-v="dtoday">برگرد به امروز</button>'}
-<div class="ch g" style="padding:12px 10px 8px"><div class="row"><h3>درآمد و خرج هفته</h3><div class="lg"><span><i style="background:var(--gr)"></i>درآمد</span><span><i style="background:var(--rd)"></i>خرج</span></div></div><svg viewBox="0 0 340 170" style="width:100%;display:block;margin-top:6px;direction:ltr" role="group" aria-label="نمودار هفتگی؛ روی هر روز بزنید"><line x1="0" x2="340" y1="130" y2="130" stroke="var(--gl)"/>${cap?`<line x1="0" x2="340" y1="${cy}" y2="${cy}" stroke="#c92d51" stroke-dasharray="4 3" stroke-width="1.3"/><text x="338" y="${cy-3}" text-anchor="end" font-size="9" fill="#c92d51">سقف روزانه (از بودجه)</text>`:''}${sv}</svg>${cap?'':'<div class="empty" style="padding:2px 0 4px;font-size:11px">با تعیین بودجه‌ی ماهانه در «تنظیمات»، خط سقف خرج روزانه هم نمایش داده می‌شود.</div>'}</div>
-<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px">${card('جمع درآمد',fa(tI),'var(--gr)')}${card('جمع خرج',fa(tE),'var(--rd)')}${card('مانده',fa(tI-tE),'var(--pr)')}</div><div style="font-size:12px;color:var(--mu);padding:0 4px 12px">میانگین خرج روزانه: ${fa(tE/7)} تومان</div>
-<div class="ch g"><div class="row"><h3>${jf(DY,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</h3><small>مانده‌ی روز: <b style="color:var(--pr)">${fa(ci-ce)}</b></small></div>
-<h4 style="margin:12px 0 4px;color:var(--gr)">درآمدها · ${fa(ci)}</h4>${I.length?I.map(x=>item(x)).join(''):'<div class="empty" style="padding:8px">درآمدی ثبت نشده</div>'}<h4 style="margin:10px 0 4px;color:var(--rd)">خرج‌ها · ${fa(ce)}</h4>${E.length?E.map(x=>item(x)).join(''):'<div class="empty" style="padding:8px">خرجی ثبت نشده</div>'}</div>
-<div class="item g" style="display:block;background:rgba(47,111,228,.10)"><b style="color:var(--pr);font-size:13px">نسبت به ${wd(pd)}</b><div style="font-size:13px;line-height:1.9;margin-top:4px">${a1}<br>${a2}</div></div>
-<div class="row" style="gap:10px;margin-top:6px"><button class="btn" style="flex:1;background:var(--gr)" data-v="dadd" data-k="inc">+ درآمد</button><button class="btn" style="flex:1;background:var(--rd)" data-v="dadd" data-k="exp">+ خرج</button></div>`)}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;const a=b.dataset.v;if(a==='dsel')daySheet(b.dataset.i);else if(a==='wk')daySheet(dayAdd(DY,+b.dataset.n));else if(a==='dtoday')daySheet(D());else if(a==='dadd'){addSheet(b.dataset.k);if(DY!==D())setJ(DY)}});
-document.addEventListener('keydown',e=>{const g=e.target&&e.target.getAttribute&&e.target.getAttribute('data-v')==='dsel'?e.target:null;if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();daySheet(g.getAttribute('data-i'))}});
-(function(){const AP=CP('App');if(!AP)return;const out=()=>{try{(AP.minimizeApp||AP.exitApp).call(AP)}catch(e){try{AP.exitApp()}catch(_){}}};
-AP.addListener('backButton',()=>{if(document.querySelector('#lk'))return out();if(document.querySelector('#sh.o'))return close();out()});
-AP.addListener('appStateChange',s=>{if(s&&s.isActive){try{render();pxAuto()}catch(_){}}})})();
-render();
+/* ===== حسابینو: گزارش روزانه تلگرام + اصلاح پشتیبان ===== */
+(function(){
+const P=()=>window.Capacitor&&Capacitor.Plugins||{},RL='com.mobaileali.hesabino.report';
+const tg=()=>S.tg=S.tg||{on:false,time:'22:00',bk:false};
+const ready=()=>{const c=tg();return !!(c.token&&c.chat)};
+const hm=t=>{const m=/^(\d{1,2}):(\d{2})$/.exec(t||'');return m?[+m[1],+m[2]]:[22,0]};
+const OKT=/^\d{5,}:[\w-]{20,}$/,OKC=/^(-?\d{5,}|@\w{4,})$/;
+const api=(m)=>'https://api.telegram.org/bot'+tg().token+'/'+m;
+
+/* پشتیبانِ بدون اطلاعات محرمانه (رمز قفل، توکن ربات) */
+window.exportS=function(){const o=Object.assign({},S);['pin','bio','bioId','tg'].forEach(k=>delete o[k]);return o};
+
+/* متن گزارش روز */
+window.tgReport=function(){
+const t=D(),n=D(1),s=a=>a.reduce((x,y)=>x+(+y.a||0),0),m=mk(t);
+const I=S.tx.filter(x=>x.d===t&&x.k==='inc'),E=S.tx.filter(x=>x.d===t&&x.k==='exp');
+const L=a=>a.slice(0,8).map(x=>'• '+x.t+' — '+fa(x.a)).join('\n')+(a.length>8?'\n… و '+fa(a.length-8)+' مورد دیگر':'');
+const o=['📊 گزارش روزانه — '+jf(t,{weekday:'long',day:'numeric',month:'long',year:'numeric'}),'',
+'💰 درآمد امروز: '+fa(s(I))+' تومان ('+fa(I.length)+' مورد)'];
+if(I.length)o.push(L(I));
+o.push('','📉 خرج امروز: '+fa(s(E))+' تومان ('+fa(E.length)+' مورد)');
+if(E.length)o.push(L(E));
+o.push('','✅ مانده‌ی امروز: '+fa(s(I)-s(E))+' تومان');
+const v=(S.vs||[]).filter(x=>x.d===t);
+if(v.length)o.push('🔐 فروش وی‌پی‌ان امروز: '+fa(v.length)+' فروش — '+fa(s(v.map(x=>({a:x.sale}))))+' تومان');
+o.push('','📅 این ماه: درآمد '+fa(sum('inc',m))+' | خرج '+fa(sum('exp',m))+' | مانده '+fa(sum('inc',m)-sum('exp',m)));
+const A=ACCS();if(A.length){o.push('','🏦 موجودی حساب‌ها:');A.forEach(a=>o.push('• '+a.n+' — '+fa(abal(a))));o.push('• نقد/بدون حساب — '+fa(nbal()),'جمع: '+fa(A.reduce((x,a)=>x+abal(a),0)+nbal())+' تومان')}
+const dd=S.tx.filter(x=>x.k==='debt'&&dr(x)>0),rv=dd.filter(x=>x.s>=0).map(x=>({a:dr(x)})),pb=dd.filter(x=>x.s<0).map(x=>({a:dr(x)}));
+if(dd.length)o.push('','👥 طلب از مشتری‌ها: '+fa(s(rv))+' | بدهی من: '+fa(s(pb)));
+try{const vd=stat().debt;if(vd>0)o.push('🔐 طلب فروش وی‌پی‌ان: '+fa(vd)+' تومان')}catch(_){}
+const px=S.px||{};if(px.usd||px.g18)o.push('','💱 دلار '+(px.usd?fa(px.usd):'—')+' | طلا ۱۸ عیار '+(px.g18?fa(px.g18):'—'));
+const d=[];
+S.tx.filter(x=>x.k==='ins'&&(x.d===t||x.d===n)).forEach(x=>d.push((x.d===t?'امروز':'فردا')+' قسط: '+x.t+' — '+fa(x.a)));
+S.tx.filter(x=>x.k==='debt'&&dr(x)>0&&x.due&&x.due<=n).forEach(x=>d.push((x.due<t?'گذشته':x.due===t?'امروز':'فردا')+' '+(x.s<0?'پرداخت بدهی به ':'دریافت از ')+x.t+' — '+fa(dr(x))));
+CK().filter(x=>x.st==='open'&&x.due<=n).forEach(x=>d.push((x.due<t?'گذشته':x.due===t?'امروز':'فردا')+' چک '+(x.dir>0?'دریافتی از ':'پرداختی به ')+x.n+' — '+fa(x.a)));
+if(d.length)o.push('','⏰ سررسیدها:',...d.slice(0,10).map(x=>'• '+x));
+o.push('','🧾 صندوق: '+(CC().some(x=>x.d===t)?'امروز بسته شد':'هنوز بسته نشده'));
+return o.join('\n')};
+
+async function call(m,body){const r=await fetch(api(m),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json();if(!j.ok)throw new Error(j.description||'خطای تلگرام');return j}
+const send=text=>call('sendMessage',{chat_id:tg().chat,text});
+async function sendBackup(){const f=new FormData();f.append('chat_id',tg().chat);f.append('document',new Blob([JSON.stringify(exportS())],{type:'application/json'}),'hesabino-backup-'+D()+'.json');const r=await fetch(api('sendDocument'),{method:'POST',body:f}),j=await r.json();if(!j.ok)throw new Error(j.description||'خطا');S.lb=Date.now();save()}
+
+/* ارسال خودکار: هر ۳۰ ثانیه، موقع بازشدن و بازگشت به برنامه چک می‌شود */
+let busy=false,lastTry=0;
+async function check(force){const c=tg();if(!ready()||busy||(!force&&!c.on))return;const[h,m]=hm(c.time),n=new Date();
+if(!force){if(n.getHours()*60+n.getMinutes()<h*60+m||c.last===D()||Date.now()-lastTry<3e5)return}
+busy=true;lastTry=Date.now();
+try{
+if(!force){const R=P().BackgroundRunner;if(R)try{const r=await Promise.race([R.dispatchEvent({label:RL,event:'getSent',details:{}}),new Promise((_,j)=>setTimeout(j,4000))]);if(r&&r.sent===D()){c.last=D();save();return}}catch(_){}}
+await send(window.tgReport());c.last=D();save();
+if(c.bk)try{await sendBackup()}catch(_){if(force)toast('گزارش رفت؛ ارسال فایل پشتیبان ناموفق بود')}
+if(force)toast('گزارش ارسال شد ✅')
+}catch(e){if(force)toast('ارسال نشد: '+(e&&e.message||'اتصال برقرار نشد'))}finally{busy=false}}
+setInterval(()=>check(),3e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});setTimeout(()=>check(),2500);
+
+/* ارسال تصویر وضعیت به اجراکننده‌ی پس‌زمینه (برای وقتی برنامه بسته است) */
+let st;function snap(){clearTimeout(st);st=setTimeout(async()=>{const R=P().BackgroundRunner;if(!R||!ready())return;const c=tg();try{await R.dispatchEvent({label:RL,event:'saveReport',details:{token:c.token,chat:c.chat,on:!!c.on,time:c.time||'22:00',date:D(),off:new Date().getTimezoneOffset(),text:window.tgReport()}})}catch(_){}},1500)}
+try{const o=Storage.prototype.setItem;Storage.prototype.setItem=function(k){const r=o.apply(this,arguments);if(k===KEY){snap();if(window.hesPlan)hesPlan()}return r}}catch(_){}
+
+/* اعلان محلی ساعت گزارش (از s6 در plan فراخوانی می‌شود) */
+window.tgNotif=()=>{const c=tg();if(!ready()||!c.on)return[];const[h,m]=hm(c.time);return[{id:902,title:'گزارش روزانه حسابینو',body:'اگر گزارش امشب به تلگرام نرسید، برنامه را یک‌بار باز کنید.',schedule:{on:{hour:h,minute:m},allowWhileIdle:true}}]};
+
+/* بخش تنظیمات داخل «پشتیبان‌گیری و قفل» */
+window.tgHTML=()=>{const c=tg();return `<div class="item g" style="display:block"><b>📨 گزارش روزانه به تلگرام</b><p class="empty" style="padding:4px 0 8px;font-size:12px">هر شب درآمد، خرج، مانده‌ی روز و سررسیدها برای ربات تلگرام شما می‌رود. توکن فقط روی همین گوشی می‌ماند و در فایل پشتیبان نمی‌آید. ${c.last?'آخرین ارسال: '+jf(c.last,{day:'numeric',month:'long'}):''}</p><input class="f" id="tgt" placeholder="توکن ربات (از @BotFather)" value="${esc(c.token||'')}" autocomplete="off" style="direction:ltr"><input class="f" id="tgc" placeholder="Chat ID (عدد)" value="${esc(c.chat||'')}" inputmode="numeric" autocomplete="off" style="direction:ltr;margin-top:6px"><div class="row" style="gap:10px;margin:8px 0;align-items:center;flex-wrap:wrap"><label><input type="checkbox" id="tgo" ${c.on?'checked':''}> ارسال خودکار</label><input class="f" id="tgh" type="time" value="${esc(c.time||'22:00')}" style="width:auto"><label><input type="checkbox" id="tgb" ${c.bk?'checked':''}> فایل پشتیبان هم (آزمایشی)</label></div><div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn s" data-v="tgsave">ذخیره</button><button class="btn s" data-v="tgfind">پیدا کردن Chat ID</button><button class="btn s" data-v="tgtest">ارسال گزارش همین حالا</button>${P().LocalNotifications?'<button class="btn s" data-v="tgexact">اجازه‌ی زمان‌بندی دقیق</button>':''}</div><p class="empty" style="padding:6px 0 0;font-size:11px">برای «پیدا کردن Chat ID» اول به ربات خودتان در تلگرام یک پیام (مثلاً /start) بدهید.</p></div>`};
+
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-v^="tg"]');if(!b)return;const a=b.dataset.v,c=tg(),g=q=>((document.querySelector(q)||{}).value||'').trim(),ck=q=>!!(document.querySelector(q)||{}).checked,txt=b.textContent;
+const rd=()=>{c.token=g('#tgt');c.chat=g('#tgc');c.on=ck('#tgo');c.bk=ck('#tgb');c.time=g('#tgh')||'22:00'};
+try{
+if(a==='tgexact'){const L=P().LocalNotifications,r=await L.checkExactNotificationSetting();if(r.exact_alarm==='granted')toast('زمان‌بندی دقیق از قبل فعال است');else await L.changeExactNotificationSetting();return}
+rd();
+if(a==='tgfind'){if(!OKT.test(c.token))return toast('توکن ربات درست نیست');const j=await call('getUpdates',{}),u=(j.result||[]).reverse().find(x=>x.message&&x.message.chat);if(!u)return toast('پیامی پیدا نشد؛ اول به ربات پیام بدهید');c.chat=String(u.message.chat.id);save();document.querySelector('#tgc').value=c.chat;return toast('Chat ID پیدا شد')}
+if(a==='tgsave'||a==='tgtest'){if(c.on||a==='tgtest'){if(!OKT.test(c.token))return toast('توکن ربات درست نیست');if(!OKC.test(c.chat))return toast('Chat ID درست نیست')}
+save();if(window.hesPlan)hesPlan();snap();
+if(a==='tgsave')return toast('ذخیره شد');
+b.textContent='در حال ارسال…';await check(true);b.textContent=txt}
+}catch(err){b.textContent=txt;toast('خطا: '+(err&&err.message||'اتصال برقرار نشد'))}});
+})();
 </script>
 <script>
-P.safe='M4 4h16v14H4zM8 18v2M16 18v2M15 11a3 3 0 11-6 0 3 3 0 016 0z';
-const SF=()=>S.sf=S.sf||[],SFK=['18','24','22','21'];let SFOK=0;
-const lnum=v=>{const x=parseFloat(String(v).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776).replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/[٫,٬]/g,m=>m==='٫'?'.':'').replace(/[^0-9.]/g,''));return isFinite(x)?Math.min(1e9,Math.max(0,x)):0};
-const sfN=v=>v.toLocaleString('fa-IR',{maximumFractionDigits:3}),pd=n=>String(n).replace(/\d/g,c=>'۰۱۲۳۴۵۶۷۸۹'[c]);
-function sfPrice(x){const p=S.px||{};if(x.t==='usd')return S.sfu||p.usd||0;if(x.t==='tmt')return S.sfm||0;const g=S.sfg||p.g18||0;return g?g*(+x.k||18)/18:0}
-const sfName=x=>x.t==='gold'?'طلای '+pd(x.k||18)+' عیار':x.t==='usd'?'دلار آمریکا':'منات ترکمنستان',sfUnit=x=>x.t==='gold'?'گرم':x.t==='usd'?'دلار':'منات';
-function sfGate(cb){if(!S.pin||Date.now()-SFOK<3e5)return cb();window.__sfcb=cb;
-open(`<h2>گاو صندوق قفل است</h2><input class="f" id="sfpw" type="password" autocomplete="off" placeholder="رمز عبور" aria-label="رمز عبور"><button class="btn" data-v="sfok">ورود</button>${S.bio?'<button class="btn" style="margin-top:8px;background:var(--pr)" data-v="sfbio">ورود با اثر انگشت</button>':''}`)}
-function safeSheet(){const A=SF(),R=A.map(x=>{const p=sfPrice(x);return{x,p,v:Math.round(x.q*p)}}),tot=R.reduce((s,r)=>s+r.v,0),by=t=>R.filter(r=>r.x.t===t).reduce((s,r)=>s+r.v,0),g=by('gold'),u=by('usd'),m=by('tmt'),pc=a=>tot?a/tot*100:0,miss=R.filter(r=>!r.p);
-const row=r=>{const x=r.x,c=x.t==='gold'?['rgba(217,180,106,.22)','#8a6410','Au']:x.t==='usd'?['rgba(15,157,110,.16)','#0b7d57','$']:['rgba(14,138,134,.16)','#0b6f6b','م'];
-return `<div class="item g" style="margin-bottom:8px"><div class="ic" style="background:${c[0]};color:${c[1]};font-weight:700">${c[2]}</div><div class="m"><b>${sfName(x)}${x.t==='tmt'&&S.sfm?' <small class="tag">قیمت دستی</small>':''}</b><small>${r.p?sfN(x.q)+' '+sfUnit(x)+' × '+fa(r.p):sfN(x.q)+' '+sfUnit(x)+' · <span style="color:var(--rd)">قیمت وارد نشده</span>'}${x.nt?' · '+esc(x.nt):''}</small></div><b>${r.p?mask(fa(r.v)):'—'}</b><button class="x" style="color:var(--pr)" data-v="sfedit" data-i="${x.id}" aria-label="ویرایش">✎</button><button class="x" data-v="sfdel" data-i="${x.id}" aria-label="حذف">✕</button></div>`},
-sec=(t,l,tt)=>R.some(r=>r.x.t===t)?`<div class="row" style="margin:12px 0 6px"><h3 style="margin:0">${l}</h3><b style="font-size:13px">${mask(fa(tt))} تومان</b></div>${R.filter(r=>r.x.t===t).map(row).join('')}`:'';
-open(`<h2>گاو صندوق</h2><div class="hero" style="margin-bottom:10px"><div class="sub">جمع سرمایه (به تومان)</div><div class="bal" style="font-size:32px">${mask(fa(tot))}</div><div class="sub">دلار و طلا: قیمت خودکار یا دستی · منات: دستی</div>${tot?`<div style="display:flex;height:12px;border-radius:8px;overflow:hidden;gap:2px;margin-top:14px" role="img" aria-label="سهم طلا ${pd(pc(g).toFixed(1))} درصد"><div style="flex:${pc(g)};background:#f3d38a"></div><div style="flex:${pc(u)};background:#5fe0b0"></div><div style="flex:${pc(m)};background:#8fd3ff"></div></div><div class="row" style="margin-top:8px;font-size:12px"><span>طلا ${sfN(+pc(g).toFixed(1))}٪</span><span>دلار ${sfN(+pc(u).toFixed(1))}٪</span><span>منات ${sfN(+pc(m).toFixed(1))}٪</span></div>`:''}</div>${miss.length?`<div class="item g" style="display:block;font-size:13px;color:var(--rd)">قیمت برای ${miss.length.toLocaleString('fa-IR')} ردیف وارد نشده و در جمع نیست. «ویرایش قیمت‌ها» را بزنید.</div>`:''}${A.length?sec('gold','طلا',g)+sec('usd','دلار',u)+sec('tmt','منات ترکمنستان',m):'<div class="empty">هنوز دارایی‌ای ثبت نشده. با «افزودن دارایی» شروع کنید.</div>'}${S.px&&S.px.tmt?`<p class="empty" style="font-size:12px;padding:6px 0">نرخ رسمی منات در منبع حدود ${fa(S.px.tmt)} تومان است و در جمع حساب نمی‌شود.</p>`:''}<p class="empty" style="font-size:11px;padding:4px 0 10px">این ارزش بر پایه‌ی قیمت بازار است؛ هنگام فروش، کارمزد و اجرت کم می‌شود. اطلاعات فقط روی همین گوشی ذخیره می‌شود و قفل برنامه رمزنگاری نیست.</p><div class="row" style="gap:10px"><button class="btn" style="flex:1" data-v="sfadd">+ افزودن دارایی</button><button class="btn" style="flex:1;background:var(--g);color:var(--pr);border:1px solid var(--pr)" data-v="sfp">ویرایش قیمت‌ها</button></div>`)}
-function sfForm(x){x=x||{};open(`<button class="link" data-v="safe">‹ بازگشت</button><h2>${x.id?'ویرایش':'افزودن'} دارایی</h2><select class="f" id="sft" aria-label="نوع" onchange="document.getElementById('sfkw').style.display=this.value==='gold'?'':'none'"><option value="gold">طلا (گرم)</option><option value="usd">دلار</option><option value="tmt">منات ترکمنستان</option></select><div id="sfkw"><select class="f" id="sfk" aria-label="عیار">${SFK.map(k=>`<option value="${k}">${pd(k)} عیار</option>`).join('')}</select></div><input class="f" id="sfq" inputmode="decimal" placeholder="مقدار (طلا: گرم، مثلاً ۱۲٫۵)" aria-label="مقدار" value="${x.q||''}"><input class="f" id="sfn" maxlength="60" placeholder="یادداشت (اختیاری)" aria-label="یادداشت" value="${esc(x.nt||'')}"><button class="btn" data-v="sfsave" data-i="${x.id||''}">ذخیره</button>`);if(x.t){$('#sft').value=x.t;$('#sfk').value=x.k||'18'}$('#sfkw').style.display=(x.t||'gold')==='gold'?'':'none'}
-function sfPriceForm(){const p=S.px||{},hint=v=>v?'خودکار: '+fa(v):'خودکار: —';open(`<button class="link" data-v="safe">‹ بازگشت</button><h2>قیمت‌ها (به تومان)</h2><small style="color:var(--mu)">خالی بگذارید تا قیمت خودکار استفاده شود.</small>${inp('pfu','دلار — '+hint(p.usd),1,S.sfu||'')}${inp('pfg','طلای ۱۸ عیار، هر گرم — '+hint(p.g18),1,S.sfg||'')}${inp('pfm','منات (فقط دستی)'+(p.tmt?' — نرخ رسمی منبع: '+fa(p.tmt):''),1,S.sfm||'')}<p class="empty" style="font-size:12px;padding:4px 0 8px">${S.sfmt?'آخرین ویرایش قیمت منات: '+tstr(S.sfmt):''}</p><button class="btn" data-v="sfps">ذخیره</button>`)}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;const a=b.dataset.v,id=b.dataset.i;
-if(a==='safe')sfGate(safeSheet);else if(a==='sfadd')sfForm();else if(a==='sfedit')sfForm(SF().find(z=>String(z.id)===id));else if(a==='sfp')sfPriceForm();
-else if(a==='sfok'){if($('#sfpw').value===S.pin){SFOK=Date.now();const f=window.__sfcb;window.__sfcb=null;f&&f()}else{$('#sfpw').style.borderColor='var(--rd)';toast('رمز اشتباه است')}}
-else if(a==='sfbio'){bioVerify().then(ok=>{if(ok){SFOK=Date.now();const f=window.__sfcb;window.__sfcb=null;f&&f()}else toast('تأیید انجام نشد')})}
-else if(a==='sfsave'){const q=lnum($('#sfq').value),t=$('#sft').value;if(!q)return $('#sfq').style.borderColor='var(--rd)';const o={t,q,nt:$('#sfn').value.trim().slice(0,60)};if(t==='gold')o.k=$('#sfk').value;const ed=SF().find(z=>String(z.id)===id);if(ed){delete ed.k;Object.assign(ed,o)}else SF().push({id:Date.now(),...o});save();render();toast('ذخیره شد');safeSheet()}
-else if(a==='sfdel'){if(!b.dataset.c){b.dataset.c=1;b.textContent='حذف؟';b.style.color='var(--rd)';setTimeout(()=>{if(b.isConnected){delete b.dataset.c;b.textContent='✕'}},3000);return}S.sf=SF().filter(z=>String(z.id)!==id);save();render();safeSheet()}
-else if(a==='sfps'){const f=(k,t,v)=>{if(v){S[k]=v;if(t)S[t]=Date.now()}else{delete S[k];if(t)delete S[t]}};f('sfu','sfut',lnum($('#pfu').value)>0?Math.round(lnum($('#pfu').value)):0);f('sfg','sfgt',lnum($('#pfg').value)>0?Math.round(lnum($('#pfg').value)):0);f('sfm','sfmt',lnum($('#pfm').value)>0?Math.round(lnum($('#pfm').value)):0);save();toast('قیمت‌ها ذخیره شد');safeSheet()}});
-document.addEventListener('click',e=>{if(!e.target.closest('[data-v="bell"]'))return;setTimeout(()=>{const pb=document.querySelector('#sh [data-v="perm"]');if(!pb||pb.parentNode.querySelector('.lnst'))return;const nat=window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(),ok=!!CP('LocalNotifications');pb.insertAdjacentHTML('afterend','<p class="empty lnst" style="font-size:12px;padding:6px 0 0">وضعیت: '+(ok?'افزونه‌ی اعلان اندروید فعال است'+(window.__lnErr?' (خطا: '+esc(window.__lnErr)+')':''):nat?'افزونه‌ی اعلان در این نسخه‌ی نصب‌شده نیست؛ APK جدید بسازید و نصب کنید':'اعلان گوشی فقط در اپ اندروید (یا مرورگرِ پشتیبان‌کننده) کار می‌کند')+'</p>')},60)});
-render();
-</script>
-<script>
-(function(){const nat=window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform();
-const _ar=typeof appearanceRow==='function'?appearanceRow:null;
-if(_ar)appearanceRow=function(){return (window.__swWait?'<div class="set g"><span>نسخه‌ی جدید برنامه آماده است</span><button class="btn s" data-v="upd">به‌روزرسانی</button></div>':'')+_ar()};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-v="upd"]');if(b&&window.__swWait){b.textContent='در حال به‌روزرسانی…';window.__swWait.postMessage('skip')}});
-if(!('serviceWorker' in navigator)||nat||location.protocol==='file:')return;
-navigator.serviceWorker.register('sw.js',{scope:'./'}).then(r=>{const ask=w=>{window.__swWait=w;try{toast('نسخه‌ی جدید آماده است؛ از «تنظیمات» به‌روزرسانی کنید')}catch(_){}};
-if(r.waiting&&navigator.serviceWorker.controller)ask(r.waiting);
-r.addEventListener('updatefound',()=>{const n=r.installing;n&&n.addEventListener('statechange',()=>{if(n.state==='installed'&&navigator.serviceWorker.controller)ask(n)})})}).catch(()=>{});
-let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rl)return;rl=true;location.reload()})})();
+/* ===== حسابینو: همگام‌سازی پیامک بانکی، پشتیبان پوشه‌ای، پاک‌کردن داده‌ی نمونه ===== */
+(function(){
+const P=()=>window.Capacitor&&Capacitor.Plugins||{};
+const bf=()=>S.bf=S.bf||{on:false,dir:'Hesabino'};
+const dg=s=>String(s).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776).replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632);
+
+/* --- پیامک بانکی --- */
+window.parseBankSms=function(t){
+t=dg(t).replace(/[٬،]/g,',');
+const b=/(?:موجودی|مانده)[^\d]{0,25}([\d,]{3,})/.exec(t);if(!b)return null;
+let bal=+b[1].replace(/,/g,'');if(!isFinite(bal))return null;
+if(!/تومان/.test(t)&&S.smsU!=='toman')bal=Math.round(bal/10); // پیش‌فرض بانک‌ها ریال است
+const k=/(?:کارت|حساب|شماره|\*+|•+|\.{2,})\s*[:\-]?\s*([\d\*\.•\-]{4,})/.exec(t),l4=k&&(k[1].match(/\d{4}/g)||[]).pop()||'';
+const bank=Object.keys(typeof BK!=='undefined'?BK:{}).find(n=>t.indexOf(n)>=0)||'';
+const dm=/\d+(?:\.\d+){2,}/.exec(t),acc=dm?dm[0].replace(/\./g,''):'';
+const u=n=>!/تومان/.test(t)&&S.smsU!=='toman'?Math.round(n/10):n;
+let m=/(?:^|[\s\n])([+\-])\s*([\d,]{3,})/.exec(t),dir=m?(m[1]==='+'?1:-1):0,am=m?+m[2].replace(/,/g,''):0;
+if(!m){m=/(واریز|برداشت|خرید|پرداخت)[^\d]{0,15}([\d,]{3,})/.exec(t);if(m){dir=m[1]==='واریز'?1:-1;am=+m[2].replace(/,/g,'')}}
+return{bal,l4,bank,acc,dir,am:am?u(am):0}};
+window.applySms=function(t){
+const p=parseBankSms(t);if(!p)return{ok:false,msg:'در پیامک «موجودی/مانده» پیدا نشد'};
+const A=ACCS();let a=A.find(x=>x.no&&((p.l4&&x.no===p.l4)||(p.acc&&p.acc.indexOf(x.no)>=0)));
+if(!a&&p.bank){const c=A.filter(x=>x.bank===p.bank);if(c.length===1)a=c[0]}
+if(!a)return{ok:false,msg:'حسابی با ۴ رقم آخر یا نام این بانک پیدا نشد'+(p.acc?' ('+p.acc.slice(-6)+')':p.l4?' ('+p.l4+')':'')};
+let note='';
+if(p.am&&(p.dir>0||S.smsW)){const k=a.id+'|'+p.dir+'|'+p.am+'|'+p.bal;S.sk=S.sk||[];if(S.sk.indexOf(k)>=0)return{ok:true,msg:'این پیامک قبلاً ثبت شده بود'};S.sk.push(k);S.sk=S.sk.slice(-100);
+const kd=p.dir>0?'inc':'exp',dup=S.tx.find(x=>x.k===kd&&x.a===p.am&&x.d===D()&&(x.acc===a.id||!x.acc));
+if(dup){dup.acc=a.id;note=' (تراکنش مشابه امروز از قبل ثبت بود؛ دوباره ثبت نشد)'}
+else{const x=T(kd,(p.dir>0?'واریز به ':'برداشت از ')+a.n,p.am,D());x.acc=a.id;x.sms=1;S.tx.push(x);note=' | '+(p.dir>0?'واریز ':'برداشت ')+fa(p.am)+' ثبت شد'}}
+const diff=p.bal-abal(a);a.open=(a.open||0)+diff;a.syB=p.bal;a.syT=Date.now();save();render();
+return{ok:true,msg:a.n+': موجودی '+fa(p.bal)+' تومان همگام شد'+(diff?' (اختلاف '+fa(diff)+')':'')+note,acc:a}};
+window.hesSms=(txt)=>{try{const r=applySms(txt);if(r.ok)toast(r.msg)}catch(_){}};
+async function smsInit(){const M=P().SmsSync;if(!M)return;try{M.addListener('smsReceived',e=>hesSms(e.body));const r=await M.getPending();(r.messages||[]).forEach(m=>hesSms(m.body))}catch(_){}}
+setTimeout(smsInit,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)smsInit()});
+
+/* --- پشتیبان داخل گوشی --- */
+const fdir=()=>(bf().dir||'Hesabino').replace(/[^\w\u0600-\u06FF \-]/g,'').trim()||'Hesabino';
+async function folderBackup(){const FS=P().Filesystem;if(!FS)throw new Error('دسترسی به حافظه در دسترس نیست');const d=fdir();
+try{const pm=await FS.checkPermissions();if(pm&&pm.publicStorage&&pm.publicStorage!=='granted')await FS.requestPermissions()}catch(_){}
+await FS.writeFile({path:d+'/hesabino-'+D()+'.json',data:JSON.stringify(exportS()),directory:'DOCUMENTS',encoding:'utf8',recursive:true});
+try{const l=await FS.readdir({path:d,directory:'DOCUMENTS'}),f=(l.files||[]).map(x=>x.name||x).filter(n=>/^hesabino-\d{4}-\d\d-\d\d\.json$/.test(n)).sort();while(f.length>14)await FS.deleteFile({path:d+'/'+f.shift(),directory:'DOCUMENTS'})}catch(_){}
+bf().last=D();S.lb=Date.now();save();return 'Documents/'+d}
+let fb=false;async function fcheck(){const c=bf();if(!c.on||c.last===D()||fb)return;fb=true;try{await folderBackup()}catch(_){}finally{fb=false}}
+setTimeout(fcheck,4000);document.addEventListener('visibilitychange',()=>{if(document.hidden)fcheck()});setInterval(fcheck,6e5);
+
+/* --- داده‌ی نمونه --- */
+const SEED=[['فروش و تعمیرات',12400000],['فروش وی‌پی‌ان',6500000],['خرید قطعات',7340000],['اجاره مغازه',5000000],['بانک ملت - وام خودرو',2500000],['بانک مهر - قسط ۲',2000000],['مشتری: آقای رضایی',1800000],['مشتری: خانم احمدی',1000000],['صندوق اضطراری',3000000],['حقوق ماه قبل',18300000],['هزینه‌های ماه قبل',11000000]];
+const seedHits=()=>S.tx.filter(x=>SEED.some(s=>s[0]===x.t&&s[1]===x.a));
+
+/* --- رابط (به بخش تنظیمات اضافه می‌شود) --- */
+const _t=window.tgHTML;
+window.tgHTML=()=>{const c=bf(),n=seedHits().length,A=ACCS().filter(a=>a.syT);
+return (_t?_t():'')+`<div class="item g" style="display:block"><b>🏦 همگام‌سازی با پیامک بانک</b><p class="empty" style="padding:4px 0 8px;font-size:12px">پیامکی که «موجودی/مانده» دارد، موجودی همان حساب را (با ۴ رقم آخر کارت/حساب یا نام بانک) در حسابینو تنظیم می‌کند. ${A.length?'آخرین همگام‌سازی: '+A.map(a=>esc(a.n)+' '+fa(a.syB)).join('، '):''}</p><textarea class="f" id="smt" rows="3" placeholder="متن پیامک بانک را اینجا بچسبانید"></textarea><label style="display:block;margin-top:6px;font-size:12px"><input type="checkbox" data-v="smsu" ${S.smsU==='toman'?'checked':''}> مبلغ پیامک‌های بانکم به تومان است (اگر تیک نخورد، ریال حساب می‌شود)</label><label style="display:block;margin-top:4px;font-size:12px"><input type="checkbox" data-v="smsw" ${S.smsW?'checked':''}> برداشت‌ها هم به‌عنوان خرج ثبت شود (واریزها همیشه به‌عنوان درآمد ثبت می‌شوند)</label><div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><button class="btn s" data-v="smsgo">همگام‌سازی از متن</button>${P().SmsSync?'<button class="btn s" data-v="smsperm">فعال‌سازی دریافت خودکار پیامک</button>':''}</div>${P().SmsSync?'':'<p class="empty" style="padding:6px 0 0;font-size:11px">دریافت خودکار پیامک نیاز به افزونه‌ی بومی دارد که در این نسخه نصب نیست.</p>'}</div>
+<div class="item g" style="display:block"><b>💾 پشتیبان داخل گوشی</b><p class="empty" style="padding:4px 0 8px;font-size:12px">هر روز یک فایل در Documents/پوشه‌ی انتخابی ذخیره می‌شود (۱۴ روز آخر نگه‌داشته می‌شود). ${c.last?'آخرین: '+jf(c.last,{day:'numeric',month:'long'}):''}</p><input class="f" id="bfd" value="${esc(c.dir||'Hesabino')}" placeholder="نام پوشه داخل Documents"><div class="row" style="gap:10px;margin:8px 0;align-items:center"><label><input type="checkbox" id="bfo" ${c.on?'checked':''}> پشتیبان خودکار روزانه</label></div><div class="row" style="gap:6px"><button class="btn s" data-v="bfsave">ذخیره‌ی تنظیم</button><button class="btn s" data-v="bfnow">پشتیبان همین حالا</button></div></div>`
++(n?`<div class="item g" style="display:block"><b>🧹 داده‌ی نمونه</b><p class="empty" style="padding:4px 0 8px;font-size:12px">${fa(n)} تراکنش پیدا شد که دقیقاً با داده‌ی نمونه‌ی اولیه‌ی برنامه یکی است. اگر واقعی نیستند پاک کنید.</p><button class="btn s" data-v="smpl">پاک کردن داده‌ی نمونه</button></div>`:'')};
+
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-v="smsgo"],[data-v="smsu"],[data-v="smsw"],[data-v="smsperm"],[data-v="bfsave"],[data-v="bfnow"],[data-v="smpl"]');if(!b)return;const a=b.dataset.v,q=s=>document.querySelector(s),txt=b.textContent;
+try{
+if(a==='smsw'){S.smsW=b.checked;save();return}
+if(a==='smsu'){S.smsU=b.checked?'toman':'rial';save();return}
+if(a==='smsgo'){const r=applySms((q('#smt')||{}).value||'');toast(r.msg);if(r.ok&&q('#smt'))q('#smt').value=''}
+else if(a==='smsperm'){const r=await P().SmsSync.requestPermissions();toast(r.sms==='granted'||r.receive==='granted'?'دریافت خودکار فعال شد':'اجازه داده نشد')}
+else if(a==='bfsave'||a==='bfnow'){const c=bf();c.dir=(q('#bfd')||{}).value||'Hesabino';c.on=!!(q('#bfo')||{}).checked;save();
+if(a==='bfsave')return toast('ذخیره شد');b.textContent='در حال ذخیره…';const p=await folderBackup();b.textContent=txt;toast('ذخیره شد در '+p)}
+else if(a==='smpl'){const h=seedHits();if(!b.dataset.c){b.dataset.c=1;b.textContent='مطمئنی؟ دوباره بزن';return}S.tx=S.tx.filter(x=>h.indexOf(x)<0);save();render();toast(fa(h.length)+' تراکنش نمونه پاک شد');b.closest('.item').remove()}
+}catch(err){b.textContent=txt;toast('خطا: '+(err&&err.message||'ناموفق'))}});
+})();
 </script>
 </body>
 </html>

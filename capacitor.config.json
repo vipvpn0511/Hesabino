@@ -3,6 +3,16 @@
   "appName": "حسابینو",
   "webDir": "www",
   "plugins": {
-    "CapacitorHttp": { "enabled": true }
+    "CapacitorHttp": {
+      "enabled": true
+    },
+    "BackgroundRunner": {
+      "label": "com.mobaileali.hesabino.report",
+      "src": "runners/report.js",
+      "event": "checkReport",
+      "repeat": true,
+      "interval": 15,
+      "autoStart": true
+    }
   }
 }
