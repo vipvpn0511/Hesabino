@@ -1,0 +1,41 @@
+package com.mobaileali.hesabino;
+
+import android.Manifest;
+import android.content.Context;
+import android.content.SharedPreferences;
+import com.getcapacitor.JSArray;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+import com.getcapacitor.annotation.Permission;
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+@CapacitorPlugin(name = "SmsSync", permissions = { @Permission(strings = { Manifest.permission.RECEIVE_SMS }, alias = "sms") })
+public class SmsSyncPlugin extends Plugin {
+    static SmsSyncPlugin instance;
+    @Override public void load() { instance = this; }
+
+    static void store(Context c, String sender, String body) {
+        try {
+            SharedPreferences p = c.getSharedPreferences("hesabino_sms", Context.MODE_PRIVATE);
+            JSONArray a = new JSONArray(p.getString("q", "[]"));
+            a.put(new JSONObject().put("sender", sender).put("body", body));
+            while (a.length() > 50) a.remove(0);
+            p.edit().putString("q", a.toString()).apply();
+            if (instance != null) instance.notifyListeners("smsReceived", new JSObject().put("sender", sender).put("body", body));
+        } catch (Exception ignored) {}
+    }
+
+    @PluginMethod public void getPending(PluginCall call) {
+        try {
+            SharedPreferences p = getContext().getSharedPreferences("hesabino_sms", Context.MODE_PRIVATE);
+            JSObject r = new JSObject();
+            r.put("messages", new JSArray(p.getString("q", "[]")));
+            p.edit().putString("q", "[]").apply();
+            call.resolve(r);
+        } catch (Exception e) { call.reject(e.getMessage()); }
+    }
+}
