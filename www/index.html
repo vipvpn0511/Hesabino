@@ -621,8 +621,12 @@ const dm=/\d+(?:\.\d+){2,}/.exec(t),acc=dm?dm[0].replace(/\./g,''):'';
 const u=n=>!/تومان/.test(t)&&S.smsU!=='toman'?Math.round(n/10):n;
 let m=/(?:^|[\s\n])([+\-])\s*([\d,]{3,})/.exec(t),dir=m?(m[1]==='+'?1:-1):0,am=m?+m[2].replace(/,/g,''):0;
 if(!m){
- m=/(?:مبلغ(?:\s*تراکنش)?|واریز|برداشت|خرید|پرداخت|انتقال)[^\d]{0,60}([\d,]{3,})/.exec(t);
- if(m){am=+m[1].replace(/,/g,'');dir=/(برداشت|خرید|پرداخت)/.test(m[0])?-1:1}
+ m=/(?:مبلغ(?:\s*تراکنش)?|amount)\s*[:：]?\s*([\d,]{3,})/i.exec(t);
+ if(m){am=+m[1].replace(/,/g,'');dir=/(برداشت|خرید|پرداخت)/.test(t)?-1:1}
+ else{
+  m=/(واریز|برداشت|خرید|پرداخت|انتقال)[^\d]{0,15}([\d,]{3,})/.exec(t);
+  if(m){am=+m[2].replace(/,/g,'');dir=/(برداشت|خرید|پرداخت)/.test(m[1])?-1:1}
+ }
 }
 if(!Number.isFinite(am)||am<=0)am=0;
 if(bal===null&&!am)return null;
@@ -647,7 +651,15 @@ let diff=0;
 if(p.bal!==null&&p.bal!==undefined&&Number.isFinite(p.bal)){diff=p.bal-abal(a);a.open=(a.open||0)+diff;a.syB=p.bal;a.syT=Date.now()}
 save();render();
 return{ok:true,msg:a.n+': '+(p.bal!==null&&p.bal!==undefined?'موجودی طبق پیامک '+fa(p.bal)+' تومان':'تراکنش پیامکی')+note+(diff?' | اختلاف با حسابینو '+fa(diff)+' تومان (تراکنش‌های ثبت‌نشده بین دو پیامک)':''),acc:a}};
-window.hesSms=(txt)=>{try{const r=applySms(txt);if(r.ok)toast(r.msg);else if(r.need){S.smsq=(S.smsq||[]).concat(txt).slice(-20);save();toast('پیامک بانک رسید؛ حساب را در بخش پیامک مشخص کنید')}}catch(_){}};
+window.hesSms=(txt)=>{try{
+ const r=applySms(txt);
+ if(r.ok){toast(r.msg);return}
+ S.smsq=S.smsq||[];
+ const key=String(txt||'').replace(/\s+/g,' ').trim();
+ if(key&&!S.smsq.some(x=>String(x).replace(/\s+/g,' ').trim()===key))S.smsq.push(txt);
+ S.smsq=S.smsq.slice(-20);save();
+ toast(r.need?'پیامک بانک رسید؛ حساب را در بخش پیامک مشخص کنید':(r.msg||'پیامک برای بررسی دستی نگه‌داری شد'));
+ }catch(e){S.smsq=S.smsq||[];S.smsq.push(txt);S.smsq=S.smsq.slice(-20);save();toast('پیامک دریافت شد اما پردازش نشد؛ در صف بررسی نگه‌داری شد')}};
 async function smsInit(){const M=P().SmsSync;if(!M)return;try{M.addListener('smsReceived',e=>hesSms(e.body));const r=await M.getPending();(r.messages||[]).forEach(m=>hesSms(m.body))}catch(_){}}
 setTimeout(smsInit,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)smsInit()});
 
