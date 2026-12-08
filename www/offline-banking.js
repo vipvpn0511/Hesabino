@@ -77,7 +77,7 @@ function senderKey(v){return norm(v).replace(/[^\w\d]/g,'')}
 function resolve(p){
  const A=ACCS(),bk=p.bank||'';
  let a=null;
- if(p.l4)a=A.find(x=>digits(x.no||'').slice(-4)===p.l4)||null;
+ if(p.l4)a=A.find(x=>digits(x.no||'').slice(-4)===p.l4&&(!bk||kindOf(x)===bk))||null;
  if(!a&&p.sender)a=A.find(x=>x.smsSender&&senderKey(x.smsSender)===senderKey(p.sender))||null;
  if(!a&&bk){const same=A.filter(x=>kindOf(x)===bk);if(same.length===1)a=same[0]}
  if(!a){
@@ -130,7 +130,6 @@ function run(t){
   if(!remember(k))return {ok:true,duplicate:true,msg:'پیامک تکراری بود'};
   if(!S.bankTransfersPending.some(x=>x.source===a.id&&x.amount===p.am&&x.date===d))
    S.bankTransfersPending.push({id:'sms-'+Date.now(),source:a.id,amount:p.am,date:d,text:p.rawText.slice(0,220)});
-  if(p.bal!==null){const delta=p.bal-abal(a);a.open=(a.open||0)+delta;a.syB=p.bal;a.syT=Date.now()}
   save();render();return {ok:true,msg:'برداشت بلو به‌عنوان انتقال داخلی نگهداری شد تا واریز پاسارگاد تطبیق شود'};
  }
  if(a&&kindOf(a)==='پاسارگاد'&&p.dir>0&&p.transaction&&isTransfer(p)){
@@ -139,7 +138,7 @@ function run(t){
   if(pending){
    if(!remember(k))return {ok:true,duplicate:true,msg:'پیامک تکراری بود'};
    const source=ACCS().find(x=>x.id===pending.source);
-   if(source){TFS().push({id:Date.now(),f:source.id,t:a.id,a:p.am,d});source.open=(source.open||0)+p.am;a.open=(a.open||0)-p.am;S.bankTransfersPending=S.bankTransfersPending.filter(x=>x.id!==pending.id);if(p.bal!==null){const delta=p.bal-abal(a);a.open=(a.open||0)+delta;a.syB=p.bal;a.syT=Date.now()}save();render();return {ok:true,msg:'انتقال بلو به پاسارگاد خودکار تطبیق شد و درآمد/هزینه نشد'} }
+   if(source){TFS().push({id:Date.now(),f:source.id,t:a.id,a:p.am,d});S.bankTransfersPending=S.bankTransfersPending.filter(x=>x.id!==pending.id);save();render();return {ok:true,msg:'انتقال بلو به پاسارگاد خودکار تطبیق شد و درآمد/هزینه نشد'} }
   }
  }
  if(!p.transaction){
