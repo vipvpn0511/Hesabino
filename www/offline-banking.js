@@ -1,11 +1,11 @@
-/* Hesabino Bank SMS Engine v42
+/* Hesabino Bank SMS Engine v43
  * Offline-first automatic SMS ingestion, account resolution and transaction posting.
  * Existing user transactions and account IDs are preserved.
  */
 (function(){
 'use strict';
-if(window.__hesBankSmsV42)return;
-window.__hesBankSmsV40=true;
+if(window.__hesBankSmsV43)return;
+window.__hesBankSmsV43=true;
 S.bankProfiles=S.bankProfiles||{};
 S.bankTransfersPending=S.bankTransfersPending||[];
 S.bankSmsSeen=S.bankSmsSeen||[];
@@ -80,7 +80,7 @@ function kindOf(a){return bankName((a&&a.bank||'')+' '+(a&&a.n||''))}
    const old=A.find(x=>x.autoSms&&bankName((x.smsSender||'')+' '+(x.n||''))==='بلو');
    if(old){old.bank='بلو';if(/^حساب\s+فرستنده/i.test(old.n||''))old.n='حساب بلو';blue=old;}
   }
-  if(!blue){A.push({id:'hesabino-blu-account',n:'حساب بلو',bank:'بلو',no:'',open:0,autoSms:true,smsSender:''});}
+  if(!blue){A.push({id:'hesabino-blu-account',n:'حساب بلو',bank:'بلو',scope:'shop',no:'',open:0,autoSms:true,smsSender:''});}
   save();
  })();
 function senderKey(v){return norm(v).replace(/[^\w\d]/g,'')}
@@ -90,6 +90,7 @@ function resolve(p){
  if(p.l4)a=A.find(x=>digits(x.no||'').slice(-4)===p.l4&&(!bk||kindOf(x)===bk))||null;
  if(!a&&p.sender)a=A.find(x=>x.smsSender&&senderKey(x.smsSender)===senderKey(p.sender)&&(!bk||kindOf(x)===bk))||null;
  if(!a&&bk){const same=A.filter(x=>kindOf(x)===bk);if(same.length===1)a=same[0]}
+ if(a&&!a.scope)a.scope=kindOf(a)==='بلو'?'shop':'personal';
  if(!a){
   const sender=p.sender||'نامشخص';
   const key=senderKey(sender);
@@ -98,7 +99,7 @@ function resolve(p){
  if(!a){
   const label=bk||('فرستنده '+(p.sender||'بانکی'));
   const name='حساب '+label+(p.l4?' • '+p.l4:'');
-  a={id:'sms-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),n:name,bank:bk&&typeof BK!=='undefined'&&BK[bk]?bk:(bk||'سایر'),no:p.l4||'',open:0,smsSender:p.sender||'',autoSms:true};
+  a={id:'sms-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),n:name,bank:bk&&typeof BK!=='undefined'&&BK[bk]?bk:(bk||'سایر'),scope:bk==='بلو'?'shop':'personal',no:p.l4||'',open:0,smsSender:p.sender||'',autoSms:true};
   A.push(a);
  }
  if(p.sender&&!a.smsSender)a.smsSender=p.sender;
@@ -129,6 +130,7 @@ function addTx(p,a,d,kind){
   a.open=(a.open||0)+delta;a.syB=p.bal;a.syT=Date.now();
  }
  save();render();
+ if(p.am>0&&window.hesTxnNotify)window.hesTxnNotify({dir:kind==='inc'?1:-1,amount:p.am,bank:a.bank||a.n,balance:typeof abal==='function'?abal(a):p.bal});
  return {ok:true,acc:a,msg:(kind==='inc'?'واریز':'برداشت')+' '+(p.am?fa(p.am)+' تومان':'')+' در '+a.n+' خودکار ثبت شد'+(p.bal!==null?'؛ موجودی همگام شد':'')};
 }
 function run(t){
@@ -150,7 +152,7 @@ function run(t){
   if(pending){
    if(!remember(k))return {ok:true,duplicate:true,msg:'پیامک تکراری بود'};
    const source=ACCS().find(x=>x.id===pending.source);
-   if(source){TFS().push({id:Date.now(),f:source.id,t:a.id,a:p.am,d});if(pending.sourceBalanceSynced)source.open=(source.open||0)+p.am;if(p.bal!==null){const delta=p.bal-abal(a);a.open=(a.open||0)+delta;a.syB=p.bal;a.syT=Date.now()}S.bankTransfersPending=S.bankTransfersPending.filter(x=>x.id!==pending.id);save();render();return {ok:true,msg:'انتقال بلو به پاسارگاد خودکار تطبیق شد و درآمد/هزینه نشد'} }
+   if(source){TFS().push({id:Date.now(),f:source.id,t:a.id,a:p.am,d});if(pending.sourceBalanceSynced)source.open=(source.open||0)+p.am;if(p.bal!==null){const delta=p.bal-abal(a);a.open=(a.open||0)+delta-p.am;a.syB=p.bal;a.syT=Date.now()}S.bankTransfersPending=S.bankTransfersPending.filter(x=>x.id!==pending.id);save();render();return {ok:true,msg:'انتقال بلو به پاسارگاد خودکار تطبیق شد و درآمد/هزینه نشد'} }
   }
  }
  if(!p.transaction){
