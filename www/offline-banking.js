@@ -13,7 +13,7 @@ function bankKind(value){
  const v=norm(value);
  if(/پاسارگاد/.test(v))return 'pasargad';
  if(/پست\s*بانک|پستبانک/.test(v))return 'post';
- if(/بلو\s*بانک|بلوبانک|\bblu\b/.test(v))return 'blue';
+ if(/بلو|\\bblu\\b/.test(v))return 'blue';
  return '';
 }
 function kindOfAccount(a){return bankKind((a&&a.bank||'')+' '+(a&&a.n||''))}
