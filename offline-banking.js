@@ -78,12 +78,12 @@ function resolve(p){
  const A=ACCS(),bk=p.bank||'';
  let a=null;
  if(p.l4)a=A.find(x=>digits(x.no||'').slice(-4)===p.l4&&(!bk||kindOf(x)===bk))||null;
- if(!a&&p.sender)a=A.find(x=>x.smsSender&&senderKey(x.smsSender)===senderKey(p.sender))||null;
+ if(!a&&p.sender)a=A.find(x=>x.smsSender&&senderKey(x.smsSender)===senderKey(p.sender)&&(!bk||kindOf(x)===bk))||null;
  if(!a&&bk){const same=A.filter(x=>kindOf(x)===bk);if(same.length===1)a=same[0]}
  if(!a){
   const sender=p.sender||'نامشخص';
   const key=senderKey(sender);
-  a=A.find(x=>x.autoSms&&x.smsSender&&senderKey(x.smsSender)===key&&(!bk||kindOf(x)===bk))||null;
+  a=A.find(x=>x.autoSms&&((x.smsSender&&senderKey(x.smsSender)===key)||(!p.sender&&bk&&kindOf(x)===bk&&(!p.l4||digits(x.no||'').slice(-4)===p.l4)))&&(!bk||kindOf(x)===bk))||null;
  }
  if(!a){
   const label=bk||('فرستنده '+(p.sender||'بانکی'));
