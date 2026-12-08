@@ -31,7 +31,8 @@ function profile(a,kind){
 function resolveAccount(p,forced){
  const A=ACCS();
  if(forced)return forced;
- let a=A.find(x=>p.sender&&x.smsSender&&norm(x.smsSender)===norm(p.sender));\n if(!a)a=A.find(x=>x.no&&((p.l4&&String(x.no).slice(-4)===String(p.l4).slice(-4))||(p.acc&&p.acc.indexOf(String(x.no).slice(-4))>=0)));
+ let a=A.find(x=>p.sender&&x.smsSender&&norm(x.smsSender)===norm(p.sender));
+ if(!a)a=A.find(x=>x.no&&((p.l4&&String(x.no).slice(-4)===String(p.l4).slice(-4))||(p.acc&&p.acc.indexOf(String(x.no).slice(-4))>=0)));
  const transferOut=p.dir<0&&internalTransferText(p._rawText||'');
  if(!a&&!transferOut){const k=p._bankKind||bankKind(p.bank);if(k)a=A.find(x=>kindOfAccount(x)===k)}
  if(!a&&A.length===1)a=A[0];
@@ -50,7 +51,7 @@ window.parseBankSms=function(txt){
   if(!p)return p;
   p._bankKind=kind;
   p._rawText=String(txt||'');
-  const explicit=/(?:مبلغ(?:\\s*تراکنش)?|amount)\\s*[:：]?\\s*([\\d,]+)/i.exec(String(txt||''));
+  const explicit=/(?:مبلغ(?:\s*تراکنش)?|amount)\s*[:：]?\s*([\d,]+)/i.exec(String(txt||''));
   if(explicit){const n=Number(explicit[1].replace(/,/g,''));if(Number.isFinite(n))p.am=/تومان/.test(String(txt))||S.smsU==='toman'?n:Math.round(n/10)}
   if(suppressAmount)p.am=0;
   return p;
