@@ -90,7 +90,7 @@ function resolve(p){
  if(p.l4)a=A.find(x=>digits(x.no||'').slice(-4)===p.l4&&(!bk||kindOf(x)===bk))||null;
  if(!a&&p.sender)a=A.find(x=>x.smsSender&&senderKey(x.smsSender)===senderKey(p.sender)&&(!bk||kindOf(x)===bk))||null;
  if(!a&&bk){const same=A.filter(x=>kindOf(x)===bk);if(same.length===1)a=same[0]}
- if(a&&!a.scope)a.scope=kindOf(a)==='بلو'?'shop':'personal';
+ if(a&&!a.scope)a.scope=(kindOf(a)==='بلو'||kindOf(a)==='پست بانک')?'shop':'personal';
  if(!a){
   const sender=p.sender||'نامشخص';
   const key=senderKey(sender);
@@ -99,7 +99,7 @@ function resolve(p){
  if(!a){
   const label=bk||('فرستنده '+(p.sender||'بانکی'));
   const name='حساب '+label+(p.l4?' • '+p.l4:'');
-  a={id:'sms-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),n:name,bank:bk&&typeof BK!=='undefined'&&BK[bk]?bk:(bk||'سایر'),scope:bk==='بلو'?'shop':'personal',no:p.l4||'',open:0,smsSender:p.sender||'',autoSms:true};
+  a={id:'sms-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),n:name,bank:bk&&typeof BK!=='undefined'&&BK[bk]?bk:(bk||'سایر'),scope:(bk==='بلو'||bk==='پست بانک')?'shop':'personal',no:p.l4||'',open:0,smsSender:p.sender||'',autoSms:true};
   A.push(a);
  }
  if(p.sender&&!a.smsSender)a.smsSender=p.sender;
