@@ -74,7 +74,9 @@ function callBase(t,a,zeroAmount,withdrawalsExpense){
  finally{S.smsW=oldS;activeAccount=null;suppressAmount=false}
 }
 window.applySms=function(t,forced){
+ activeAccount=forced||null;
  const initial=window.parseBankSms(t);
+ activeAccount=null;
  if(!initial)return apply0(t,forced);
  const a=resolveAccount(initial,forced);
  const kind=kindOfAccount(a)||initial._bankKind||bankKind(t);
