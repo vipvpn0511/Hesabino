@@ -1,10 +1,10 @@
-/* Hesabino Bank SMS Engine v41
+/* Hesabino Bank SMS Engine v42
  * Offline-first automatic SMS ingestion, account resolution and transaction posting.
  * Existing user transactions and account IDs are preserved.
  */
 (function(){
 'use strict';
-if(window.__hesBankSmsV41)return;
+if(window.__hesBankSmsV42)return;
 window.__hesBankSmsV40=true;
 S.bankProfiles=S.bankProfiles||{};
 S.bankTransfersPending=S.bankTransfersPending||[];
@@ -71,6 +71,18 @@ function parse(t){
  return {bank,sender,l4,dir,am:isTransaction?amount:0,bal,dt,transaction:isTransaction,rawText:raw};
 }
 function kindOf(a){return bankName((a&&a.bank||'')+' '+(a&&a.n||''))}
+ // Preserve any existing SMS-created Blu account and its transaction links.
+ // If none exists, add a zero-opening-balance account so future Blu SMS can sync it.
+ (function ensureBluAccount(){
+  const A=ACCS();
+  let blue=A.find(x=>kindOf(x)==='بلو');
+  if(!blue){
+   const old=A.find(x=>x.autoSms&&bankName((x.smsSender||'')+' '+(x.n||''))==='بلو');
+   if(old){old.bank='بلو';if(/^حساب\s+فرستنده/i.test(old.n||''))old.n='حساب بلو';blue=old;}
+  }
+  if(!blue){A.push({id:'hesabino-blu-account',n:'حساب بلو',bank:'بلو',no:'',open:0,autoSms:true,smsSender:''});}
+  save();
+ })();
 function senderKey(v){return norm(v).replace(/[^\w\d]/g,'')}
 function resolve(p){
  const A=ACCS(),bk=p.bank||'';
