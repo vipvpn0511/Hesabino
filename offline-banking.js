@@ -39,7 +39,7 @@ function resolveAccount(p,forced){
 let activeAccount=null,suppressAmount=false;
 const parse0=window.parseBankSms;
 window.parseBankSms=function(txt){
- const kind=bankKind(txt)||kindOfAccount(activeAccount);
+ const kind=kindOfAccount(activeAccount)||bankKind(txt);
  const pr=profile(activeAccount,kind);
  const previous=S.smsU;
  if(pr.unit==='rial')S.smsU='rial';
