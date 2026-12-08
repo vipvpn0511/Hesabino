@@ -1,10 +1,10 @@
-/* Hesabino Bank SMS Engine v40
+/* Hesabino Bank SMS Engine v41
  * Offline-first automatic SMS ingestion, account resolution and transaction posting.
  * Existing user transactions and account IDs are preserved.
  */
 (function(){
 'use strict';
-if(window.__hesBankSmsV40)return;
+if(window.__hesBankSmsV41)return;
 window.__hesBankSmsV40=true;
 S.bankProfiles=S.bankProfiles||{};
 S.bankTransfersPending=S.bankTransfersPending||[];
@@ -14,8 +14,8 @@ const norm=v=>String(v||'').replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(
 const digits=v=>String(v||'').replace(/[٠-٩]/g,d=>String(d.charCodeAt(0)-1632)).replace(/[۰-۹]/g,d=>String(d.charCodeAt(0)-1776)).replace(/\D/g,'');
 const aliases=[
  ['پست بانک','پست بانک'],['پستبانک','پست بانک'],['post bank','پست بانک'],
- ['بانک پاسارگاد','پاسارگاد'],['پاسارگاد','پاسارگاد'],
- ['بلو','بلو'],['blu bank','بلو'],['blu','بلو'],
+ ['بانک پاسارگاد','پاسارگاد'],['پاسارگاد','پاسارگاد'],['b.pasargad','پاسارگاد'],['b pasargad','پاسارگاد'],['bpasargad','پاسارگاد'],['pasargad','پاسارگاد'],
+ ['بلو بانک','بلو'],['بلوبانک','بلو'],['بلو','بلو'],['blu bank','بلو'],['blubank','بلو'],['b.blu','بلو'],['b blu','بلو'],['bblu','بلو'],['blu','بلو'],['blue bank','بلو'],
  ['بانک ملت','ملت'],['بانک ملی','ملی'],['بانک تجارت','تجارت'],['بانک صادرات','صادرات'],
  ['بانک سپه','سپه'],['بانک رفاه','رفاه کارگران'],['بانک سامان','سامان'],['بانک آینده','آینده'],
  ['بانک کشاورزی','کشاورزی'],['بانک مسکن','مسکن'],['بانک شهر','شهر'],['بانک دی','دی'],
