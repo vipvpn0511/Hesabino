@@ -56,7 +56,6 @@ public class SmsSyncPlugin extends Plugin {
             SharedPreferences p = getContext().getSharedPreferences("hesabino_sms", Context.MODE_PRIVATE);
             JSObject r = new JSObject();
             r.put("messages", new JSArray(p.getString("q", "[]")));
-            p.edit().putString("q", "[]").apply();
             call.resolve(r);
         } catch (Exception e) { call.reject(e.getMessage()); }
     }
