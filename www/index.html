@@ -790,5 +790,14 @@ else if(a==='back')invSheet(n)},true);
 })();
 </script>
 <script src="offline-banking.js"></script>
+<script>
+(()=>{try{
+ const cap=window.Capacitor;
+ const native=!!(cap&&typeof cap.isNativePlatform==='function'&&cap.isNativePlatform());
+ if(!native&&'serviceWorker' in navigator&&location.protocol!=='file:'){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{}),{once:true});
+ }
+}catch(_){}})();
+</script>
 </body>
 </html>
