@@ -1,164 +1,192 @@
-/* Hesabino v31 - offline bank rules and safe internal-transfer matching.
-   Existing localStorage records remain compatible; settings are additive. */
+/* Hesabino Bank SMS Engine v40
+ * Offline-first automatic SMS ingestion, account resolution and transaction posting.
+ * Existing user transactions and account IDs are preserved.
+ */
 (function(){
 'use strict';
-if(window.__hesOfflineBankV31)return;
-window.__hesOfflineBankV31=true;
+if(window.__hesBankSmsV40)return;
+window.__hesBankSmsV40=true;
 S.bankProfiles=S.bankProfiles||{};
 S.bankTransfersPending=S.bankTransfersPending||[];
 S.bankSmsSeen=S.bankSmsSeen||[];
-
-const norm=v=>String(v||'').replace(/ي/g,'ی').replace(/ك/g,'ک').toLowerCase();
-function bankKind(value){
- const v=norm(value);
- if(/پاسارگاد/.test(v))return 'pasargad';
- if(/پست\s*بانک|پستبانک/.test(v))return 'post';
- if(/بلو|blu/i.test(v))return 'blue';
+S.smsq=S.smsq||[];
+const norm=v=>String(v||'').replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[٠-٩]/g,d=>String(d.charCodeAt(0)-1632)).replace(/[۰-۹]/g,d=>String(d.charCodeAt(0)-1776)).replace(/\u200c/g,' ').replace(/\s+/g,' ').trim().toLowerCase();
+const digits=v=>String(v||'').replace(/[٠-٩]/g,d=>String(d.charCodeAt(0)-1632)).replace(/[۰-۹]/g,d=>String(d.charCodeAt(0)-1776)).replace(/\D/g,'');
+const aliases=[
+ ['پست بانک','پست بانک'],['پستبانک','پست بانک'],['post bank','پست بانک'],
+ ['بانک پاسارگاد','پاسارگاد'],['پاسارگاد','پاسارگاد'],
+ ['بلو','بلو'],['blu bank','بلو'],['blu','بلو'],
+ ['بانک ملت','ملت'],['بانک ملی','ملی'],['بانک تجارت','تجارت'],['بانک صادرات','صادرات'],
+ ['بانک سپه','سپه'],['بانک رفاه','رفاه کارگران'],['بانک سامان','سامان'],['بانک آینده','آینده'],
+ ['بانک کشاورزی','کشاورزی'],['بانک مسکن','مسکن'],['بانک شهر','شهر'],['بانک دی','دی'],
+ ['بانک پارسیان','پارسیان'],['بانک اقتصاد نوین','اقتصاد نوین'],['بانک مهر ایران','مهر ایران'],
+ ['بانک قرض الحسنه مهر','مهر ایران'],['بانک رسالت','رسالت'],['بانک سینا','سینا'],
+ ['بانک گردشگری','گردشگری'],['بانک سرمایه','سرمایه'],['بانک ایران زمین','ایران زمین'],
+ ['بانک خاورمیانه','خاورمیانه'],['بانک کارآفرین','کارآفرین'],['بانک قوامین','قوامین']
+];
+function bankName(t){
+ const z=norm(t);
+ for(const [key,val] of aliases)if(z.includes(norm(key)))return val;
+ if(typeof BK!=='undefined')for(const n of Object.keys(BK))if(z.includes(norm(n)))return n;
  return '';
 }
-function kindOfAccount(a){return bankKind((a&&a.bank||'')+' '+(a&&a.n||''))}
-function defaultProfile(kind){
- if(kind==='pasargad')return {unit:'rial',withdrawals:'ignore'};
- if(kind==='post')return {unit:'rial',withdrawals:'expense'};
- if(kind==='blue')return {unit:'global',withdrawals:'global'};
- return {unit:'global',withdrawals:'global'};
+function senderOf(t){
+ const m=/(?:شناسه فرستنده|فرستنده|sender)\s*[:：]?\s*([^\n]+)/i.exec(String(t||''));
+ return m?m[1].trim().slice(0,80):'';
 }
-function profile(a,kind){
- const k=a?String(a.id):'';
- const saved=k&&S.bankProfiles[k]||{};
- return Object.assign({},defaultProfile(kind||kindOfAccount(a)),saved);
+function parse(t){
+ const raw=String(t||''),z=norm(raw),bank=bankName(z),sender=senderOf(raw);
+ let l4='';
+ const labeled=/(?:شماره\s*)?(?:کارت|حساب)(?:\s*(?:مبدا|مبدأ|مقصد))?\s*[:：]?\s*([\d*Xx٠-٩۰-۹ .\-]{4,30})/i.exec(raw);
+ if(labeled){const d=digits(labeled[1]);if(d.length>=4)l4=d.slice(-4)}
+ if(!l4){
+  const masked=/[*xX•]{3,}(\d{4})/.exec(raw);
+  if(masked)l4=masked[1];
+ }
+ const dateMatch=/(?:(14\d{2}|13\d{2})\/)?(\d{1,2})\/(\d{1,2})[\s_\-]+(\d{1,2}):(\d{2})/.exec(norm(raw));
+ const dt=dateMatch?{y:dateMatch[1]?+dateMatch[1]:0,m:+dateMatch[2],d:+dateMatch[3]}:null;
+ const balMatch=/(?:مانده|موجودی)(?:\s*(?:حساب|قابل برداشت))?\s*[:：]?\s*([\d,٬.]+)/.exec(z);
+ let bal=balMatch?Number(balMatch[1].replace(/[,٬.]/g,'')):null;
+ let amount=0,dir=0,amountMatch=null;
+ amountMatch=/(?:مبلغ(?:\s*تراکنش)?|مبلغ|amount)\s*[:：]?\s*([\d,٬.]+)/i.exec(z);
+ if(amountMatch)amount=Number(amountMatch[1].replace(/[,٬.]/g,''));
+ if(!amountMatch){
+  amountMatch=/([+＋\-−])\s*([\d,٬.]{4,})/.exec(z);
+  if(amountMatch){amount=Number(amountMatch[2].replace(/[,٬.]/g,''));dir=amountMatch[1]==='-'||amountMatch[1]==='−'?-1:1}
+ }
+ if(!amountMatch){
+  amountMatch=/(واریز|برداشت|خرید|پرداخت|انتقال|تراکنش موفق|خرید موفق)[^\d]{0,35}([\d,٬.]{4,})/.exec(z);
+  if(amountMatch){amount=Number(amountMatch[2].replace(/[,٬.]/g,''));dir=/(برداشت|خرید|پرداخت)/.test(amountMatch[1])?-1:1}
+ }
+ if(!dir){
+  if(/(برداشت|خرید|پرداخت|کسر از|واریز وجه از|انتقال از)/.test(z))dir=-1;
+  else if(/(واریز|دریافت|بستانکار|واریز به|انتقال به|افزایش موجودی)/.test(z))dir=1;
+ }
+ if(!Number.isFinite(amount)||amount<0)amount=0;
+ const explicitToman=/تومان/.test(z),explicitRial=/ریال/.test(z);
+ const kind=bank==='پست بانک'||bank==='پاسارگاد'?'rial':explicitRial?'rial':explicitToman?'toman':'rial';
+ if(amount&&kind==='rial')amount=Math.round(amount/10);
+ if(bal!==null&&Number.isFinite(bal)){if(kind==='rial')bal=Math.round(bal/10)}else bal=null;
+ const isTransaction=amount>0&&dir!==0;
+ const isBalance=bal!==null;
+ if(!isTransaction&&!isBalance)return null;
+ return {bank,sender,l4,dir,am:isTransaction?amount:0,bal,dt,transaction:isTransaction,rawText:raw};
 }
-function resolveAccount(p,forced){
- const A=ACCS();
- if(forced)return forced;
- let a=A.find(x=>p.sender&&x.smsSender&&norm(x.smsSender)===norm(p.sender));
- if(!a)a=A.find(x=>x.no&&((p.l4&&String(x.no).slice(-4)===String(p.l4).slice(-4))||(p.acc&&p.acc.indexOf(String(x.no).slice(-4))>=0)));
- const transferOut=p.dir<0&&internalTransferText(p._rawText||'');
- if(!a&&!transferOut){const k=p._bankKind||bankKind(p.bank);if(k){const matches=A.filter(x=>kindOfAccount(x)===k);if(matches.length===1)a=matches[0]}}
- if(!a&&A.length===1)a=A[0];
- return a||null;
+function kindOf(a){return bankName((a&&a.bank||'')+' '+(a&&a.n||''))}
+function senderKey(v){return norm(v).replace(/[^\w\d]/g,'')}
+function resolve(p){
+ const A=ACCS(),bk=p.bank||'';
+ let a=null;
+ if(p.l4)a=A.find(x=>digits(x.no||'').slice(-4)===p.l4)||null;
+ if(!a&&p.sender)a=A.find(x=>x.smsSender&&senderKey(x.smsSender)===senderKey(p.sender))||null;
+ if(!a&&bk){const same=A.filter(x=>kindOf(x)===bk);if(same.length===1)a=same[0]}
+ if(!a){
+  const sender=p.sender||'نامشخص';
+  const key=senderKey(sender);
+  a=A.find(x=>x.autoSms&&x.smsSender&&senderKey(x.smsSender)===key&&(!bk||kindOf(x)===bk))||null;
+ }
+ if(!a){
+  const label=bk||('فرستنده '+(p.sender||'بانکی'));
+  const name='حساب '+label+(p.l4?' • '+p.l4:'');
+  a={id:'sms-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),n:name,bank:bk&&typeof BK!=='undefined'&&BK[bk]?bk:(bk||'سایر'),no:p.l4||'',open:0,smsSender:p.sender||'',autoSms:true};
+  A.push(a);
+ }
+ if(p.sender&&!a.smsSender)a.smsSender=p.sender;
+ if(p.l4&&!a.no)a.no=p.l4;
+ save();
+ return a;
 }
-let activeAccount=null,suppressAmount=false;
-const parse0=window.parseBankSms;
-window.parseBankSms=function(txt){
- const kind=kindOfAccount(activeAccount)||bankKind(txt);
- const pr=profile(activeAccount,kind);
- const previous=S.smsU;
- if(pr.unit==='rial')S.smsU='rial';
- else if(pr.unit==='toman')S.smsU='toman';
- try{
-  const p=parse0(txt);
-  if(!p)return p;
-  p._bankKind=kind;
-  p._rawText=String(txt||'');
-  const explicit=/(?:مبلغ(?:\s*تراکنش)?|amount)\s*[:：]?\s*([\d,]+)/i.exec(String(txt||''));
-  if(explicit){const n=Number(explicit[1].replace(/,/g,''));if(Number.isFinite(n))p.am=/تومان/.test(String(txt))||S.smsU==='toman'?n:Math.round(n/10)}
-  if(suppressAmount)p.am=0;
-  return p;
- }finally{S.smsU=previous}
-};
-const apply0=window.applySms;
-function smsDate(p){
+function dateOf(p){
  try{
   if(!p.dt)return D();
-  const c=jp(D());let y=p.dt.y||c[0];if(!p.dt.y&&p.dt.m>c[1]+1)y--;
+  const now=jp(D());let y=p.dt.y||now[0];if(!p.dt.y&&p.dt.m>now[1]+1)y--;
   const g=j2g(y,p.dt.m,p.dt.d);
   return g[0]+'-'+String(g[1]).padStart(2,'0')+'-'+String(g[2]).padStart(2,'0');
  }catch(_){return D()}
 }
-function seenKey(a,t){return String(a&&a.id||'')+'|'+norm(t).replace(/\s+/g,' ').trim()}
-function remember(key){
- if(S.bankSmsSeen.includes(key))return false;
- S.bankSmsSeen.push(key);S.bankSmsSeen=S.bankSmsSeen.slice(-300);return true;
-}
-function internalTransferText(t){return /(انتقال|پایا|ساتنا|کارت\s*به\s*کارت|حواله)/.test(norm(t))}
-function callBase(t,a,zeroAmount,withdrawalsExpense){
- const oldS=S.smsW;
- activeAccount=a||null;suppressAmount=!!zeroAmount;
- if(withdrawalsExpense)S.smsW=true;
- try{return apply0(t,a||undefined)}
- finally{S.smsW=oldS;activeAccount=null;suppressAmount=false}
-}
-window.applySms=function(t,forced){
- activeAccount=forced||null;
- const initial=window.parseBankSms(t);
- activeAccount=null;
- if(!initial)return apply0(t,forced);
- const a=resolveAccount(initial,forced);
- const kind=kindOfAccount(a)||initial._bankKind||bankKind(t);
- const pr=profile(a,kind);
- const d=smsDate(initial),key=seenKey(a,t);
- // Blue-to-Pasargad transfers are not income/expense. Hold the debit until
- // the matching Pasargad credit arrives, then create a true account transfer.
- if(a&&kind==='blue'&&initial.dir<0&&initial.am>0&&internalTransferText(t)){
-  if(!remember(key))return {ok:true,msg:'این پیامک انتقال قبلاً بررسی شده است'};
-  const r=callBase(t,a,true,false);
-  if(!r.ok)return r;
-  const duplicate=S.bankTransfersPending.some(x=>x.source===a.id&&x.amount===initial.am&&x.date===d);
-  if(!duplicate)S.bankTransfersPending.push({id:'sms-'+Date.now(),source:a.id,amount:initial.am,date:d,text:String(t).slice(0,240)});
-  save();render();
-  return {ok:true,msg:'برداشت بلو به‌عنوان انتقال داخلیِ در انتظار تطبیق ثبت شد؛ تا دریافت پیامک پاسارگاد درآمد یا هزینه محسوب نمی‌شود.',acc:a};
+function keyOf(p){return senderKey(p.sender)+'|'+(p.l4||'')+'|'+norm(p.rawText).replace(/\s+/g,' ')}
+function remember(k){if(S.bankSmsSeen.includes(k))return false;S.bankSmsSeen.push(k);S.bankSmsSeen=S.bankSmsSeen.slice(-500);return true}
+function isTransfer(p){return /(انتقال|پایا|ساتنا|کارت\s*به\s*کارت|حواله)/.test(norm(p.rawText))}
+function addTx(p,a,d,kind){
+ const key=keyOf(p);if(!remember(key))return {ok:true,duplicate:true,msg:'پیامک تکراری بود؛ دوباره ثبت نشد'};
+ if(p.am>0&&p.transaction){
+  const duplicate=S.tx.find(x=>x.sms&&x.acc===a.id&&x.k===kind&&x.a===p.am&&x.d===d);
+  if(!duplicate){const tx=T(kind,(kind==='inc'?'واریز پیامکی · ':'برداشت پیامکی · ')+a.n,p.am,d);tx.acc=a.id;tx.sms=1;tx.smsKey=key;S.tx.push(tx)}
  }
- if(a&&kind==='pasargad'&&initial.dir>0&&initial.am>0&&internalTransferText(t)){
-  const target=a;
-  const sourceCandidates=ACCS().filter(x=>kindOfAccount(x)==='blue');
-  const pending=S.bankTransfersPending.find(x=>sourceCandidates.some(y=>String(y.id)===String(x.source))&&x.amount===initial.am&&Math.abs(Date.parse(x.date+'T12:00:00')-Date.parse(d+'T12:00:00'))<=3*86400000);
+ if(p.bal!==null&&Number.isFinite(p.bal)){
+  const current=abal(a),delta=p.bal-current;
+  // Rebase opening balance to the bank's reported balance after recording the transaction.
+  a.open=(a.open||0)+delta;a.syB=p.bal;a.syT=Date.now();
+ }
+ save();render();
+ return {ok:true,acc:a,msg:(kind==='inc'?'واریز':'برداشت')+' '+(p.am?fa(p.am)+' تومان':'')+' در '+a.n+' خودکار ثبت شد'+(p.bal!==null?'؛ موجودی همگام شد':'')};
+}
+function run(t){
+ const p=parse(t);if(!p)return {ok:false,queued:true,msg:'قالب پیامک هنوز شناخته نشده است'};
+ const a=resolve(p),d=dateOf(p),k=keyOf(p);
+ if(S.bankSmsSeen.includes(k))return {ok:true,duplicate:true,msg:'پیامک قبلاً پردازش شده است'};
+ // Internal transfer pair: Blue debit is held; Pasargad credit completes the pair.
+ if(a&&kindOf(a)==='بلو'&&p.dir<0&&p.transaction&&isTransfer(p)){
+  if(!remember(k))return {ok:true,duplicate:true,msg:'پیامک تکراری بود'};
+  if(!S.bankTransfersPending.some(x=>x.source===a.id&&x.amount===p.am&&x.date===d))
+   S.bankTransfersPending.push({id:'sms-'+Date.now(),source:a.id,amount:p.am,date:d,text:p.rawText.slice(0,220)});
+  if(p.bal!==null){const delta=p.bal-abal(a);a.open=(a.open||0)+delta;a.syB=p.bal;a.syT=Date.now()}
+  save();render();return {ok:true,msg:'برداشت بلو به‌عنوان انتقال داخلی نگهداری شد تا واریز پاسارگاد تطبیق شود'};
+ }
+ if(a&&kindOf(a)==='پاسارگاد'&&p.dir>0&&p.transaction&&isTransfer(p)){
+  const blue=ACCS().filter(x=>kindOf(x)==='بلو');
+  const pending=S.bankTransfersPending.find(x=>blue.some(y=>y.id===x.source)&&x.amount===p.am&&Math.abs(Date.parse(x.date+'T12:00:00')-Date.parse(d+'T12:00:00'))<=3*86400000);
   if(pending){
-   if(!remember(key))return {ok:true,msg:'این پیامک انتقال قبلاً بررسی شده است'};
-   const r=callBase(t,a,true,false);
-   if(!r.ok)return r;
-   const source=ACCS().find(x=>String(x.id)===String(pending.source));
-   if(source){
-    TFS().push({id:Date.now(),f:source.id,t:target.id,a:initial.am,d});
-    // SMS balances already include the completed transfer; rebase opening balances
-    // so the newly added transfer is not counted a second time.
-    source.open=(source.open||0)+initial.am;
-    target.open=(target.open||0)-initial.am;
-    S.bankTransfersPending=S.bankTransfersPending.filter(x=>x.id!==pending.id);
-    save();render();
-    return {ok:true,msg:'انتقال داخلی بلو به پاسارگاد با موفقیت تطبیق داده شد؛ درآمد و هزینه‌ی کاذب ثبت نشد.',acc:a};
-   }
+   if(!remember(k))return {ok:true,duplicate:true,msg:'پیامک تکراری بود'};
+   const source=ACCS().find(x=>x.id===pending.source);
+   if(source){TFS().push({id:Date.now(),f:source.id,t:a.id,a:p.am,d});source.open=(source.open||0)+p.am;a.open=(a.open||0)-p.am;S.bankTransfersPending=S.bankTransfersPending.filter(x=>x.id!==pending.id);if(p.bal!==null){const delta=p.bal-abal(a);a.open=(a.open||0)+delta;a.syB=p.bal;a.syT=Date.now()}save();render();return {ok:true,msg:'انتقال بلو به پاسارگاد خودکار تطبیق شد و درآمد/هزینه نشد'} }
   }
  }
- const isPostWithdrawal=a&&kind==='post'&&initial.dir<0;
- const forceExpense=isPostWithdrawal&&(pr.withdrawals==='expense'||(pr.withdrawals==='global'&&!!S.smsW));
- const result=callBase(t,forced||a,false,forceExpense);
- if(result&&result.ok&&isPostWithdrawal&&forceExpense){
-  result.msg=(result.msg||'')+' | برداشت پست‌بانک طبق تنظیم حسابینو به‌عنوان هزینه ثبت شد.';
+ if(!p.transaction){
+  if(!remember(k))return {ok:true,duplicate:true,msg:'موجودی تکراری بود'};
+  if(p.bal!==null){const delta=p.bal-abal(a);a.open=(a.open||0)+delta;a.syB=p.bal;a.syT=Date.now()}
+  save();render();return {ok:true,msg:'موجودی '+a.n+' خودکار همگام شد'};
  }
- return result;
+ if(p.dir>0)return addTx(p,a,d,'inc');
+ // All withdrawals are automatically registered as expenses, including Post Bank.
+ return addTx(p,a,d,'exp');
+}
+window.parseBankSms=parse;
+window.applySms=run;
+window.hesSms=function(body,sender,id){
+ const full=(sender?'شناسه فرستنده: '+sender+'\n':'')+String(body||'');
+ try{
+  const result=run(full);
+  if(!result.ok){
+   S.smsq=S.smsq||[];
+   if(!S.smsq.some(x=>norm(x)===norm(full)))S.smsq.push(full);
+   S.smsq=S.smsq.slice(-50);save();
+  }
+  toast(result.msg||'پیامک دریافت شد');
+ }catch(e){
+  S.smsq=S.smsq||[];if(!S.smsq.includes(full))S.smsq.push(full);S.smsq=S.smsq.slice(-50);save();
+  toast('پیامک ذخیره شد؛ خطای پردازش: '+(e.message||'نامشخص'));
+ }
+ const M=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.SmsSync;
+ if(id&&M&&M.acknowledge)M.acknowledge({ids:[id]}).catch(()=>{});
 };
-
-// Add account-level currency and withdrawal rules to the bank accounts screen.
-const bankSheet0=bankSheet;
-bankSheet=function(){
- bankSheet0();
- const sh=document.getElementById('sh');if(!sh)return;
- const rows=ACCS().map(a=>{
-  const k=kindOfAccount(a),p=profile(a,k);
-  return '<div class="item g" style="display:block;margin-top:8px"><b>'+esc(a.n)+'</b><small style="display:block;color:var(--mu);margin:3px 0 8px">'+esc(a.bank||'بانک مشخص نشده')+'</small><div class="row" style="gap:8px"><label style="flex:1;font-size:12px">واحد پیامک<select class="f" style="margin:5px 0 0" data-offline-unit="'+esc(a.id)+'"><option value="global" '+(p.unit==='global'?'selected':'')+'>طبق تنظیم عمومی</option><option value="rial" '+(p.unit==='rial'?'selected':'')+'>ریال (تقسیم بر ۱۰)</option><option value="toman" '+(p.unit==='toman'?'selected':'')+'>تومان</option></select></label><label style="flex:1;font-size:12px">برداشت پیامکی<select class="f" style="margin:5px 0 0" data-offline-withdraw="'+esc(a.id)+'"><option value="global" '+(p.withdrawals==='global'?'selected':'')+'>طبق تنظیم عمومی</option><option value="expense" '+(p.withdrawals==='expense'?'selected':'')+'>ثبت هزینه</option><option value="ignore" '+(p.withdrawals==='ignore'?'selected':'')+'>فقط اصلاح موجودی</option></select></label></div></div>';
- }).join('');
- const pending=S.bankTransfersPending;
- const pendingHtml=pending.length?'<div class="item g" style="display:block;margin-top:10px"><b>انتقال‌های بلو در انتظار تطبیق</b>'+pending.map(x=>{const a=ACCS().find(z=>String(z.id)===String(x.source));return '<div style="padding:8px 0;border-top:1px solid var(--gl);margin-top:8px"><b>'+fa(x.amount)+' تومان</b><small style="display:block;color:var(--mu)">'+esc(a?a.n:'حساب حذف‌شده')+' · '+esc(x.date)+'</small><div class="row" style="gap:6px;margin-top:7px"><button class="btn s" data-v="offline-transfer-expense" data-id="'+esc(x.id)+'">ثبت به‌عنوان هزینه</button><button class="btn s" style="background:var(--mu)" data-v="offline-transfer-dismiss" data-id="'+esc(x.id)+'">نادیده گرفتن</button></div></div>'}).join('')+'</div>':'';
- sh.insertAdjacentHTML('beforeend','<div class="item g" style="display:block;margin-top:12px"><b>⚙️ تنظیمات بانکی آفلاین</b><p class="empty" style="padding:5px 0;font-size:12px">واحد و رفتار برداشت برای هر حساب جدا ذخیره می‌شود. پاسارگاد و پست‌بانک به‌صورت پیش‌فرض ریال هستند؛ برداشت پست‌بانک هزینه‌ی مغازه ثبت می‌شود.</p>'+ (rows||'<small>ابتدا حساب بانکی اضافه کنید.</small>')+'</div>'+pendingHtml);
-};
+let listenerReady=false,permissionAsked=false;
+async function smsInit(){
+ const M=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.SmsSync;if(!M)return;
+ try{
+  if(!listenerReady){await M.addListener('smsReceived',e=>window.hesSms(e.body,e.sender,e.id));listenerReady=true}
+  let p=await M.checkPermissions();
+  if(p.sms!=='granted'&&!permissionAsked){permissionAsked=true;p=await M.requestPermissions()}
+  if(p.sms!=='granted')return;
+  const r=await M.getPending();
+  (r.messages||[]).forEach(m=>window.hesSms(m.body,m.sender,m.id));
+ }catch(e){console.warn('Hesabino SMS init',e)}
+}
+setTimeout(smsInit,1200);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)smsInit()});
 document.addEventListener('change',e=>{
  const u=e.target.closest('[data-offline-unit]'),w=e.target.closest('[data-offline-withdraw]');
- if(!u&&!w)return;
- const id=(u||w).getAttribute(u?'data-offline-unit':'data-offline-withdraw');
- S.bankProfiles[id]=S.bankProfiles[id]||{};
- if(u)S.bankProfiles[id].unit=u.value;
- if(w)S.bankProfiles[id].withdrawals=w.value;
- save();toast('تنظیم بانکی ذخیره شد');
-});
-document.addEventListener('click',e=>{
- const b=e.target.closest('[data-v="offline-transfer-expense"],[data-v="offline-transfer-dismiss"]');if(!b)return;
- const x=S.bankTransfersPending.find(z=>z.id===b.dataset.id);if(!x)return;
- if(b.dataset.v==='offline-transfer-expense'){
-  const a=ACCS().find(z=>String(z.id)===String(x.source));
-  const tx=T('exp','برداشت بلو (انتقال تأییدنشده)',x.amount,x.date);if(a)tx.acc=a.id;tx.sms=1;S.tx.push(tx);
- }
- S.bankTransfersPending=S.bankTransfersPending.filter(z=>z.id!==x.id);
- save();render();bankSheet();
+ if(!u&&!w)return;const id=(u||w).getAttribute(u?'data-offline-unit':'data-offline-withdraw');
+ S.bankProfiles[id]=S.bankProfiles[id]||{};if(u)S.bankProfiles[id].unit=u.value;if(w)S.bankProfiles[id].withdrawals=w.value;save();
 });
 })();
