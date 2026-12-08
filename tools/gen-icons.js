@@ -32,7 +32,7 @@ function composite(px, py, r, g, b, a) {
   buf[i + 3] = oa;
 }
 
-/* ماسک‌ایبل: محتوا در ۷۲٪ مرکز (منطقه امن) */
+/* نشان H با هاله دایره‌ای؛ ماسک‌ایبل: محتوا در ۷۲٪ مرکز */
 function render(maskable, fg) {
   buf.fill(0);
   const tr = u => maskable ? ((u - 0.5) * 0.72 + 0.5) : u;
@@ -50,7 +50,11 @@ function render(maskable, fg) {
         if(glossA>0) composite(x,y,255,255,255,glossA);
       }
       const px=fx*S, py=fy*S;
-      // Three clean rising columns form the H-like financial mark.
+      // Blue circular halo from the approved Hesabino reference mark.
+      const halo=Math.abs(Math.hypot(px-S*.5,py-S*.49)-S*.335);
+      const haloA=cov(halo-3.2);
+      if(haloA>0) composite(x,y,0x24,0xa9,0xff,haloA*.78);
+      // Three rising columns and the sweeping cyan ribbon form the H mark.
       const bars=[{x:.29,w:.105,y:.28,h:.43},{x:.445,w:.105,y:.18,h:.53},{x:.60,w:.105,y:.36,h:.35}];
       bars.forEach((b)=>{
         const d=sdfRoundRect(px,py,(b.x+b.w/2)*S,(b.y+b.h/2)*S,b.w*S/2,b.h*S/2,.025*S);
