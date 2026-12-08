@@ -67,7 +67,7 @@ document.addEventListener('click',function(e){
  if(ai){S.aiOpen=!S.aiOpen;save();render();return}
  const btn=e.target.closest('[data-v="bnew"],[data-v="bedit"]');
  if(btn){const id=btn.dataset.i;setTimeout(()=>{const s=q('#bscope');if(s&&id){const a=(S.ba||[]).find(x=>x.id===id);if(a)s.value=sc(a)}},0)}
- const saveBtn=e.target.closest('[data-v="bsave"]');
+ const manual=e.target.closest('[data-a="save"]');if(manual){const kind=manual.dataset.k,amount=+(document.querySelector('#fa')?.value||'').replace(/[^0-9]/g,'');const title=(document.querySelector('#ft')?.value||'').trim();setTimeout(()=>{if(!amount||!title||(kind!=='inc'&&kind!=='exp'))return;const tx=[...S.tx].reverse().find(x=>x.k===kind&&x.a===amount&&x.t===title);if(tx&&window.hesTxnNotify){const acc=(S.ba||[]).find(a=>a.id===tx.acc);window.hesTxnNotify({dir:kind==='inc'?1:-1,amount,bank:acc?(acc.bank||acc.n):'نقد / بدون حساب',balance:acc&&typeof abal==='function'?abal(acc):null})}},0)}\n const saveBtn=e.target.closest('[data-v="bsave"]');
  if(saveBtn){const scope=(q('#bscope')||{}).value||'personal',id=saveBtn.dataset.i;setTimeout(()=>{const A=S.ba||[],a=id?A.find(x=>x.id===id):A[A.length-1];if(a){a.scope=scope;save();render()}},0)}
 },true);
 
