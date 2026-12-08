@@ -9,5 +9,5 @@ self.addEventListener('fetch',e=>{
  e.respondWith(caches.open(V).then(cache=>cache.match(r,{ignoreSearch:true}).then(c=>{
   const n=fetch(r).then(x=>{if(x&&x.ok)cache.put(r,x.clone());return x}).catch(()=>c||(r.mode==='navigate'?cache.match('index.html'):Response.error()));
   return c||n;
- }));
+ })));
 });
