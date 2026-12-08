@@ -56,8 +56,18 @@ public class SmsSyncPlugin extends Plugin {
     @PluginMethod public void getPending(PluginCall call) {
         try {
             SharedPreferences p = getContext().getSharedPreferences("hesabino_sms", Context.MODE_PRIVATE);
+            JSONArray a = new JSONArray(p.getString("q", "[]"));
+            boolean changed = false;
+            for (int i = 0; i < a.length(); i++) {
+                JSONObject item = a.optJSONObject(i);
+                if (item != null && item.optString("id", "").isEmpty()) {
+                    item.put("id", UUID.randomUUID().toString());
+                    changed = true;
+                }
+            }
+            if (changed) p.edit().putString("q", a.toString()).apply();
             JSObject r = new JSObject();
-            r.put("messages", new JSArray(p.getString("q", "[]")));
+            r.put("messages", new JSArray(a.toString()));
             call.resolve(r);
         } catch (Exception e) { call.reject(e.getMessage()); }
     }
