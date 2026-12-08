@@ -1,4 +1,4 @@
-const V='hesabino-v34-icons-welcome';
+const V='hesabino-v35-icon-refresh';
 const A=['./','index.html','manifest.json','icon-192.png','icon-512.png','icon-512-maskable.png','mascot.svg','icon.svg','offline-banking.js'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(A))));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('hesabino-')&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
