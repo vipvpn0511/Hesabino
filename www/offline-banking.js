@@ -128,8 +128,10 @@ function run(t){
  // Internal transfer pair: Blue debit is held; Pasargad credit completes the pair.
  if(a&&kindOf(a)==='بلو'&&p.dir<0&&p.transaction&&isTransfer(p)){
   if(!remember(k))return {ok:true,duplicate:true,msg:'پیامک تکراری بود'};
+  let sourceBalanceSynced=false;
+  if(p.bal!==null){const delta=p.bal-abal(a);a.open=(a.open||0)+delta;a.syB=p.bal;a.syT=Date.now();sourceBalanceSynced=true}
   if(!S.bankTransfersPending.some(x=>x.source===a.id&&x.amount===p.am&&x.date===d))
-   S.bankTransfersPending.push({id:'sms-'+Date.now(),source:a.id,amount:p.am,date:d,text:p.rawText.slice(0,220)});
+   S.bankTransfersPending.push({id:'sms-'+Date.now(),source:a.id,amount:p.am,date:d,sourceBalanceSynced,text:p.rawText.slice(0,220)});
   save();render();return {ok:true,msg:'برداشت بلو به‌عنوان انتقال داخلی نگهداری شد تا واریز پاسارگاد تطبیق شود'};
  }
  if(a&&kindOf(a)==='پاسارگاد'&&p.dir>0&&p.transaction&&isTransfer(p)){
@@ -138,7 +140,7 @@ function run(t){
   if(pending){
    if(!remember(k))return {ok:true,duplicate:true,msg:'پیامک تکراری بود'};
    const source=ACCS().find(x=>x.id===pending.source);
-   if(source){TFS().push({id:Date.now(),f:source.id,t:a.id,a:p.am,d});S.bankTransfersPending=S.bankTransfersPending.filter(x=>x.id!==pending.id);save();render();return {ok:true,msg:'انتقال بلو به پاسارگاد خودکار تطبیق شد و درآمد/هزینه نشد'} }
+   if(source){TFS().push({id:Date.now(),f:source.id,t:a.id,a:p.am,d});if(pending.sourceBalanceSynced)source.open=(source.open||0)+p.am;if(p.bal!==null){const delta=p.bal-abal(a);a.open=(a.open||0)+delta;a.syB=p.bal;a.syT=Date.now()}S.bankTransfersPending=S.bankTransfersPending.filter(x=>x.id!==pending.id);save();render();return {ok:true,msg:'انتقال بلو به پاسارگاد خودکار تطبیق شد و درآمد/هزینه نشد'} }
   }
  }
  if(!p.transaction){
