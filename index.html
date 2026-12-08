@@ -260,7 +260,7 @@ function setSheet(){open(`<h2>تنظیمات</h2>${typeof appearanceRow==='funct
 <div class="set g" style="display:block"><b>بودجه ماهانه (تومان)</b><input class="f" id="bd" inputmode="numeric" placeholder="${S.bud?fa(S.bud):'مثلاً ۳۰۰۰۰۰۰۰'}" style="margin:8px 0"><button class="btn s" data-a="bud">ذخیره بودجه</button></div>
 <div class="set g"><span>پوسته تیره</span><button class="btn s" data-a="dark">تغییر</button></div>
 <div class="set g"><span>پاک‌کردن داده‌های نمونه و شروع از صفر</span><button class="btn s" data-a="clear" style="background:var(--rd)">پاک کن</button></div>
-<p class="empty">داده‌ها فقط روی همین دستگاه ذخیره می‌شوند.</p>`)}
+${window.tgHTML?tgHTML():''}<p class="empty">داده‌ها فقط روی همین دستگاه ذخیره می‌شوند.</p>`) }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b){if(e.target.id==='ov')close();return}
 const a=b.dataset.a,k=b.dataset.k,i=b.dataset.i;
 if(a==='home'){close();scrollTo({top:0,behavior:'smooth'})}
