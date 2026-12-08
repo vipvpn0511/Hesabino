@@ -104,6 +104,10 @@ window.applySms=function(t,forced){
    const source=ACCS().find(x=>String(x.id)===String(pending.source));
    if(source){
     TFS().push({id:Date.now(),f:source.id,t:target.id,a:initial.am,d});
+    // SMS balances already include the completed transfer; rebase opening balances
+    // so the newly added transfer is not counted a second time.
+    source.open=(source.open||0)+initial.am;
+    target.open=(target.open||0)-initial.am;
     S.bankTransfersPending=S.bankTransfersPending.filter(x=>x.id!==pending.id);
     save();render();
     return {ok:true,msg:'انتقال داخلی بلو به پاسارگاد با موفقیت تطبیق داده شد؛ درآمد و هزینه‌ی کاذب ثبت نشد.',acc:a};
@@ -111,7 +115,7 @@ window.applySms=function(t,forced){
   }
  }
  const isPostWithdrawal=a&&kind==='post'&&initial.dir<0;
- const forceExpense=isPostWithdrawal&&pr.withdrawals!=='ignore';
+ const forceExpense=isPostWithdrawal&&(pr.withdrawals==='expense'||(pr.withdrawals==='global'&&!!S.smsW));
  const result=callBase(t,forced||a,false,forceExpense);
  if(result&&result.ok&&isPostWithdrawal&&forceExpense){
   result.msg=(result.msg||'')+' | برداشت پست‌بانک طبق تنظیم حسابینو به‌عنوان هزینه ثبت شد.';
