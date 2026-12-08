@@ -57,6 +57,27 @@ jobs:
       - name: Sync Capacitor (web → android)
         run: npx cap sync android
 
+      - name: Register custom offline SMS plugin
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          p = 'android/app/src/main/assets/capacitor.plugins.json'
+          try:
+              with open(p, encoding='utf-8') as f:
+                  plugins = json.load(f)
+          except (FileNotFoundError, json.JSONDecodeError):
+              plugins = []
+          entry = {
+              "pkg": "hesabino-native-sms",
+              "classpath": "com.mobaileali.hesabino.SmsSyncPlugin"
+          }
+          plugins = [x for x in plugins if x.get("classpath") != entry["classpath"]]
+          plugins.append(entry)
+          with open(p, 'w', encoding='utf-8') as f:
+              json.dump(plugins, f, ensure_ascii=False, indent=2)
+          PY
+
       # --- Debug APK: always built, installable, no signing secrets required ---
       - name: Build debug APK
         run: cd android && chmod +x gradlew && ./gradlew assembleDebug
