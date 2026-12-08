@@ -70,4 +70,29 @@ document.addEventListener('click',function(e){
  const saveBtn=e.target.closest('[data-v="bsave"]');
  if(saveBtn){const scope=(q('#bscope')||{}).value||'personal',id=saveBtn.dataset.i;setTimeout(()=>{const A=S.ba||[],a=id?A.find(x=>x.id===id):A[A.length-1];if(a){a.scope=scope;save();render()}},0)}
 },true);
+
+window.hesBankLogo=function(name){
+ const s=slug[name],color=(typeof BK!=='undefined'&&BK[name])?BK[name][0]:'#64748b',fallback=String(name||'بانک').slice(0,4);
+ return '<div class="ic bankLogoWrap">'+(s?'<img src="./bank-logos/'+s+'.svg" alt="'+name+'" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'grid\'">':'')+'<span class="bankLogoFallback" style="background:'+color+'">'+fallback+'</span></div>';
+};
+window.hesTxnNotify=function(o){
+ try{
+  if(S.txNotif===false)return;
+  const LN=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;
+  if(!LN)return;
+  const plus=o.dir>0,balance=o.balance==null?'':' · مانده '+fa(o.balance)+' تومان';
+  LN.schedule({notifications:[{id:Math.max(1,Date.now()%2147483000),title:plus?'😍 واریزی جدید ثبت شد':'☹️ برداشت از حساب ثبت شد',body:(plus?'+':'−')+fa(o.amount||0)+' تومان · '+(o.bank||'حساب بانکی')+balance,...(S.txSound===false?{sound:null}:{}),schedule:{at:new Date(Date.now()+700)}}]}).catch(()=>{});
+ }catch(_){}
+};
+const oldSetSheet=setSheet;
+setSheet=function(){
+ oldSetSheet();
+ const sh=q('#sh');
+ if(!sh||sh.querySelector('[data-home-notif]'))return;
+ const box=document.createElement('section');
+ box.className='item g';box.style.display='block';
+ box.innerHTML='<b>اعلان تراکنش‌های بانکی</b><div class="row" style="margin-top:10px"><span>اعلان واریز و برداشت</span><button class="btn s" data-home-notif>'+(S.txNotif===false?'خاموش':'روشن')+'</button></div><div class="row" style="margin-top:8px"><span>صدای اعلان</span><button class="btn s" data-home-sound>'+(S.txSound===false?'خاموش':'روشن')+'</button></div><small style="display:block;color:var(--mu);margin-top:8px">اعلان پس از ثبت موفق تراکنش در برنامه نمایش داده می‌شود. مجوز اعلان اندروید را فعال کنید.</small>';
+ sh.insertBefore(box,sh.firstChild);
+};
+
 })();
