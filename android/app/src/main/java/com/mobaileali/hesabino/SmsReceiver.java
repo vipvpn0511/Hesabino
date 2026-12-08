@@ -18,8 +18,8 @@ public class SmsReceiver extends BroadcastReceiver {
         // Normalize Arabic Yeh/Kaf: many Iranian bank SMS messages use Arabic code points.
         String normalized = b.replace('ي', 'ی').replace('ك', 'ک');
         // Keep bank transaction notices even when they do not contain a balance.
-        if (normalized.contains("موجودی") || normalized.contains("مانده") || normalized.contains("واریز")
-                || normalized.contains("برداشت") || normalized.contains("خرید") || normalized.contains("پرداخت")
+        if (normalized.contains("موجودی") || normalized.contains("مانده") || normalized.contains("مبلغ") || normalized.contains("تراکنش") || normalized.contains("واریز")
+                || normalized.contains("برداشت") || normalized.contains("خرید") || normalized.contains("پرداخت") || normalized.contains("کسر")
                 || normalized.contains("انتقال") || normalized.contains("پایا") || normalized.contains("ساتنا")) {
             SmsSyncPlugin.store(c, from, b);
         }
