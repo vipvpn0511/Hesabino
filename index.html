@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>حسابینو | مدیریت مالی</title>
-<link rel="manifest" href="./manifest.json"><link rel="icon" type="image/svg+xml" href="./icon.svg"><link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png"><link rel="apple-touch-icon" href="./icon-192.png"><meta name="theme-color" content="#0b1220">
+<link rel="manifest" href="./manifest.json"><link rel="icon" type="image/svg+xml" href="./icon.svg"><link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png"><link rel="apple-touch-icon" href="./icon.svg"><meta name="theme-color" content="#0b1220">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap">
 <style>
 :root{--bg1:#d9e9ff;--bg2:#eef5ff;--g:rgba(255,255,255,.62);--gl:rgba(255,255,255,.85);--tx:#102244;--mu:#5d7194;--pr:#1d6df2;--gr:#0fa968;--rd:#ef4466;--or:#f59e0b;--sh:0 10px 30px rgba(30,90,200,.12);--hero1:#0a3585;--hero2:#1f6df0}
@@ -866,7 +866,7 @@ else if(a==='back')invSheet(n)},true);
  #hes-welcome{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 50% 24%,rgba(82,153,255,.22),transparent 38%),linear-gradient(155deg,#071a3c,#0b2d68 55%,#07152e);color:#fff;opacity:1;transition:opacity .28s ease}
  #hes-welcome.out{opacity:0;pointer-events:none}
  #hes-welcome .welcome-card{width:min(100%,390px);max-height:calc(100dvh - 40px);overflow:auto;text-align:center;padding:24px 22px;border:1px solid rgba(255,255,255,.18);border-radius:30px;background:rgba(255,255,255,.08);box-shadow:0 24px 70px rgba(0,0,0,.24);backdrop-filter:blur(18px)}
- #hes-welcome img{width:min(42vw,164px);height:min(42vw,164px);object-fit:contain;filter:drop-shadow(0 16px 24px rgba(0,0,0,.2));animation:hesMascotWave 2.2s ease-in-out infinite;transform-origin:50% 85%}
+ #hes-welcome .welcome-mark{width:min(38vw,148px);height:min(38vw,148px);object-fit:contain;filter:drop-shadow(0 14px 28px rgba(0,115,255,.35))}
  #hes-welcome h1{font-size:25px;margin:12px 0 8px;font-weight:800}
  #hes-welcome p{font-size:13px;line-height:2;color:#d9e8ff;margin:0 auto 22px;max-width:290px}
  #hes-welcome button{width:100%;border:0;border-radius:17px;padding:14px 18px;background:linear-gradient(110deg,#5ba8ff,#2368ef);color:#fff;font:inherit;font-weight:800;box-shadow:0 10px 24px rgba(18,92,230,.32)}
@@ -875,10 +875,10 @@ else if(a==='back')invSheet(n)},true);
  @media(max-height:650px){#hes-welcome .welcome-card{padding:16px 18px}#hes-welcome img{width:112px;height:112px}#hes-welcome h1{font-size:21px;margin:6px 0}}\n @media(prefers-reduced-motion:reduce){#hes-welcome img{animation:none}}
  `;
  document.head.appendChild(style);
- const el=document.createElement('div');el.id='hes-welcome';el.innerHTML='<div class="welcome-card"><img src="./mascot.svg" alt="ربات حسابینو"><h1>سلام! به حسابینو خوش اومدی</h1><p>مدیریت مالی شخصی و مغازه؛ ساده، امن و همیشه در دسترس، حتی بدون اینترنت</p><button type="button" id="hes-welcome-start">شروع کنیم</button><small>اطلاعات مالی شما روی همین دستگاه نگهداری می‌شود</small></div>';
+ const el=document.createElement('div');el.id='hes-welcome';el.innerHTML='<div class="welcome-card"><img class="welcome-mark" src="./icon.svg" alt="نشان حسابینو"><h1>به حسابینو خوش آمدید</h1><p>مدیریت مالی شخصی و کسب‌وکار، با کنترل هوشمند درآمد، هزینه و دارایی‌ها</p><button type="button" id="hes-welcome-start">شروع کنیم</button><small>اطلاعات مالی شما روی همین دستگاه نگهداری می‌شود</small></div>';
  document.body.appendChild(el);
  el.querySelector('#hes-welcome-start').addEventListener('click',()=>{
-  S.welcomeSeenV=3;save();el.classList.add('out');setTimeout(()=>{el.remove();style.remove()},300);
+  S.welcomeSeenV=4;save();el.classList.add('out');setTimeout(()=>{el.remove();style.remove()},300);
  });
 }catch(_){}})();
 </script>
