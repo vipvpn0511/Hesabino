@@ -637,7 +637,7 @@ document.addEventListener('click',async e=>{
  try{
   if(a==='smsperm'){
    const M=P().SmsSync;if(!M)return toast('این نسخه اندرویدی نیست؛ APK جدید را نصب کنید');
-   const p=await M.requestPermissions();toast(p.sms==='granted'?'مجوز دریافت پیامک فعال شد':'مجوز دریافت پیامک داده نشد');return;
+   const p=await M.requestPermissions();if(p.sms==='granted'){const q=await M.getPending();(q.messages||[]).forEach(m=>window.hesSms(m.body,m.sender,m.id));toast('مجوز فعال شد؛ پیامک‌های ذخیره‌شده هم پردازش شدند')}else toast('مجوز دریافت پیامک داده نشد');return;
   }
   if(a==='bfsave'||a==='bfnow'){const c=bf();c.dir=(q('#bfd')||{}).value||'Hesabino';c.on=!!(q('#bfo')||{}).checked;save();if(a==='bfsave')return toast('ذخیره شد');b.textContent='در حال ذخیره…';const p=await folderBackup();b.textContent=txt;toast('ذخیره شد در '+p)}
   else if(a==='smpl'){const h=seedHits();if(!b.dataset.c){b.dataset.c=1;b.textContent='مطمئنی؟ دوباره بزن';return}S.tx=S.tx.filter(x=>h.indexOf(x)<0);save();render();toast(fa(h.length)+' تراکنش نمونه پاک شد');b.closest('.item').remove()}
