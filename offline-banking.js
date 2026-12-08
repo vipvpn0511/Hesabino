@@ -26,6 +26,8 @@ const aliases=[
 ];
 function bankName(t){
  const z=norm(t);
+ const senderDigits=digits(senderOf(t));
+ if(senderDigits==='09999987641')return 'بلو';
  for(const [key,val] of aliases)if(z.includes(norm(key)))return val;
  if(typeof BK!=='undefined')for(const n of Object.keys(BK))if(z.includes(norm(n)))return n;
  return '';
