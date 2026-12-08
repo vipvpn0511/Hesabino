@@ -98,4 +98,5 @@ setSheet=function(){
  sh.insertBefore(box,sh.firstChild);
 };
 
+render();
 })();
