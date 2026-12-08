@@ -16,6 +16,10 @@ function sdfRoundRect(px, py, cx, cy, hw, hh, r) {
   return Math.hypot(ox, oy) + Math.min(Math.max(dx, dy), 0) - r;
 }
 const cov = d => Math.max(0, Math.min(1, 0.5 - d));
+const segDist = (px, py, x1, y1, x2, y2) => {
+  const dx=x2-x1,dy=y2-y1,t=Math.max(0,Math.min(1,((px-x1)*dx+(py-y1)*dy)/(dx*dx+dy*dy||1)));
+  return Math.hypot(px-(x1+t*dx),py-(y1+t*dy));
+};
 
 function composite(px, py, r, g, b, a) {
   if (a <= 0) return;
@@ -73,6 +77,35 @@ function render(maskable, fg) {
           composite(x, y, 255, 255, 255, barA);
         }
       });
+
+      // نوار نورانی مورب برای حس حرکت و اتصال اجزای مالی
+      const px=fx*S, py=fy*S;
+      const swooshD=Math.min(
+        segDist(px,py,.18*S,.73*S,.34*S,.80*S),
+        segDist(px,py,.34*S,.80*S,.55*S,.75*S),
+        segDist(px,py,.55*S,.75*S,.78*S,.43*S)
+      );
+      const swooshA=cov(swooshD-.026*S);
+      if(swooshA>0) composite(x,y,0x35,0xd9,0xff,swooshA*.92);
+
+      // سه لایه سکه در پایین چپ
+      const coinY=[.69,.745,.80];
+      coinY.forEach((cy,i)=>{
+        const d=sdfRoundRect(px,py,.255*S,cy*S,.105*S,.025*S,.022*S);
+        const a=cov(d);
+        if(a>0) composite(x,y,i===1?0x73:0xc9,i===1?0xc9:0xe9,0xff,a);
+      });
+
+      // نشان تأیید آبی در پایین راست
+      const bx=.735*S, by=.72*S, br=.115*S;
+      const bd=Math.hypot(px-bx,py-by);
+      const outerA=cov(Math.abs(bd-br)-.009*S);
+      if(outerA>0) composite(x,y,0x9b,0xe8,0xff,outerA);
+      const innerA=cov(bd-(br-.012*S));
+      if(innerA>0) composite(x,y,0x08,0x58,0xc8,innerA);
+      const checkD=Math.min(segDist(px,py,.68*S,.72*S,.72*S,.76*S),segDist(px,py,.72*S,.76*S,.80*S,.66*S));
+      const checkA=cov(checkD-.012*S);
+      if(checkA>0) composite(x,y,255,255,255,checkA);
     }
   }
 }
