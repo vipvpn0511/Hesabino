@@ -34,7 +34,7 @@ function resolveAccount(p,forced){
  let a=A.find(x=>p.sender&&x.smsSender&&norm(x.smsSender)===norm(p.sender));
  if(!a)a=A.find(x=>x.no&&((p.l4&&String(x.no).slice(-4)===String(p.l4).slice(-4))||(p.acc&&p.acc.indexOf(String(x.no).slice(-4))>=0)));
  const transferOut=p.dir<0&&internalTransferText(p._rawText||'');
- if(!a&&!transferOut){const k=p._bankKind||bankKind(p.bank);if(k)a=A.find(x=>kindOfAccount(x)===k)}
+ if(!a&&!transferOut){const k=p._bankKind||bankKind(p.bank);if(k){const matches=A.filter(x=>kindOfAccount(x)===k);if(matches.length===1)a=matches[0]}}
  if(!a&&A.length===1)a=A[0];
  return a||null;
 }
