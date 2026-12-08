@@ -871,8 +871,7 @@ else if(a==='back')invSheet(n)},true);
  #hes-welcome p{font-size:13px;line-height:2;color:#d9e8ff;margin:0 auto 22px;max-width:290px}
  #hes-welcome button{width:100%;border:0;border-radius:17px;padding:14px 18px;background:linear-gradient(110deg,#5ba8ff,#2368ef);color:#fff;font:inherit;font-weight:800;box-shadow:0 10px 24px rgba(18,92,230,.32)}
  #hes-welcome small{display:block;color:#9eb9e9;font-size:10px;margin-top:14px}
- @keyframes hesMascotWave{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-7px) rotate(-5deg)}50%{transform:translateY(0) rotate(2deg)}75%{transform:translateY(-4px) rotate(-2deg)}}
- @media(max-height:650px){#hes-welcome .welcome-card{padding:16px 18px}#hes-welcome img{width:112px;height:112px}#hes-welcome h1{font-size:21px;margin:6px 0}}\n @media(prefers-reduced-motion:reduce){#hes-welcome img{animation:none}}
+  @media(max-height:650px){#hes-welcome .welcome-card{padding:16px 18px}#hes-welcome img{width:112px;height:112px}#hes-welcome h1{font-size:21px;margin:6px 0}}\n @media(prefers-reduced-motion:reduce){#hes-welcome img{animation:none}}
  `;
  document.head.appendChild(style);
  const el=document.createElement('div');el.id='hes-welcome';el.innerHTML='<div class="welcome-card"><img class="welcome-mark" src="./icon.svg" alt="نشان حسابینو"><h1>به حسابینو خوش آمدید</h1><p>مدیریت مالی شخصی و کسب‌وکار، با کنترل هوشمند درآمد، هزینه و دارایی‌ها</p><button type="button" id="hes-welcome-start">شروع کنیم</button><small>اطلاعات مالی شما روی همین دستگاه نگهداری می‌شود</small></div>';
