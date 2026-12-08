@@ -1,6 +1,8 @@
 /* Hesabino home refresh: separate personal/shop balances, compact assistant and local bank logos. */
 (function(){
 'use strict';
+if(typeof S.txNotif==='undefined')S.txNotif=true;
+if(typeof S.txSound==='undefined')S.txSound=true;
 const q=s=>document.querySelector(s);
 const slug={
 'ملی':'melli','ملت':'mellat','سپه':'sepah','صادرات':'saderat','تجارت':'tejarat','رفاه کارگران':'refah','مسکن':'maskan','کشاورزی':'keshavarzi','پاسارگاد':'pasargad','بلو':'blu','پارسیان':'parsian','سامان':'saman','اقتصاد نوین':'eghtesad-novin','سینا':'sina','شهر':'shahr','آینده':'ayandeh','دی':'day','سرمایه':'sarmayeh','کارآفرین':'karafarin','ایران زمین':'iran-zamin','قوامین':'ghavamin','گردشگری':'gardeshgari','انصار':'ansar','حکمت ایرانیان':'hekmat','مهر ایران':'mehr-iran','توسعه صادرات':'tosee-saderat','توسعه تعاون':'tosee-taavon','پست بانک':'postbank','صنعت و معدن':'sanat-madan','رسالت':'resalat','خاورمیانه':'khavarmianeh','ملل':'melall'
@@ -34,7 +36,7 @@ function replaceHome(){
  const pager=q('#accountPager');
  if(pager){
   const hint=app.querySelector('.pagerHint');
-  pager.onscroll=()=>{if(!hint)return;const idx=Math.round(pager.scrollLeft/(pager.scrollWidth/2||1));hint.querySelectorAll('i').forEach((el,i)=>el.style.opacity=i===Math.min(1,Math.max(0,idx))?'1':'.35')};
+  pager.onscroll=()=>{if(!hint)return;const idx=Math.round(Math.abs(pager.scrollLeft)/(pager.clientWidth+12));hint.querySelectorAll('i').forEach((el,i)=>el.style.opacity=i===Math.min(1,Math.max(0,idx))?'1':'.35')};
  }
  const ai=[...app.querySelectorAll('section.item.g')].find(x=>x.textContent.includes('دستیار هوشمند حسابینو'));
  if(ai){
@@ -63,8 +65,8 @@ render=function(){originalRender();replaceHome()};
 const originalBankForm=bankForm;
 bankForm=function(a){originalBankForm(a);const old=q('#bscope');if(old)return;const bank=q('#bb');if(!bank)return;const value=(a&&a.scope)||(a&&(a.bank==='بلو'||a.bank==='پست بانک'||/بلو|blu|پست بانک|post bank/i.test(a.n||''))?'shop':'personal');const s=document.createElement('select');s.className='f';s.id='bscope';s.setAttribute('aria-label','نوع حساب');s.innerHTML='<option value="personal">حساب شخصی</option><option value="shop">حساب مغازه</option>';s.value=value;bank.parentNode.insertBefore(s,bank)};
 document.addEventListener('click',function(e){
- const nt=e.target.closest('[data-home-notif]');if(nt){S.txNotif=S.txNotif===false;save();if(S.txNotif){const LN=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;if(LN)LN.requestPermissions().then(p=>toast(p.display==='granted'?'اعلان‌ها فعال شد':'مجوز اعلان داده نشد')).catch(()=>toast('مجوز اعلان فعال نشد'))}setSheet();return}
- const ns=e.target.closest('[data-home-sound]');if(ns){S.txSound=S.txSound===false;save();setSheet();return}
+ const nt=e.target.closest('[data-home-notif]');if(nt){S.txNotif=!S.txNotif;save();if(S.txNotif){const LN=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;if(LN)LN.requestPermissions().then(p=>toast(p.display==='granted'?'اعلان‌ها فعال شد':'مجوز اعلان داده نشد')).catch(()=>toast('مجوز اعلان فعال نشد'))}setSheet();return}
+ const ns=e.target.closest('[data-home-sound]');if(ns){S.txSound=!S.txSound;save();setSheet();return}
  const ai=e.target.closest('[data-home-ai="toggle"]');
  if(ai){S.aiOpen=!S.aiOpen;save();render();return}
  const btn=e.target.closest('[data-v="bnew"],[data-v="bedit"]');
@@ -98,5 +100,6 @@ setSheet=function(){
  sh.insertBefore(box,sh.firstChild);
 };
 
+if(S.txNotif!==false){setTimeout(()=>{const LN=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;if(LN)LN.checkPermissions().then(p=>{if(p.display!=='granted')LN.requestPermissions()}).catch(()=>{})},1800)}
 render();
 })();
