@@ -13,7 +13,7 @@ function bankKind(value){
  const v=norm(value);
  if(/پاسارگاد/.test(v))return 'pasargad';
  if(/پست\s*بانک|پستبانک/.test(v))return 'post';
- if(/بلو|\\bblu\\b/.test(v))return 'blue';
+ if(/بلو|blu/i.test(v))return 'blue';
  return '';
 }
 function kindOfAccount(a){return bankKind((a&&a.bank||'')+' '+(a&&a.n||''))}
@@ -98,7 +98,7 @@ window.applySms=function(t,forced){
   save();render();
   return {ok:true,msg:'برداشت بلو به‌عنوان انتقال داخلیِ در انتظار تطبیق ثبت شد؛ تا دریافت پیامک پاسارگاد درآمد یا هزینه محسوب نمی‌شود.',acc:a};
  }
- if(a&&kind==='pasargad'&&initial.dir>0&&initial.am>0){
+ if(a&&kind==='pasargad'&&initial.dir>0&&initial.am>0&&internalTransferText(t)){
   const target=a;
   const sourceCandidates=ACCS().filter(x=>kindOfAccount(x)==='blue');
   const pending=S.bankTransfersPending.find(x=>sourceCandidates.some(y=>String(y.id)===String(x.source))&&x.amount===initial.am&&Math.abs(Date.parse(x.date+'T12:00:00')-Date.parse(d+'T12:00:00'))<=3*86400000);
