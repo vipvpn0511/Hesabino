@@ -1,11 +1,11 @@
-/* Hesabino Bank SMS Engine v43
+/* Hesabino Bank SMS Engine v47
  * Offline-first automatic SMS ingestion, account resolution and transaction posting.
  * Existing user transactions and account IDs are preserved.
  */
 (function(){
 'use strict';
-if(window.__hesBankSmsV43)return;
-window.__hesBankSmsV43=true;
+if(window.__hesBankSmsV47)return;
+window.__hesBankSmsV47=true;
 S.bankProfiles=S.bankProfiles||{};
 S.bankTransfersPending=S.bankTransfersPending||[];
 S.bankSmsSeen=S.bankSmsSeen||[];
@@ -37,21 +37,21 @@ function senderOf(t){
  return m?m[1].trim().slice(0,80):'';
 }
 function parse(t){
- const raw=String(t||''),z=norm(raw),bank=bankName(z),sender=senderOf(raw);
+ const raw=String(t||''),z=norm(raw),bank=bankName(raw),sender=senderOf(raw);
  let l4='';
- const labeled=/(?:شماره\\s*)?(?:کارت|حساب)(?:\\s*(?:مبدا|مبدأ|مقصد))?\\s*[:：]?\\s*([\\d*Xx٠-٩۰-۹ .\\-]{4,30})/i.exec(raw);
+ const labeled=/(?:شماره\s*)?(?:کارت|حساب)(?:\s*(?:مبدا|مبدأ|مقصد))?\s*[:：]?\s*([\d*Xx٠-٩۰-۹ .\-]{4,30})/i.exec(raw);
  if(labeled){const d=digits(labeled[1]);if(d.length>=4)l4=d.slice(-4)}
  // Post Bank SMS commonly writes the account number after «از:» or «به:».
  if(!l4){
-  const transferAccount=/(?:از|به)\\s*[:：]\\s*([\\d٠-٩۰-۹]{8,24})/i.exec(raw);
+  const transferAccount=/(?:از|به)\s*[:：]\s*([\d٠-٩۰-۹]{8,24})/i.exec(raw);
   if(transferAccount){const d=digits(transferAccount[1]);if(d.length>=4)l4=d.slice(-4)}
  }
  if(!l4){
-  const masked=/[*xX•]{3,}(\\d{4})/.exec(raw);
+  const masked=/[*xX•]{3,}(\d{4})/.exec(raw);
   if(masked)l4=masked[1];
  }
  // Accept Jalali dates with slash, dot or dash, and time on the same or next line.
- const dateMatch=/(14\\d{2}|13\\d{2})[\\/.-](\\d{1,2})[\\/.-](\\d{1,2})(?:\\s+([0-2]?\\d):(\\d{2})(?::\\d{2})?)?/.exec(norm(raw));
+ const dateMatch=/(14\d{2}|13\d{2})[\/.-](\d{1,2})[\/.-](\d{1,2})(?:\s+([0-2]?\d):(\d{2})(?::\d{2})?)?/.exec(norm(raw));
  const dt=dateMatch?{y:+dateMatch[1],m:+dateMatch[2],d:+dateMatch[3]}:null;
  const balMatch=/(?:مانده|موجودی)(?:\s*(?:حساب|قابل برداشت))?\s*[:：]?\s*([\d,٬.]+)/.exec(z);
  let bal=balMatch?Number(balMatch[1].replace(/[,٬.]/g,'')):null;
