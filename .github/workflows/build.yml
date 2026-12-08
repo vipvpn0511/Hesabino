@@ -63,6 +63,11 @@ jobs:
           cp offline-banking.js www/offline-banking.js
           cp sw.js www/sw.js
 
+      - name: Validate JavaScript assets
+        run: |
+          node --check home-redesign.js
+          node --check offline-banking.js
+
       - name: Sync Capacitor (web → android)
         run: npx cap sync android
 
