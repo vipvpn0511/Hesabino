@@ -471,7 +471,7 @@ function bankSheet(){LK='bank';const A=ACCS(),tot=A.reduce((s,a)=>s+abal(a),0)+n
 open(`<h2>حساب‌های بانکی</h2>${dcard('جمع موجودی همه حساب‌ها',fa(tot)+' تومان','var(--pr)')}<div style="height:10px"></div><button class="item g" style="width:100%;text-align:right" data-v="bd" data-i=""><div class="ic" style="background:rgba(100,116,139,.15)">${ic2('wallet','#64748b')}</div><div class="m"><b>نقد و بدون حساب</b><small>تراکنش‌هایی که حسابی ندارند</small></div><b>${fa(nbal())}</b></button>`+A.map(a=>`<button class="item g" style="width:100%;text-align:right" data-v="bd" data-i="${a.id}">${aico(a)}<div class="m"><b>${esc(a.n)}</b><small>${esc(a.bank||'')}${a.no?' · ***'+esc(a.no):''}</small></div><b style="color:${abal(a)<0?'var(--rd)':'var(--tx)'}">${fa(abal(a))}</b></button>`).join('')+`<div class="row" style="gap:8px;margin-top:6px"><button class="btn s" style="flex:1" data-v="bnew">+ حساب جدید</button><button class="btn s" style="flex:1" data-v="btf">انتقال بین حساب‌ها</button></div>`)}
 function bankDetail(id){LK='bank';const a=ACCS().find(z=>z.id===id),l=S.tx.filter(x=>(x.k==='inc'||x.k==='exp')&&(a?x.acc===a.id:(!x.acc||!ACCS().some(z=>z.id===x.acc)))).sort((p,q)=>p.d<q.d?1:-1).slice(0,40);
 open(`<button class="link" data-v="bk">‹ همه حساب‌ها</button><h2>${a?esc(a.n):'نقد و بدون حساب'}</h2><div class="item g"><div class="m"><b>موجودی</b></div><b>${fa(a?abal(a):nbal())} تومان</b></div>${a?`<div class="row" style="gap:8px;margin-bottom:10px"><button class="btn s" style="flex:1" data-v="bedit" data-i="${a.id}">ویرایش حساب</button><button class="btn s" style="flex:1;background:var(--rd)" data-v="bdel" data-i="${a.id}">حذف حساب</button></div>`:''}`+(l.length?l.map(x=>item(x)).join(''):'<div class="empty">تراکنشی نیست.</div>'))}
-function bankForm(x){x=x||{};open(`<button class="link" data-v="bk">‹ بازگشت</button><h2>${x.id?'ویرایش':'ثبت'} حساب بانکی</h2>${inp('bn','نام حساب، مثلاً حساب ملت من',0,x.n)}<select class="f" id="bb" aria-label="بانک">${Object.keys(BK).concat('سایر').map(n=>`<option${n===x.bank?' selected':''}>${n}</option>`).join('')}</select>${inp('b4','۴ رقم آخر کارت یا حساب (اختیاری)',1,x.no)}${inp('bo','موجودی اولیه (تومان)',1,x.open)}<br><button class="btn" data-v="bsave" data-i="${x.id||''}">ذخیره</button>`)}
+function bankForm(x){x=x||{};open(`<button class="link" data-v="bk">‹ بازگشت</button><h2>${x.id?'ویرایش':'ثبت'} حساب بانکی</h2>${inp('bn','نام حساب، مثلاً حساب ملت من',0,x.n)}<select class="f" id="bb" aria-label="بانک">${Object.keys(BK).concat('سایر').map(n=>`<option${n===x.bank?' selected':''}>${n}</option>`).join('')}</select>${inp('b4','۴ رقم آخر کارت یا حساب (اختیاری)',1,x.no)}${inp('bsender','شناسه فرستنده پیامک بانک (اختیاری)',0,x.smsSender)}${inp('bo','موجودی اولیه (تومان)',1,x.open)}<br><button class="btn" data-v="bsave" data-i="${x.id||''}">ذخیره</button>`)}
 function tfForm(){const o=`<option value="cash">نقد و بدون حساب</option>`+ACCS().map(a=>`<option value="${a.id}">${esc(a.n)}</option>`).join('');
 open(`<button class="link" data-v="bk">‹ بازگشت</button><h2>انتقال بین حساب‌ها</h2><small style="color:var(--mu)">از</small><select class="f" id="tf1">${o}</select><small style="color:var(--mu)">به</small><select class="f" id="tf2">${o}</select>${inp('ta','مبلغ (تومان)',1)}${jsel(D(),'تاریخ')}<br><button class="btn" data-v="btsave">ثبت انتقال</button>`);$('#tf2').selectedIndex=Math.min(1,$('#tf2').options.length-1)}
 const PU='https://raw.githubusercontent.com/HosseinOdd/Navasan-API/main/data/';
@@ -497,7 +497,7 @@ if(a==='acc'){S.acc=b.dataset.k;save();applyAcc();render();setSheet()}
 else if(a==='px')pxSheet();else if(a==='pxr'){pxFetch(true).then(pxSheet)}
 else if(a==='pxs'){const u=+dig(val('pu')),g=+dig(val('pg'));if(!u&&!g)return bad('pu');S.px=Object.assign(S.px||{},u?{usd:u}:{},g?{g18:g}:{},{t:Date.now()});save();render();toast('ذخیره شد');pxSheet()}
 else if(a==='bank'||a==='bk')bankSheet();else if(a==='bd')bankDetail(id);else if(a==='bnew')bankForm();else if(a==='bedit')bankForm(AC());else if(a==='btf')tfForm();
-else if(a==='bsave'){const n=val('bn');if(!n)return bad('bn');const o={n,bank:$('#bb').value,no:dig(val('b4')).slice(-4),open:+dig(val('bo'))||0},ed=AC();if(ed)Object.assign(ed,o);else ACCS().push({id:String(Date.now()),...o});save();render();toast('ذخیره شد');bankSheet()}
+else if(a==='bsave'){const n=val('bn');if(!n)return bad('bn');const o={n,bank:$('#bb').value,no:dig(val('b4')).slice(-4),smsSender:(val('bsender')||'').trim(),open:+dig(val('bo'))||0},ed=AC();if(ed)Object.assign(ed,o);else ACCS().push({id:String(Date.now()),...o});save();render();toast('ذخیره شد');bankSheet()}
 else if(a==='bdel'){if(!b.dataset.c){b.dataset.c=1;b.textContent='مطمئنی؟ دوباره بزن';return}S.ba=ACCS().filter(z=>z.id!==id);S.tf=TFS().filter(t=>t.f!==id&&t.t!==id);save();render();toast('حساب حذف شد');bankSheet()}
 else if(a==='btsave'){const f=$('#tf1').value,t=$('#tf2').value,am=+dig(val('ta')),d=jv();if(!d)return $('#jd').style.outline='2px solid var(--rd)';if(!am)return bad('ta');if(f===t)return toast('مبدأ و مقصد یکی است');TFS().push({id:Date.now(),f,t,a:am,d});save();render();toast('انتقال ثبت شد');bankSheet()}
 else if(a==='bio'){if(!S.pin)return toast('اول رمز عبور را ذخیره کنید');if(S.bio){S.bio=false;S.bioId='';save();toast('اثر انگشت غیرفعال شد');bkp();return}bioEnable().then(r=>{if(r==='ok'){save();toast('اثر انگشت فعال شد')}else toast(r==='نبود'?'این دستگاه اثر انگشت ندارد یا ثبت نشده':'تأیید انجام نشد');bkp()})}});
@@ -615,9 +615,9 @@ const b=/(?:موجودی|مانده)[^\d]{0,25}([\d,]{3,})/.exec(t);
 let bal=b?+b[1].replace(/,/g,''):null;
 if(b&&(!Number.isFinite(bal)||bal<0))bal=null;
 if(bal!==null&&!/تومان/.test(t)&&S.smsU!=='toman')bal=Math.round(bal/10);
-const k=/(?:کارت|حساب|شماره|\*+|•+|\.{2,})\s*[:\-]?\s*([\d\*\.•\-]{4,})/.exec(t),l4=k&&(k[1].match(/\d{4}/g)||[]).pop()||'';
-const bank=Object.keys(typeof BK!=='undefined'?BK:{}).find(n=>t.indexOf(n)>=0)||'';
-const dm=/\d+(?:\.\d+){2,}/.exec(t),acc=dm?dm[0].replace(/\./g,''):'';
+const k=/(?:کارت|حساب|شماره|از\s*حساب|به\s*حساب|از|به|\*+|•+|\.{2,})\s*[:：\-]?\s*([\d\*\.•\-]{4,24})/i.exec(t),rawAcc=k?k[1].replace(/\D/g,''):'',l4=rawAcc.slice(-4);
+const aliases=[['پست بانک','پست بانک'],['پستبانک','پست بانک'],['بانک پاسارگاد','پاسارگاد'],['پاسارگاد','پاسارگاد'],['بلو','بلو'],['بانک ملت','ملت'],['بانک ملی','ملی'],['بانک تجارت','تجارت'],['بانک صادرات','صادرات'],['بانک سپه','سپه'],['بانک رفاه','رفاه'],['بانک سامان','سامان'],['بانک آینده','آینده'],['بانک کشاورزی','کشاورزی'],['بانک مسکن','مسکن'],['بانک شهر','شهر'],['بانک دی','دی'],['بانک پارسیان','پارسیان'],['بانک اقتصاد نوین','اقتصاد نوین'],['بانک مهر ایران','مهر ایران'],['بانک قرض الحسنه مهر','مهر ایران'],['بانک رسالت','رسالت']];const bank=(aliases.find(x=>t.includes(x[0]))||[Object.keys(typeof BK!=='undefined'?BK:{}).find(n=>t.includes(n))||''])[1]||'';
+const dm=/\d+(?:\.\d+){2,}/.exec(t),acc=rawAcc||(dm?dm[0].replace(/\./g,''):'');
 const u=n=>!/تومان/.test(t)&&S.smsU!=='toman'?Math.round(n/10):n;
 let m=/(?:^|[\s\n])([+\-])\s*([\d,]{3,})/.exec(t),dir=m?(m[1]==='+'?1:-1):0,am=m?+m[2].replace(/,/g,''):0;
 if(!m){
@@ -631,7 +631,7 @@ if(!m){
 if(!Number.isFinite(am)||am<=0)am=0;
 if(bal===null&&!am)return null;
 const dm2=/(?:(\d{4})\/)?(\d{1,2})\/(\d{1,2})[_\s\-]+\d{1,2}:\d{2}/.exec(t),dt0=dm2&&+dm2[2]>=1&&+dm2[2]<=12&&+dm2[3]>=1&&+dm2[3]<=31?{y:dm2[1]?+dm2[1]:0,m:+dm2[2],d:+dm2[3]}:null;
-return{bal,l4,bank,acc,dir,dt:dt0,am:am?u(am):0}};
+const sm=/شناسه فرستنده\s*:\s*([^\n]+)/.exec(t);return{bal,l4,bank,acc,dir,dt:dt0,am:am?u(am):0,sender:sm?sm[1].trim():'',_raw:t}};
 window.j2g=function(jy,jm,jd){jy-=979;jm-=1;jd-=1;let n=365*jy+Math.floor(jy/33)*8+Math.floor((jy%33+3)/4);for(let i=0;i<jm;i++)n+=i<6?31:30;n+=jd;let g=n+79,y=1600+400*Math.floor(g/146097);g%=146097;let lp=true;if(g>=36525){g--;y+=100*Math.floor(g/36524);g%=36524;if(g>=365)g++;else lp=false}y+=4*Math.floor(g/1461);g%=1461;if(g>=366){lp=false;g--;y+=Math.floor(g/365);g%=365}const ml=[31,lp?29:28,31,30,31,30,31,31,30,31,30,31];let i=0;for(;g>=ml[i];i++)g-=ml[i];return[y,i+1,g+1]};
 window.applySms=function(t,forced){
 const p=parseBankSms(t);if(!p)return{ok:false,msg:'در پیامک «موجودی/مانده» پیدا نشد'};
@@ -651,17 +651,24 @@ let diff=0;
 if(p.bal!==null&&p.bal!==undefined&&Number.isFinite(p.bal)){diff=p.bal-abal(a);a.open=(a.open||0)+diff;a.syB=p.bal;a.syT=Date.now()}
 save();render();
 return{ok:true,msg:a.n+': '+(p.bal!==null&&p.bal!==undefined?'موجودی طبق پیامک '+fa(p.bal)+' تومان':'تراکنش پیامکی')+note+(diff?' | اختلاف با حسابینو '+fa(diff)+' تومان (تراکنش‌های ثبت‌نشده بین دو پیامک)':''),acc:a}};
-window.hesSms=(txt)=>{try{
- const r=applySms(txt);
+window.hesSms=(txt,sender)=>{try{
+ const full=(sender?'شناسه فرستنده: '+sender+'\n':'')+String(txt||'');
+ const r=applySms(full);
  if(r.ok){toast(r.msg);return}
  S.smsq=S.smsq||[];
- const key=String(txt||'').replace(/\s+/g,' ').trim();
- if(key&&!S.smsq.some(x=>String(x).replace(/\s+/g,' ').trim()===key))S.smsq.push(txt);
+ const key=full.replace(/\s+/g,' ').trim();
+ if(key&&!S.smsq.some(x=>String(x).replace(/\s+/g,' ').trim()===key))S.smsq.push(full);
  S.smsq=S.smsq.slice(-20);save();
  toast(r.need?'پیامک بانک رسید؛ حساب را در بخش پیامک مشخص کنید':(r.msg||'پیامک برای بررسی دستی نگه‌داری شد'));
- }catch(e){S.smsq=S.smsq||[];S.smsq.push(txt);S.smsq=S.smsq.slice(-20);save();toast('پیامک دریافت شد اما پردازش نشد؛ در صف بررسی نگه‌داری شد')}};
-async function smsInit(){const M=P().SmsSync;if(!M)return;try{M.addListener('smsReceived',e=>hesSms(e.body));const r=await M.getPending();(r.messages||[]).forEach(m=>hesSms(m.body))}catch(_){}}
-setTimeout(smsInit,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)smsInit()});
+ }catch(e){S.smsq=S.smsq||[];const full=(sender?'شناسه فرستنده: '+sender+'\n':'')+String(txt||'');if(!S.smsq.includes(full))S.smsq.push(full);S.smsq=S.smsq.slice(-20);save();toast('پیامک دریافت شد اما پردازش نشد؛ در صف بررسی نگه‌داری شد')}};
+let smsListenerReady=false,smsPermissionAsked=false;
+async function smsInit(){const M=P().SmsSync;if(!M)return;try{
+ if(!smsListenerReady){await M.addListener('smsReceived',e=>hesSms(e.body,e.sender));smsListenerReady=true;}
+ let p=await M.checkPermissions();
+ if(p.sms!=='granted'){if(!smsPermissionAsked){smsPermissionAsked=true;p=await M.requestPermissions();}if(p.sms!=='granted')return;}
+ const r=await M.getPending();(r.messages||[]).forEach(m=>hesSms(m.body,m.sender));
+ }catch(e){}}
+setTimeout(smsInit,1800);document.addEventListener('visibilitychange',()=>{if(!document.hidden)smsInit()});
 
 /* --- پشتیبان داخل گوشی --- */
 const fdir=()=>(bf().dir||'Hesabino').replace(/[^\w\u0600-\u06FF \-]/g,'').trim()||'Hesabino';
@@ -812,7 +819,7 @@ else if(a==='txt')open(`<button class="link" data-cv="back" data-n="${esc(n)}">�
 else if(a==='back')invSheet(n)},true);
 })();
 </script>
-<script src="offline-banking.js"></script>
+<script src="offline-banking.js?v=32"></script>
 <script>
 (()=>{try{
  if(typeof S==='undefined'||typeof save!=='function')return;
