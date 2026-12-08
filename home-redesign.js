@@ -5,7 +5,7 @@ const q=s=>document.querySelector(s);
 const slug={
 'ملی':'melli','ملت':'mellat','سپه':'sepah','صادرات':'saderat','تجارت':'tejarat','رفاه کارگران':'refah','مسکن':'maskan','کشاورزی':'keshavarzi','پاسارگاد':'pasargad','بلو':'blu','پارسیان':'parsian','سامان':'saman','اقتصاد نوین':'eghtesad-novin','سینا':'sina','شهر':'shahr','آینده':'ayandeh','دی':'day','سرمایه':'sarmayeh','کارآفرین':'karafarin','ایران زمین':'iran-zamin','قوامین':'ghavamin','گردشگری':'gardeshgari','انصار':'ansar','حکمت ایرانیان':'hekmat','مهر ایران':'mehr-iran','توسعه صادرات':'tosee-saderat','توسعه تعاون':'tosee-taavon','پست بانک':'postbank','صنعت و معدن':'sanat-madan','رسالت':'resalat','خاورمیانه':'khavarmianeh','ملل':'melall'
 };
-function sc(a){return a.scope||(a.bank==='بلو'||/بلو|blu/i.test((a.n||'')+' '+(a.bank||''))?'shop':'personal')}
+function sc(a){return a.scope||(a.bank==='بلو'||a.bank==='پست بانک'||/بلو|blu|پست بانک|post bank/i.test((a.n||'')+' '+(a.bank||''))?'shop':'personal')}
 function icon(a){
  const name=a.bank||'سایر',s=slug[name],fallback=(name||'بانک').slice(0,4);
  const color=(typeof BK!=='undefined'&&BK[name])?BK[name][0]:'#64748b';
@@ -61,7 +61,7 @@ document.head.appendChild(style);
 const originalRender=render;
 render=function(){originalRender();replaceHome()};
 const originalBankForm=bankForm;
-bankForm=function(a){originalBankForm(a);const old=q('#bscope');if(old)return;const bank=q('#bb');if(!bank)return;const value=(a&&a.scope)||(a&&(a.bank==='بلو'||/بلو|blu/i.test(a.n||''))?'shop':'personal');const s=document.createElement('select');s.className='f';s.id='bscope';s.setAttribute('aria-label','نوع حساب');s.innerHTML='<option value="personal">حساب شخصی</option><option value="shop">حساب مغازه</option>';s.value=value;bank.parentNode.insertBefore(s,bank)};
+bankForm=function(a){originalBankForm(a);const old=q('#bscope');if(old)return;const bank=q('#bb');if(!bank)return;const value=(a&&a.scope)||(a&&(a.bank==='بلو'||a.bank==='پست بانک'||/بلو|blu|پست بانک|post bank/i.test(a.n||''))?'shop':'personal');const s=document.createElement('select');s.className='f';s.id='bscope';s.setAttribute('aria-label','نوع حساب');s.innerHTML='<option value="personal">حساب شخصی</option><option value="shop">حساب مغازه</option>';s.value=value;bank.parentNode.insertBefore(s,bank)};
 document.addEventListener('click',function(e){
  const nt=e.target.closest('[data-home-notif]');if(nt){S.txNotif=S.txNotif===false;save();if(S.txNotif){const LN=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;if(LN)LN.requestPermissions().then(p=>toast(p.display==='granted'?'اعلان‌ها فعال شد':'مجوز اعلان داده نشد')).catch(()=>toast('مجوز اعلان فعال نشد'))}setSheet();return}\n const ns=e.target.closest('[data-home-sound]');if(ns){S.txSound=S.txSound===false;save();setSheet();return}\n const ai=e.target.closest('[data-home-ai="toggle"]');
  if(ai){S.aiOpen=!S.aiOpen;save();render();return}
