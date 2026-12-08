@@ -58,10 +58,8 @@ function parse(t){
   amountMatch=/(واریز|برداشت|خرید|پرداخت|انتقال|تراکنش موفق|خرید موفق)[^\d]{0,35}([\d,٬.]{4,})/.exec(z);
   if(amountMatch){amount=Number(amountMatch[2].replace(/[,٬.]/g,''));dir=/(برداشت|خرید|پرداخت)/.test(amountMatch[1])?-1:1}
  }
- if(!dir){
-  if(/(برداشت|خرید|پرداخت|کسر از|واریز وجه از|انتقال از)/.test(z))dir=-1;
-  else if(/(واریز|دریافت|بستانکار|واریز به|انتقال به|افزایش موجودی)/.test(z))dir=1;
- }
+ if(/(برداشت|خرید|پرداخت|کسر از|انتقال از)/.test(z))dir=-1;
+ else if(/(واریز|دریافت|بستانکار|واریز به|انتقال به|افزایش موجودی)/.test(z))dir=1;
  if(!Number.isFinite(amount)||amount<0)amount=0;
  const explicitToman=/تومان/.test(z),explicitRial=/ریال/.test(z);
  const kind=bank==='پست بانک'||bank==='پاسارگاد'?'rial':explicitRial?'rial':explicitToman?'toman':'rial';
