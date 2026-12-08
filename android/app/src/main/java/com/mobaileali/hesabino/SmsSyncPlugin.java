@@ -11,7 +11,8 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import com.getcapacitor.annotation.Permission;
 import org.json.JSONArray;
-import org.json.JSONObject;\nimport java.util.UUID;
+import org.json.JSONObject;
+import java.util.UUID;
 
 @CapacitorPlugin(name = "SmsSync", permissions = { @Permission(strings = { Manifest.permission.RECEIVE_SMS }, alias = "sms") })
 public class SmsSyncPlugin extends Plugin {
@@ -22,7 +23,8 @@ public class SmsSyncPlugin extends Plugin {
         try {
             SharedPreferences p = c.getSharedPreferences("hesabino_sms", Context.MODE_PRIVATE);
             JSONArray a = new JSONArray(p.getString("q", "[]"));
-            String id = UUID.randomUUID().toString();\n            a.put(new JSONObject().put("id", id).put("sender", sender).put("body", body));
+            String id = UUID.randomUUID().toString();
+            a.put(new JSONObject().put("id", id).put("sender", sender).put("body", body));
             while (a.length() > 50) a.remove(0);
             p.edit().putString("q", a.toString()).apply();
             if (instance != null) instance.notifyListeners("smsReceived", new JSObject().put("id", id).put("sender", sender).put("body", body));
