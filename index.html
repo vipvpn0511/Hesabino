@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>حسابینو | مدیریت مالی</title>
-<link rel="icon" href="icon-192.png"><meta name="theme-color" content="#0b1220">
+<link rel="manifest" href="./manifest.json"><link rel="icon" type="image/svg+xml" href="./icon.svg"><link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png"><link rel="apple-touch-icon" href="./icon-192.png"><meta name="theme-color" content="#0b1220">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap">
 <style>
 :root{--bg1:#d9e9ff;--bg2:#eef5ff;--g:rgba(255,255,255,.62);--gl:rgba(255,255,255,.85);--tx:#102244;--mu:#5d7194;--pr:#1d6df2;--gr:#0fa968;--rd:#ef4466;--or:#f59e0b;--sh:0 10px 30px rgba(30,90,200,.12);--hero1:#0a3585;--hero2:#1f6df0}
@@ -793,9 +793,7 @@ else if(a==='back')invSheet(n)},true);
 <script>
 (()=>{try{
  if(typeof S==='undefined'||typeof save!=='function')return;
- const hasExisting=!!(S.pin||(S.tx&&S.tx.length)||(S.ba&&S.ba.length));
  if(S.welcomeSeen){return}
- if(hasExisting){S.welcomeSeen=true;save();return}
  const style=document.createElement('style');
  style.textContent=`
  #hes-welcome{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 50% 24%,rgba(82,153,255,.22),transparent 38%),linear-gradient(155deg,#071a3c,#0b2d68 55%,#07152e);color:#fff;opacity:1;transition:opacity .28s ease}
@@ -810,7 +808,7 @@ else if(a==='back')invSheet(n)},true);
  @media(prefers-reduced-motion:reduce){#hes-welcome img{animation:none}}
  `;
  document.head.appendChild(style);
- const el=document.createElement('div');el.id='hes-welcome';el.innerHTML='<div class="welcome-card"><img src="mascot.svg" alt="ربات حسابینو"><h1>سلام! به حسابینو خوش اومدی</h1><p>مدیریت مالی شخصی و مغازه؛ ساده، امن و همیشه در دسترس، حتی بدون اینترنت</p><button type="button" id="hes-welcome-start">شروع کنیم</button><small>اطلاعات مالی شما روی همین دستگاه نگهداری می‌شود</small></div>';
+ const el=document.createElement('div');el.id='hes-welcome';el.innerHTML='<div class="welcome-card"><img src="./mascot.svg" alt="ربات حسابینو"><h1>سلام! به حسابینو خوش اومدی</h1><p>مدیریت مالی شخصی و مغازه؛ ساده، امن و همیشه در دسترس، حتی بدون اینترنت</p><button type="button" id="hes-welcome-start">شروع کنیم</button><small>اطلاعات مالی شما روی همین دستگاه نگهداری می‌شود</small></div>';
  document.body.appendChild(el);
  el.querySelector('#hes-welcome-start').addEventListener('click',()=>{
   S.welcomeSeen=true;save();el.classList.add('out');setTimeout(()=>{el.remove();style.remove()},300);
