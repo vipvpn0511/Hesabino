@@ -38,78 +38,42 @@ function render(maskable, fg) {
   const tr = u => maskable ? ((u - 0.5) * 0.72 + 0.5) : u;
   for (let y = 0; y < S; y++) {
     for (let x = 0; x < S; x++) {
-      const nx = (x + 0.5) / S, ny = (y + 0.5) / S;
-      const fx = tr(nx), fy = tr(ny);
-
+      const nx=(x+.5)/S, ny=(y+.5)/S, fx=tr(nx), fy=tr(ny);
       if (!fg) {
-        // پس‌زمینه: مربع گرد سرمه‌ای → آبی (تمام‌کادر در ماسک‌ایبل)
-        const bg = sdfRoundRect(nx * S, ny * S, S / 2, S / 2, S / 2 - 2, S / 2 - 2, maskable ? 0.02 * S : 0.21 * S);
-        const bgA = cov(bg);
-        if (bgA > 0) {
-          const t = ny;
-          composite(x, y, lerp(0x0a, 0x1d, t), lerp(0x1f, 0x6d, t), lerp(0x4d, 0xf2, t), bgA);
+        const bg=sdfRoundRect(nx*S,ny*S,S/2,S/2,S/2-2,S/2-2,maskable?.02*S:.21*S);
+        const a=cov(bg);
+        if(a>0){
+          const t=ny;
+          composite(x,y,lerp(0x06,0x17,t),lerp(0x13,0x68,t),lerp(0x2d,0xe8,t),a);
         }
-        // برق ملایم بالا
-        const glossA = cov(sdfRoundRect(nx * S, ny * S, S / 2, S * 0.27, S / 2 - 2, S * 0.23, 0.21 * S)) * 0.08 * (1 - ny * 1.2);
-        if (glossA > 0) composite(x, y, 255, 255, 255, glossA);
+        const glossA=cov(sdfRoundRect(nx*S,ny*S,S/2,S*.25,S/2-2,S*.22,.21*S))*.07*(1-ny);
+        if(glossA>0) composite(x,y,255,255,255,glossA);
       }
-
-      // حلقه سکه
-      const cx = 0.5 * S, cy = 0.53 * S, R = 0.29 * S, th = 0.045 * S;
-      const ringA = cov(Math.abs(Math.hypot(fx * S - cx, fy * S - cy) - R) - th / 2);
-      if (ringA > 0) composite(x, y, 255, 255, 255, ringA);
-
-      // میله‌های رشد
-      const bw = 0.075 * S, baseY = 0.63 * S;
-      const bars = [
-        { cx: 0.40, h: 0.10 },
-        { cx: 0.50, h: 0.16 },
-        { cx: 0.60, h: 0.24 }
-      ];
-      bars.forEach((bar, i) => {
-        const bx = bar.cx * S - bw / 2, by = baseY - bar.h * S, bh = bar.h * S;
-        const barA = cov(sdfRoundRect(fx * S, fy * S, bx + bw / 2, by + bh / 2, bw / 2, bh / 2, Math.min(bw / 2, bh / 2, 0.04 * S)));
-        if (barA > 0) {
-          if (i === 2) { // نقطه طلایی روی بلندترین میله
-            const dotA = cov(Math.hypot(fx * S - 0.60 * S, fy * S - (by - 0.035 * S)) - 0.035 * S);
-            if (dotA > 0) composite(x, y, 0xd4, 0xaf, 0x37, dotA);
-          }
-          composite(x, y, 255, 255, 255, barA);
-        }
-      });
-
-      // نوار نورانی مورب برای حس حرکت و اتصال اجزای مالی
       const px=fx*S, py=fy*S;
-      const swooshD=Math.min(
-        segDist(px,py,.18*S,.73*S,.34*S,.80*S),
-        segDist(px,py,.34*S,.80*S,.55*S,.75*S),
-        segDist(px,py,.55*S,.75*S,.78*S,.43*S)
-      );
-      const swooshA=cov(swooshD-.026*S);
-      if(swooshA>0) composite(x,y,0x35,0xd9,0xff,swooshA*.92);
-
-      // سه لایه سکه در پایین چپ
-      const coinY=[.69,.745,.80];
-      coinY.forEach((cy,i)=>{
-        const d=sdfRoundRect(px,py,.255*S,cy*S,.105*S,.025*S,.022*S);
+      // Three clean rising columns form the H-like financial mark.
+      const bars=[{x:.29,w:.105,y:.28,h:.43},{x:.445,w:.105,y:.18,h:.53},{x:.60,w:.105,y:.36,h:.35}];
+      bars.forEach((b)=>{
+        const d=sdfRoundRect(px,py,(b.x+b.w/2)*S,(b.y+b.h/2)*S,b.w*S/2,b.h*S/2,.025*S);
         const a=cov(d);
-        if(a>0) composite(x,y,i===1?0x73:0xc9,i===1?0xc9:0xe9,0xff,a);
+        if(a>0) composite(x,y,0xe8,0xf6,0xff,a);
       });
-
-      // نشان تأیید آبی در پایین راست
-      const bx=.735*S, by=.72*S, br=.115*S;
-      const bd=Math.hypot(px-bx,py-by);
-      const outerA=cov(Math.abs(bd-br)-.009*S);
-      if(outerA>0) composite(x,y,0x9b,0xe8,0xff,outerA);
-      const innerA=cov(bd-(br-.012*S));
-      if(innerA>0) composite(x,y,0x08,0x58,0xc8,innerA);
-      const checkD=Math.min(segDist(px,py,.68*S,.72*S,.72*S,.76*S),segDist(px,py,.72*S,.76*S,.80*S,.66*S));
-      const checkA=cov(checkD-.012*S);
-      if(checkA>0) composite(x,y,255,255,255,checkA);
+      // Sweeping cyan stroke ties the bars together into a distinctive H.
+      const d=Math.min(
+        segDist(px,py,.14*S,.66*S,.34*S,.80*S),
+        segDist(px,py,.34*S,.80*S,.57*S,.72*S),
+        segDist(px,py,.57*S,.72*S,.84*S,.34*S)
+      );
+      const stroke=cov(d-.033*S);
+      if(stroke>0) composite(x,y,0x35,0xd9,0xff,stroke);
+      const highlight=cov(Math.min(
+        segDist(px,py,.16*S,.635*S,.35*S,.765*S),
+        segDist(px,py,.35*S,.765*S,.57*S,.685*S),
+        segDist(px,py,.57*S,.685*S,.82*S,.32*S)
+      )-.008*S);
+      if(highlight>0) composite(x,y,255,255,255,highlight*.65);
     }
   }
 }
-
 function downsample(N) {
   const out = Buffer.alloc(N * N * 4);
   const f = S / N;
