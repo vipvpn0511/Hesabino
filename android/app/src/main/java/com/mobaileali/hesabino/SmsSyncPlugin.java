@@ -11,7 +11,7 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import com.getcapacitor.annotation.Permission;
 import org.json.JSONArray;
-import org.json.JSONObject;
+import org.json.JSONObject;\nimport java.util.UUID;
 
 @CapacitorPlugin(name = "SmsSync", permissions = { @Permission(strings = { Manifest.permission.RECEIVE_SMS }, alias = "sms") })
 public class SmsSyncPlugin extends Plugin {
@@ -22,11 +22,33 @@ public class SmsSyncPlugin extends Plugin {
         try {
             SharedPreferences p = c.getSharedPreferences("hesabino_sms", Context.MODE_PRIVATE);
             JSONArray a = new JSONArray(p.getString("q", "[]"));
-            a.put(new JSONObject().put("sender", sender).put("body", body));
+            String id = UUID.randomUUID().toString();\n            a.put(new JSONObject().put("id", id).put("sender", sender).put("body", body));
             while (a.length() > 50) a.remove(0);
             p.edit().putString("q", a.toString()).apply();
-            if (instance != null) instance.notifyListeners("smsReceived", new JSObject().put("sender", sender).put("body", body));
+            if (instance != null) instance.notifyListeners("smsReceived", new JSObject().put("id", id).put("sender", sender).put("body", body));
         } catch (Exception ignored) {}
+    }
+
+    @PluginMethod public void acknowledge(PluginCall call) {
+        try {
+            JSArray ids = call.getArray("ids");
+            java.util.HashSet<String> done = new java.util.HashSet<>();
+            if (ids != null) {
+                for (int i = 0; i < ids.length(); i++) {
+                    String id = ids.optString(i, "");
+                    if (!id.isEmpty()) done.add(id);
+                }
+            }
+            SharedPreferences p = getContext().getSharedPreferences("hesabino_sms", Context.MODE_PRIVATE);
+            JSONArray old = new JSONArray(p.getString("q", "[]"));
+            JSONArray keep = new JSONArray();
+            for (int i = 0; i < old.length(); i++) {
+                JSONObject item = old.optJSONObject(i);
+                if (item == null || !done.contains(item.optString("id", ""))) keep.put(item);
+            }
+            p.edit().putString("q", keep.toString()).apply();
+            call.resolve();
+        } catch (Exception e) { call.reject(e.getMessage()); }
     }
 
     @PluginMethod public void getPending(PluginCall call) {
