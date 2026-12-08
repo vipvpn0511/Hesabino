@@ -793,7 +793,7 @@ else if(a==='back')invSheet(n)},true);
 <script>
 (()=>{try{
  if(typeof S==='undefined'||typeof save!=='function')return;
- if(S.welcomeSeen){return}
+ if(S.welcomeSeenV===2){return}
  const style=document.createElement('style');
  style.textContent=`
  #hes-welcome{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 50% 24%,rgba(82,153,255,.22),transparent 38%),linear-gradient(155deg,#071a3c,#0b2d68 55%,#07152e);color:#fff;opacity:1;transition:opacity .28s ease}
@@ -811,7 +811,7 @@ else if(a==='back')invSheet(n)},true);
  const el=document.createElement('div');el.id='hes-welcome';el.innerHTML='<div class="welcome-card"><img src="./mascot.svg" alt="ربات حسابینو"><h1>سلام! به حسابینو خوش اومدی</h1><p>مدیریت مالی شخصی و مغازه؛ ساده، امن و همیشه در دسترس، حتی بدون اینترنت</p><button type="button" id="hes-welcome-start">شروع کنیم</button><small>اطلاعات مالی شما روی همین دستگاه نگهداری می‌شود</small></div>';
  document.body.appendChild(el);
  el.querySelector('#hes-welcome-start').addEventListener('click',()=>{
-  S.welcomeSeen=true;save();el.classList.add('out');setTimeout(()=>{el.remove();style.remove()},300);
+  S.welcomeSeenV=2;save();el.classList.add('out');setTimeout(()=>{el.remove();style.remove()},300);
  });
 }catch(_){}})();
 </script>
