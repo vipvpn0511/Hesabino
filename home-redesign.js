@@ -63,7 +63,7 @@ render=function(){originalRender();replaceHome()};
 const originalBankForm=bankForm;
 bankForm=function(a){originalBankForm(a);const old=q('#bscope');if(old)return;const bank=q('#bb');if(!bank)return;const value=(a&&a.scope)||(a&&(a.bank==='بلو'||/بلو|blu/i.test(a.n||''))?'shop':'personal');const s=document.createElement('select');s.className='f';s.id='bscope';s.setAttribute('aria-label','نوع حساب');s.innerHTML='<option value="personal">حساب شخصی</option><option value="shop">حساب مغازه</option>';s.value=value;bank.parentNode.insertBefore(s,bank)};
 document.addEventListener('click',function(e){
- const ai=e.target.closest('[data-home-ai="toggle"]');
+ const nt=e.target.closest('[data-home-notif]');if(nt){S.txNotif=S.txNotif===false;save();if(S.txNotif){const LN=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;if(LN)LN.requestPermissions().then(p=>toast(p.display==='granted'?'اعلان‌ها فعال شد':'مجوز اعلان داده نشد')).catch(()=>toast('مجوز اعلان فعال نشد'))}setSheet();return}\n const ns=e.target.closest('[data-home-sound]');if(ns){S.txSound=S.txSound===false;save();setSheet();return}\n const ai=e.target.closest('[data-home-ai="toggle"]');
  if(ai){S.aiOpen=!S.aiOpen;save();render();return}
  const btn=e.target.closest('[data-v="bnew"],[data-v="bedit"]');
  if(btn){const id=btn.dataset.i;setTimeout(()=>{const s=q('#bscope');if(s&&id){const a=(S.ba||[]).find(x=>x.id===id);if(a)s.value=sc(a)}},0)}
