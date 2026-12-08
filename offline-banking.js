@@ -37,14 +37,20 @@ function senderOf(t){
 function parse(t){
  const raw=String(t||''),z=norm(raw),bank=bankName(z),sender=senderOf(raw);
  let l4='';
- const labeled=/(?:شماره\s*)?(?:کارت|حساب)(?:\s*(?:مبدا|مبدأ|مقصد))?\s*[:：]?\s*([\d*Xx٠-٩۰-۹ .\-]{4,30})/i.exec(raw);
+ const labeled=/(?:شماره\\s*)?(?:کارت|حساب)(?:\\s*(?:مبدا|مبدأ|مقصد))?\\s*[:：]?\\s*([\\d*Xx٠-٩۰-۹ .\\-]{4,30})/i.exec(raw);
  if(labeled){const d=digits(labeled[1]);if(d.length>=4)l4=d.slice(-4)}
+ // Post Bank SMS commonly writes the account number after «از:» or «به:».
  if(!l4){
-  const masked=/[*xX•]{3,}(\d{4})/.exec(raw);
+  const transferAccount=/(?:از|به)\\s*[:：]\\s*([\\d٠-٩۰-۹]{8,24})/i.exec(raw);
+  if(transferAccount){const d=digits(transferAccount[1]);if(d.length>=4)l4=d.slice(-4)}
+ }
+ if(!l4){
+  const masked=/[*xX•]{3,}(\\d{4})/.exec(raw);
   if(masked)l4=masked[1];
  }
- const dateMatch=/(?:(14\d{2}|13\d{2})\/)?(\d{1,2})\/(\d{1,2})[\s_\-]+(\d{1,2}):(\d{2})/.exec(norm(raw));
- const dt=dateMatch?{y:dateMatch[1]?+dateMatch[1]:0,m:+dateMatch[2],d:+dateMatch[3]}:null;
+ // Accept Jalali dates with slash, dot or dash, and time on the same or next line.
+ const dateMatch=/(14\\d{2}|13\\d{2})[\\/.-](\\d{1,2})[\\/.-](\\d{1,2})(?:\\s+([0-2]?\\d):(\\d{2})(?::\\d{2})?)?/.exec(norm(raw));
+ const dt=dateMatch?{y:+dateMatch[1],m:+dateMatch[2],d:+dateMatch[3]}:null;
  const balMatch=/(?:مانده|موجودی)(?:\s*(?:حساب|قابل برداشت))?\s*[:：]?\s*([\d,٬.]+)/.exec(z);
  let bal=balMatch?Number(balMatch[1].replace(/[,٬.]/g,'')):null;
  let amount=0,dir=0,amountMatch=null;
@@ -58,8 +64,8 @@ function parse(t){
   amountMatch=/(واریز|برداشت|خرید|پرداخت|انتقال|تراکنش موفق|خرید موفق)[^\d]{0,35}([\d,٬.]{4,})/.exec(z);
   if(amountMatch){amount=Number(amountMatch[2].replace(/[,٬.]/g,''));dir=/(برداشت|خرید|پرداخت)/.test(amountMatch[1])?-1:1}
  }
- if(/(برداشت|خرید|پرداخت|کسر از|انتقال از)/.test(z))dir=-1;
- else if(/(واریز|دریافت|بستانکار|واریز به|انتقال به|افزایش موجودی)/.test(z))dir=1;
+ if(/(برداشت|خرید|پرداخت|کسر از|انتقال از|از حساب شما پرید)/.test(z))dir=-1;
+ else if(/(واریز|دریافت|بستانکار|واریز به|واریز پول|انتقال به|افزایش موجودی)/.test(z))dir=1;
  if(!Number.isFinite(amount)||amount<0)amount=0;
  const explicitToman=/تومان/.test(z),explicitRial=/ریال/.test(z);
  const kind=bank==='پست بانک'||bank==='پاسارگاد'?'rial':explicitRial?'rial':explicitToman?'toman':'rial';
