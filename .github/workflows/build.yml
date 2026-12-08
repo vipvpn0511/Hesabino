@@ -54,6 +54,15 @@ jobs:
             cp "android/app/src/main/res/mipmap-$density/ic_launcher.png" "android/app/src/main/res/mipmap-$density/ic_launcher_round.png"
           done
 
+      - name: Sync local web assets into Capacitor webDir
+        run: |
+          cp index.html www/index.html
+          cp home-redesign.js www/home-redesign.js
+          mkdir -p www/bank-logos
+          cp bank-logos/*.svg www/bank-logos/
+          cp offline-banking.js www/offline-banking.js
+          cp sw.js www/sw.js
+
       - name: Sync Capacitor (web → android)
         run: npx cap sync android
 
