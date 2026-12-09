@@ -193,6 +193,39 @@ function run(t){
  // All withdrawals are automatically registered as expenses, including Post Bank.
  return addTx(p,a,d,'exp');
 }
+
+window.bankSmsReviewPreview=function(raw){
+ const p=parse(String(raw||''));
+ return {bank:p&&p.bank||'',amount:p&&p.transaction?p.am:0,direction:p&&p.dir>0?'inc':p&&p.dir<0?'exp':'',date:p?dateOf(p):D()};
+};
+window.reviewBankSms=function(index,accountId,amount,direction,date){
+ const queue=S.smsq||[],raw=String(queue[index]||'').trim();
+ if(!raw)return {ok:false,msg:'پیامک در صف پیدا نشد'};
+ const account=ACCS().find(x=>String(x.id)===String(accountId));
+ if(!account)return {ok:false,msg:'یک حساب مقصد انتخاب کنید'};
+ const value=Math.round(Number(String(amount||'').replace(/[,،٬\s]/g,'')));
+ if(!Number.isFinite(value)||value<=0)return {ok:false,msg:'مبلغ معتبر را به تومان وارد کنید'};
+ if(direction!=='inc'&&direction!=='exp')return {ok:false,msg:'نوع تراکنش را انتخاب کنید'};
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(String(date||'')))return {ok:false,msg:'تاریخ معتبر انتخاب کنید'};
+ const p=parse(raw)||{bank:kindOf(account),sender:senderOf(raw),l4:'',am:value,dir:direction==='inc'?1:-1,bal:null,dt:null,transaction:true,rawText:raw};
+ p.rawText=raw;p.am=value;p.dir=direction==='inc'?1:-1;p.transaction=true;
+ const key=keyOf(p);
+ if(S.bankSmsSeen.includes(key)||S.tx.some(x=>x.smsKey===key)){
+  queue.splice(index,1);S.smsq=queue;save();render();
+  return {ok:true,duplicate:true,msg:'این پیامک قبلاً ثبت شده بود؛ از صف بررسی برداشته شد'};
+ }
+ if(!remember(key))return {ok:false,msg:'پیامک تکراری است'};
+ const kind=direction==='inc'?'inc':'exp';
+ const tx=T(kind,(kind==='inc'?'واریز پیامکی · ':'برداشت پیامکی · ')+account.n,value,String(date));
+ tx.acc=account.id;tx.sms=1;tx.smsKey=key;S.tx.push(tx);
+ queue.splice(index,1);S.smsq=queue;save();render();
+ if(window.hesTxnNotify)window.hesTxnNotify({dir:kind==='inc'?1:-1,amount:value,bank:account.bank||account.n});
+ return {ok:true,msg:'تراکنش با موفقیت در '+account.n+' ثبت شد'};
+};
+window.discardBankSms=function(index){
+ const queue=S.smsq||[];if(index<0||index>=queue.length)return {ok:false,msg:'پیامک پیدا نشد'};
+ queue.splice(index,1);S.smsq=queue;save();render();return {ok:true,msg:'پیامک نامعتبر حذف شد'};
+};
 window.parseBankSms=parse;
 window.applySms=run;
 window.hesSms=function(body,sender,id){
