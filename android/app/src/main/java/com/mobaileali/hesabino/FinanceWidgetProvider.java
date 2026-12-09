@@ -149,6 +149,10 @@ public class FinanceWidgetProvider extends AppWidgetProvider {
         PendingIntent refreshPending = PendingIntent.getBroadcast(context, 2000 + widgetId, refresh,
             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         views.setOnClickPendingIntent(R.id.widget_refresh, refreshPending);
+        Intent source = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://nerkhara.com/en/api/"));
+        PendingIntent sourcePending = PendingIntent.getActivity(context, 3000 + widgetId, source,
+            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        views.setOnClickPendingIntent(R.id.widget_updated, sourcePending);
         return views;
     }
 
