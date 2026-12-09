@@ -217,6 +217,82 @@ header{gap:9px;margin:0 0 18px;padding:3px 1px}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
+
+/* Hesabino visual polish v57 — presentation only; finance logic untouched */
+:root{
+ --sh:0 14px 36px rgba(14,48,105,.10);
+}
+body{
+ background-image:
+  radial-gradient(ellipse at 92% 3%,rgba(59,130,246,.13),transparent 34%),
+  radial-gradient(ellipse at 4% 34%,rgba(14,165,233,.09),transparent 30%),
+  linear-gradient(165deg,var(--bg1),var(--bg2) 48%,var(--bg1));
+ background-attachment:fixed;
+}
+.app{isolation:isolate}
+.brand h1{letter-spacing:-.35px}
+.logo{
+ box-shadow:0 8px 22px rgba(29,109,242,.20),inset 0 1px 0 rgba(255,255,255,.35);
+}
+.g,.tile,.item,.sum,.ch,.set,.nb,.sheet{
+ transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease,background-color .22s ease;
+}
+.hero{
+ overflow:hidden;
+ box-shadow:0 18px 38px rgba(4,30,83,.24),inset 0 1px 0 rgba(255,255,255,.22);
+}
+.hero:after{
+ content:"";
+ position:absolute;
+ width:210px;height:210px;
+ left:-90px;top:-115px;
+ border-radius:50%;
+ background:radial-gradient(circle,rgba(132,190,255,.22),transparent 68%);
+ pointer-events:none;
+}
+.st{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.tile,.item,.sum,.ch,.set{
+ box-shadow:0 7px 22px rgba(14,48,105,.055),inset 0 1px 0 rgba(255,255,255,.32);
+}
+.tile:active,.item:active,.btn:active,.nb button:active{
+ transform:scale(.975);
+}
+.tile:focus-within,.item:focus-within,.set:focus-within{
+ border-color:rgba(65,132,255,.42);
+}
+.btn{
+ background:linear-gradient(135deg,#2463df,#4387ff);
+ box-shadow:0 8px 20px rgba(37,99,235,.24),inset 0 1px 0 rgba(255,255,255,.22);
+}
+.nb button.on{box-shadow:inset 0 0 0 1px rgba(65,132,255,.10)}
+.fab{
+ background:linear-gradient(145deg,#69a0ff,#2463df);
+ box-shadow:0 8px 22px rgba(37,99,235,.34),0 0 0 5px rgba(49,95,232,.07);
+}
+.f,.sel{transition:border-color .18s ease,box-shadow .18s ease,background .18s ease}
+.f:focus,.sel:focus{
+ border-color:rgba(59,130,246,.65);
+ box-shadow:0 0 0 3px rgba(59,130,246,.13);
+}
+.accountPager{scroll-behavior:smooth}
+@media(hover:hover) and (pointer:fine){
+ .tile:hover,.item:hover,.set:hover{
+  transform:translateY(-2px);
+  box-shadow:0 12px 26px rgba(14,48,105,.10);
+ }
+ .g:hover{border-color:rgba(100,155,255,.30)}
+}
+@media(prefers-reduced-motion:no-preference){
+ .app>.g,.app>.tiles,.app>.up-h,.app>.item,.app>.sum,.app>.ch{
+  animation:hesFadeUp .38s both;
+ }
+ .app>.tiles{animation-delay:.04s}
+ .app>.up-h{animation-delay:.07s}
+ @keyframes hesFadeUp{
+  from{opacity:0;transform:translateY(7px)}
+  to{opacity:1;transform:translateY(0)}
+ }
+}
 </style>
 </head>
 <body>
