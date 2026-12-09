@@ -73,8 +73,8 @@ public class FinanceWidgetProvider extends AppWidgetProvider {
         try {
             connection = (HttpURLConnection) new URL(API).openConnection();
             connection.setRequestMethod("GET");
-            connection.setConnectTimeout(8000);
-            connection.setReadTimeout(10000);
+            connection.setConnectTimeout(4500);
+            connection.setReadTimeout(4500);
             connection.setRequestProperty("Accept", "application/json");
             connection.setRequestProperty("User-Agent", "Hesabino-Android-Widget/1.0");
             int status = connection.getResponseCode();
