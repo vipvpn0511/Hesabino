@@ -1,11 +1,11 @@
-/* Hesabino Bank SMS Engine v47
+/* Hesabino Bank SMS Engine v48
  * Offline-first automatic SMS ingestion, account resolution and transaction posting.
  * Existing user transactions and account IDs are preserved.
  */
 (function(){
 'use strict';
-if(window.__hesBankSmsV47)return;
-window.__hesBankSmsV47=true;
+if(window.__hesBankSmsV48)return;
+window.__hesBankSmsV48=true;
 S.bankProfiles=S.bankProfiles||{};
 S.bankTransfersPending=S.bankTransfersPending||[];
 S.bankSmsSeen=S.bankSmsSeen||[];
@@ -37,9 +37,9 @@ function senderOf(t){
  return m?m[1].trim().slice(0,80):'';
 }
 function parse(t){
- const raw=String(t||''),z=norm(raw),bank=bankName(raw),sender=senderOf(raw);
+ const raw=String(t||''),sender=senderOf(raw),body=raw.replace(/^\\s*(?:شناسه فرستنده|فرستنده|sender)\\s*[:：]?[^\\r\\n]*[\\r\\n]+/i,''),z=norm(body),bank=bankName(raw)||bankName(body);
  let l4='';
- const labeled=/(?:شماره\s*)?(?:کارت|حساب)(?:\s*(?:مبدا|مبدأ|مقصد))?\s*[:：]?\s*([\d*Xx٠-٩۰-۹ .\-]{4,30})/i.exec(raw);
+ const labeled=/(?:شماره\s*)?(?:کارت|حساب)(?:\s*(?:مبدا|مبدأ|مقصد))?\s*[:：]?\s*([\d*Xx٠-٩۰-۹ .\-]{4,30})/i.exec(body);
  if(labeled){const d=digits(labeled[1]);if(d.length>=4)l4=d.slice(-4)}
  // Post Bank SMS commonly writes the account number after «از:» or «به:».
  if(!l4){
@@ -51,7 +51,7 @@ function parse(t){
   if(masked)l4=masked[1];
  }
  // Accept Jalali dates with slash, dot or dash, and time on the same or next line.
- const dateMatch=/(14\d{2}|13\d{2})[\/.-](\d{1,2})[\/.-](\d{1,2})(?:\s+([0-2]?\d):(\d{2})(?::\d{2})?)?/.exec(norm(raw));
+ const dateMatch=/(14\d{2}|13\d{2})[\/.-](\d{1,2})[\/.-](\d{1,2})(?:\s+([0-2]?\d):(\d{2})(?::\d{2})?)?/.exec(norm(body));
  const dt=dateMatch?{y:+dateMatch[1],m:+dateMatch[2],d:+dateMatch[3]}:null;
  const balMatch=/(?:مانده|موجودی)(?:\s*(?:حساب|قابل برداشت))?\s*[:：]?\s*([\d,٬.]+)/.exec(z);
  let bal=balMatch?Number(balMatch[1].replace(/[,٬.]/g,'')):null;
@@ -143,6 +143,7 @@ function addTx(p,a,d,kind){
 }
 function run(t){
  const p=parse(t);if(!p)return {ok:false,queued:true,msg:'قالب پیامک هنوز شناخته نشده است'};
+ if(!p.bank)return {ok:false,queued:true,msg:'بانک این پیامک شناسایی نشد؛ برای جلوگیری از ثبت اشتباه در صف بررسی قرار گرفت'};
  const a=resolve(p),d=dateOf(p),k=keyOf(p);
  if(S.bankSmsSeen.includes(k))return {ok:true,duplicate:true,msg:'پیامک قبلاً پردازش شده است'};
  // Internal transfer pair: Blue debit is held; Pasargad credit completes the pair.
