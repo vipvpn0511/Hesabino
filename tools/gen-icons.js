@@ -50,6 +50,18 @@ function render(maskable, fg) {
         if(glossA>0) composite(x,y,255,255,255,glossA);
       }
       const px=fx*S, py=fy*S;
+      // Premium wallet body and card, kept behind the H mark.
+      const cardD=sdfRoundRect(px,py,S*.70,S*.57,S*.19,S*.105,S*.025);
+      const cardA=cov(cardD);
+      if(cardA>0) composite(x,y,0x12,0x75,0xd8,cardA);
+      const walletD=sdfRoundRect(px,py,S*.50,S*.72,S*.39,S*.22,S*.075);
+      const walletA=cov(walletD);
+      if(walletA>0) composite(x,y,0x03,0x1b,0x49,walletA);
+      const walletEdge=cov(Math.abs(walletD)-S*.006);
+      if(walletEdge>0) composite(x,y,0x28,0x9d,0xff,walletEdge*.9);
+      const flapD=sdfRoundRect(px,py,S*.77,S*.76,S*.17,S*.105,S*.035);
+      const flapA=cov(flapD);
+      if(flapA>0) composite(x,y,0x05,0x2d,0x70,flapA);
       // Blue circular halo from the approved Hesabino reference mark.
       const halo=Math.abs(Math.hypot(px-S*.5,py-S*.49)-S*.335);
       const haloA=cov(halo-3.2);
@@ -75,6 +87,18 @@ function render(maskable, fg) {
         segDist(px,py,.57*S,.685*S,.82*S,.32*S)
       )-.008*S);
       if(highlight>0) composite(x,y,255,255,255,highlight*.65);
+      // Gold coin at the lower-left foreground.
+      const coinR=Math.hypot(px-S*.25,py-S*.79);
+      const coinOuter=cov(Math.abs(coinR-S*.125)-S*.009);
+      if(coinOuter>0) composite(x,y,0xff,0xc2,0x35,coinOuter);
+      const coinFill=cov(coinR-S*.112);
+      if(coinFill>0) composite(x,y,0xf5,0xa9,0x12,coinFill);
+      const coinInner=cov(Math.abs(coinR-S*.092)-S*.004);
+      if(coinInner>0) composite(x,y,0xff,0xe0,0x78,coinInner);
+      // Small raised coin mark.
+      const mark1=cov(segDist(px,py,.205*S,.80*S,.25*S,.77*S)-S*.008);
+      const mark2=cov(segDist(px,py,.25*S,.77*S,.29*S,.80*S)-S*.008);
+      if(mark1>0||mark2>0) composite(x,y,0x9a,0x5b,0x08,Math.max(mark1,mark2));
     }
   }
 }
