@@ -4,8 +4,8 @@
  */
 (function(){
 'use strict';
-if(window.__hesBankSmsV49)return;
-window.__hesBankSmsV48=true;
+if(window.__hesBankSmsV51)return;
+window.__hesBankSmsV51=true;
 S.bankProfiles=S.bankProfiles||{};
 S.bankTransfersPending=S.bankTransfersPending||[];
 S.bankSmsSeen=S.bankSmsSeen||[];
@@ -27,7 +27,7 @@ const aliases=[
 function bankName(t){
  const z=norm(t);
  const senderDigits=digits(senderOf(t));
- if(senderDigits==='09999987641')return 'بلو';
+ if(/^(?:98|0)9999987641$/.test(senderDigits))return 'بلو';
  for(const [key,val] of aliases)if(z.includes(norm(key)))return val;
  if(typeof BK!=='undefined')for(const n of Object.keys(BK))if(z.includes(norm(n)))return n;
  return '';
@@ -40,7 +40,7 @@ function isPhoneLike(v){const d=digits(v);return /^(?:98|0)?9\d{9}$/.test(d)||/^
 function parse(t){
  const raw=String(t||''),sender=senderOf(raw),body=raw.replace(/^\s*(?:شناسه فرستنده|فرستنده|sender)\s*[:：]?[^\r\n]*[\r\n]+/i,''),z=norm(body),bank=bankName(raw)||bankName(body);
  let l4='';
- const labeled=/(?:شماره\s*)?(?:کارت|حساب)(?:\s*(?:مبدا|مبدأ|مقصد))?\s*[:：]?\s*([\d*Xx٠-٩۰-۹ .\-]{4,30})/i.exec(body);
+ const labeled=/(?<!مانده\s)(?<!موجودی\s)(?:شماره\s*)?(?:کارت|حساب)(?:\s*(?:مبدا|مبدأ|مقصد))?\s*[:：]?\s*([\d*Xx٠-٩۰-۹ .\-]{4,30})/i.exec(body);
  if(labeled){const d=digits(labeled[1]);if(d.length>=4)l4=d.slice(-4)}
  // Post Bank SMS commonly writes the account number after «از:» or «به:».
  if(!l4){
@@ -56,20 +56,22 @@ function parse(t){
  const dt=dateMatch?{y:+dateMatch[1],m:+dateMatch[2],d:+dateMatch[3]}:null;
  const balMatch=/(?:مانده|موجودی)(?:\s*(?:حساب|قابل برداشت))?\s*[:：]?\s*([\d,٬.]+)/.exec(z);
  let bal=balMatch?Number(balMatch[1].replace(/[,٬.]/g,'')):null;
- let amount=0,dir=0,amountMatch=null;
+ let amount=0,dir=0,amountMatch=null,signDir=0;
  amountMatch=/(?:مبلغ(?:\s*تراکنش)?|مبلغ|amount)\s*[:：]?\s*([\d,٬.]+)/i.exec(z);
  if(amountMatch)amount=Number(amountMatch[1].replace(/[,٬.]/g,''));
  if(!amountMatch){
   amountMatch=/(?<![\d\w+＋\-−])([+＋\-−])\s*([\d,٬.]{4,})(?![\d,٬.]*\d)/.exec(z);
   if(amountMatch&&isPhoneLike(amountMatch[2]))amountMatch=null;
-  if(amountMatch){amount=Number(amountMatch[2].replace(/[,٬.]/g,''));dir=amountMatch[1]==='-'||amountMatch[1]==='−'?-1:1}
+  if(amountMatch){amount=Number(amountMatch[2].replace(/[,٬.]/g,''));dir=signDir=amountMatch[1]==='-'||amountMatch[1]==='−'?-1:1}
  }
  if(!amountMatch){
   amountMatch=/(واریز|برداشت|خرید|پرداخت|انتقال|تراکنش موفق|خرید موفق)[^\d]{0,35}([\d,٬.]{4,})/.exec(z);
   if(amountMatch){amount=Number(amountMatch[2].replace(/[,٬.]/g,''));dir=/(برداشت|خرید|پرداخت)/.test(amountMatch[1])?-1:1}
  }
- if(/(برداشت|خرید|پرداخت|کسر از|انتقال از|از حساب شما پرید)/.test(z))dir=-1;
- else if(/(واریز|دریافت|بستانکار|واریز به|واریز پول|انتقال به|افزایش موجودی)/.test(z))dir=1;
+ if(!signDir){
+  const o=/(برداشت|خرید|پرداخت|کسر از|انتقال از|از حساب شما پرید)/.exec(z),i=/(واریز|دریافت|بستانکار|واریز به|واریز پول|انتقال به|افزایش موجودی)/.exec(z);
+  if(o&&i)dir=o.index<i.index?-1:1;else if(o)dir=-1;else if(i)dir=1;
+ }
  if(!Number.isFinite(amount)||amount<0||amount>5e12)amount=0;
  const explicitToman=/تومان/.test(z),explicitRial=/ریال/.test(z);
  const kind=bank==='پست بانک'||bank==='پاسارگاد'?'rial':explicitRial?'rial':explicitToman?'toman':'rial';
