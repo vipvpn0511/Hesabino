@@ -60,9 +60,10 @@
                 android:layout_marginTop="4dp"
                 android:text="—"
                 android:textColor="#FFFFFF"
-                android:textSize="17sp"
+                android:textSize="15sp"
                 android:textStyle="bold"
                 android:maxLines="1"
+                android:ellipsize="end"
                 android:includeFontPadding="false" />
         </LinearLayout>
         <View android:layout_width="8dp" android:layout_height="1dp" />
