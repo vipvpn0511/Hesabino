@@ -30,7 +30,6 @@ public class FinanceWidgetPlugin extends Plugin {
                 return;
             }
             Bundle options = new Bundle();
-            options.putString(AppWidgetManager.EXTRA_APPWIDGET_PROVIDER, "com.mobaileali.hesabino.FinanceWidgetProvider");
             boolean requested = manager.requestPinAppWidget(
                 new ComponentName(getContext(), FinanceWidgetProvider.class), options, null);
             result.put("supported", true);
