@@ -1,10 +1,10 @@
-/* Hesabino Bank SMS Engine v48
+/* Hesabino Bank SMS Engine v49
  * Offline-first automatic SMS ingestion, account resolution and transaction posting.
  * Existing user transactions and account IDs are preserved.
  */
 (function(){
 'use strict';
-if(window.__hesBankSmsV48)return;
+if(window.__hesBankSmsV49)return;
 window.__hesBankSmsV48=true;
 S.bankProfiles=S.bankProfiles||{};
 S.bankTransfersPending=S.bankTransfersPending||[];
@@ -74,6 +74,9 @@ function parse(t){
  if(amount&&kind==='rial')amount=Math.round(amount/10);
  if(bal!==null&&Number.isFinite(bal)){if(kind==='rial')bal=Math.round(bal/10)}else bal=null;
  const isTransaction=amount>0&&dir!==0;
+ // A reported balance smaller than the amount just credited is almost always a parser/unit mismatch.
+ // Do not let that malformed balance reset a valid account to 1 or another tiny value.
+ if(isTransaction&&dir>0&&bal!==null&&bal<amount)bal=null;
  const isBalance=bal!==null;
  if(!isTransaction&&!isBalance)return null;
  return {bank,sender,l4,dir,am:isTransaction?amount:0,bal,dt,transaction:isTransaction,rawText:raw};
