@@ -50,55 +50,27 @@ function render(maskable, fg) {
         if(glossA>0) composite(x,y,255,255,255,glossA);
       }
       const px=fx*S, py=fy*S;
-      // Premium wallet body and card, kept behind the H mark.
-      const cardD=sdfRoundRect(px,py,S*.70,S*.57,S*.19,S*.105,S*.025);
-      const cardA=cov(cardD);
-      if(cardA>0) composite(x,y,0x12,0x75,0xd8,cardA);
-      const walletD=sdfRoundRect(px,py,S*.50,S*.72,S*.39,S*.22,S*.075);
-      const walletA=cov(walletD);
-      if(walletA>0) composite(x,y,0x03,0x1b,0x49,walletA);
-      const walletEdge=cov(Math.abs(walletD)-S*.006);
-      if(walletEdge>0) composite(x,y,0x28,0x9d,0xff,walletEdge*.9);
-      const flapD=sdfRoundRect(px,py,S*.77,S*.76,S*.17,S*.105,S*.035);
-      const flapA=cov(flapD);
-      if(flapA>0) composite(x,y,0x05,0x2d,0x70,flapA);
-      // Blue circular halo from the approved Hesabino reference mark.
+      // Minimal Hesabino H monogram with a luminous circular frame.
       const halo=Math.abs(Math.hypot(px-S*.5,py-S*.49)-S*.335);
-      const haloA=cov(halo-3.2);
-      if(haloA>0) composite(x,y,0x24,0xa9,0xff,haloA*.78);
-      // Three rising columns and the sweeping cyan ribbon form the H mark.
-      const bars=[{x:.29,w:.105,y:.28,h:.43},{x:.445,w:.105,y:.18,h:.53},{x:.60,w:.105,y:.36,h:.35}];
-      bars.forEach((b)=>{
-        const d=sdfRoundRect(px,py,(b.x+b.w/2)*S,(b.y+b.h/2)*S,b.w*S/2,b.h*S/2,.025*S);
-        const a=cov(d);
-        if(a>0) composite(x,y,0xe8,0xf6,0xff,a);
+      const haloA=cov(halo-S*.006);
+      if(haloA>0) composite(x,y,0x55,0xb9,0xff,haloA*.65);
+      const bars=[
+        {x1:.34,y1:.30,x2:.34,y2:.69},
+        {x1:.66,y1:.30,x2:.66,y2:.69},
+        {x1:.34,y1:.495,x2:.66,y2:.495}
+      ];
+      bars.forEach(b=>{
+        const d=segDist(px,py,b.x1*S,b.y1*S,b.x2*S,b.y2*S);
+        const a=cov(d-.043*S);
+        if(a>0) composite(x,y,0xeaf6ff,0xeaf6ff,0xeaf6ff,a);
+        const shine=cov(d-.012*S);
+        if(shine>0) composite(x,y,0x82,0xc9,0xff,shine*.65);
       });
-      // Sweeping cyan stroke ties the bars together into a distinctive H.
-      const d=Math.min(
-        segDist(px,py,.14*S,.66*S,.34*S,.80*S),
-        segDist(px,py,.34*S,.80*S,.57*S,.72*S),
-        segDist(px,py,.57*S,.72*S,.84*S,.34*S)
-      );
-      const stroke=cov(d-.033*S);
-      if(stroke>0) composite(x,y,0x35,0xd9,0xff,stroke);
-      const highlight=cov(Math.min(
-        segDist(px,py,.16*S,.635*S,.35*S,.765*S),
-        segDist(px,py,.35*S,.765*S,.57*S,.685*S),
-        segDist(px,py,.57*S,.685*S,.82*S,.32*S)
-      )-.008*S);
-      if(highlight>0) composite(x,y,255,255,255,highlight*.65);
-      // Gold coin at the lower-left foreground.
-      const coinR=Math.hypot(px-S*.25,py-S*.79);
-      const coinOuter=cov(Math.abs(coinR-S*.125)-S*.009);
-      if(coinOuter>0) composite(x,y,0xff,0xc2,0x35,coinOuter);
-      const coinFill=cov(coinR-S*.112);
-      if(coinFill>0) composite(x,y,0xf5,0xa9,0x12,coinFill);
-      const coinInner=cov(Math.abs(coinR-S*.092)-S*.004);
-      if(coinInner>0) composite(x,y,0xff,0xe0,0x78,coinInner);
-      // Small raised coin mark.
-      const mark1=cov(segDist(px,py,.205*S,.80*S,.25*S,.77*S)-S*.008);
-      const mark2=cov(segDist(px,py,.25*S,.77*S,.29*S,.80*S)-S*.008);
-      if(mark1>0||mark2>0) composite(x,y,0x9a,0x5b,0x08,Math.max(mark1,mark2));
+      const coinR=Math.hypot(px-S*.76,py-S*.76);
+      const coin=cov(coinR-S*.045);
+      if(coin>0) composite(x,y,0xff,0xc7,0x55,coin);
+      const coinCore=cov(coinR-S*.023);
+      if(coinCore>0) composite(x,y,0xff,0xe8,0xa0,coinCore*.9);
     }
   }
 }
