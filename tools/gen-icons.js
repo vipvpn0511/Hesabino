@@ -87,12 +87,15 @@ function downsample(N) {
       const x0 = Math.floor(x * f), x1 = Math.min(S - 1, Math.ceil((x + 1) * f) - 1);
       let r = 0, g = 0, b = 0, a = 0, n = 0;
       for (let yy = y0; yy <= y1; yy++) for (let xx = x0; xx <= x1; xx++) {
-        const i = (yy * S + xx) * 4;
-        r += buf[i]; g += buf[i + 1]; b += buf[i + 2]; a += buf[i + 3]; n++;
+        const i = (yy * S + xx) * 4, al = buf[i + 3];
+        // رنگ‌ها را وزن‌دار با آلفا میانگین بگیر تا لبه‌ها تیره نشوند
+        r += buf[i] * al; g += buf[i + 1] * al; b += buf[i + 2] * al; a += al; n++;
       }
       const o = (y * N + x) * 4;
-      out[o] = Math.round(r / n); out[o + 1] = Math.round(g / n);
-      out[o + 2] = Math.round(b / n); out[o + 3] = Math.round(a / n);
+      out[o] = a > 0 ? Math.round(r / a) : 0; out[o + 1] = a > 0 ? Math.round(g / a) : 0;
+      out[o + 2] = a > 0 ? Math.round(b / a) : 0;
+      // آلفا در بافر داخلی ۰ تا ۱ است؛ برای PNG باید ۰ تا ۲۵۵ شود
+      out[o + 3] = Math.max(0, Math.min(255, Math.round(255 * a / n)));
     }
   }
   return out;
