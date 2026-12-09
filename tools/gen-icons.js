@@ -62,7 +62,7 @@ function render(maskable, fg) {
       bars.forEach(b=>{
         const d=segDist(px,py,b.x1*S,b.y1*S,b.x2*S,b.y2*S);
         const a=cov(d-.043*S);
-        if(a>0) composite(x,y,0xeaf6ff,0xeaf6ff,0xeaf6ff,a);
+        if(a>0) composite(x,y,234,246,255,a);
         const shine=cov(d-.012*S);
         if(shine>0) composite(x,y,0x82,0xc9,0xff,shine*.65);
       });
