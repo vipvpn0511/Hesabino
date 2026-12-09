@@ -1,4 +1,4 @@
-/* Hesabino Bank SMS Engine v49
+/* Hesabino Bank SMS Engine v51
  * Offline-first automatic SMS ingestion, account resolution and transaction posting.
  * Existing user transactions and account IDs are preserved.
  */
@@ -36,8 +36,9 @@ function senderOf(t){
  const m=/(?:شناسه فرستنده|فرستنده|sender)\s*[:：]?\s*([^\n]+)/i.exec(String(t||''));
  return m?m[1].trim().slice(0,80):'';
 }
+function isPhoneLike(v){const d=digits(v);return /^(?:98|0)?9\d{9}$/.test(d)||/^98\d{10}$/.test(d)}
 function parse(t){
- const raw=String(t||''),sender=senderOf(raw),body=raw.replace(/^\\s*(?:شناسه فرستنده|فرستنده|sender)\\s*[:：]?[^\\r\\n]*[\\r\\n]+/i,''),z=norm(body),bank=bankName(raw)||bankName(body);
+ const raw=String(t||''),sender=senderOf(raw),body=raw.replace(/^\s*(?:شناسه فرستنده|فرستنده|sender)\s*[:：]?[^\r\n]*[\r\n]+/i,''),z=norm(body),bank=bankName(raw)||bankName(body);
  let l4='';
  const labeled=/(?:شماره\s*)?(?:کارت|حساب)(?:\s*(?:مبدا|مبدأ|مقصد))?\s*[:：]?\s*([\d*Xx٠-٩۰-۹ .\-]{4,30})/i.exec(body);
  if(labeled){const d=digits(labeled[1]);if(d.length>=4)l4=d.slice(-4)}
@@ -59,7 +60,8 @@ function parse(t){
  amountMatch=/(?:مبلغ(?:\s*تراکنش)?|مبلغ|amount)\s*[:：]?\s*([\d,٬.]+)/i.exec(z);
  if(amountMatch)amount=Number(amountMatch[1].replace(/[,٬.]/g,''));
  if(!amountMatch){
-  amountMatch=/([+＋\-−])\s*([\d,٬.]{4,})/.exec(z);
+  amountMatch=/(?<![\d\w+＋\-−])([+＋\-−])\s*([\d,٬.]{4,})(?![\d,٬.]*\d)/.exec(z);
+  if(amountMatch&&isPhoneLike(amountMatch[2]))amountMatch=null;
   if(amountMatch){amount=Number(amountMatch[2].replace(/[,٬.]/g,''));dir=amountMatch[1]==='-'||amountMatch[1]==='−'?-1:1}
  }
  if(!amountMatch){
@@ -68,11 +70,12 @@ function parse(t){
  }
  if(/(برداشت|خرید|پرداخت|کسر از|انتقال از|از حساب شما پرید)/.test(z))dir=-1;
  else if(/(واریز|دریافت|بستانکار|واریز به|واریز پول|انتقال به|افزایش موجودی)/.test(z))dir=1;
- if(!Number.isFinite(amount)||amount<0)amount=0;
+ if(!Number.isFinite(amount)||amount<0||amount>5e12)amount=0;
  const explicitToman=/تومان/.test(z),explicitRial=/ریال/.test(z);
  const kind=bank==='پست بانک'||bank==='پاسارگاد'?'rial':explicitRial?'rial':explicitToman?'toman':'rial';
  if(amount&&kind==='rial')amount=Math.round(amount/10);
  if(bal!==null&&Number.isFinite(bal)){if(kind==='rial')bal=Math.round(bal/10)}else bal=null;
+ if(amount>2e10)amount=0;
  const isTransaction=amount>0&&dir!==0;
  // A reported balance smaller than the amount just credited is almost always a parser/unit mismatch.
  // Do not let that malformed balance reset a valid account to 1 or another tiny value.
@@ -81,6 +84,20 @@ function parse(t){
  if(!isTransaction&&!isBalance)return null;
  return {bank,sender,l4,dir,am:isTransaction?amount:0,bal,dt,transaction:isTransaction,rawText:raw};
 }
+
+ // v51 cleanup: remove SMS transactions created from a sender phone number misread as an amount.
+ (function cleanupBogusSms(){
+  try{
+   const bad=S.tx.filter(x=>x.sms&&Math.abs(Number(x.a)||0)>=2e10);
+   if(bad.length){S.tx=S.tx.filter(x=>!bad.includes(x))}
+   const A=ACCS();
+   for(let i=A.length-1;i>=0;i--){
+    const a=A[i];
+    if(a.autoSms&&/^حساب\s+فرستنده/.test(a.n||'')&&!S.tx.some(x=>x.acc===a.id)&&!(a.open||0)&&!TFS().some(t=>t.f===a.id||t.t===a.id))A.splice(i,1);
+   }
+   if(bad.length)save();
+  }catch(e){console.warn('Hesabino SMS cleanup',e)}
+ })();
 function kindOf(a){return bankName((a&&a.bank||'')+' '+(a&&a.n||''))}
  // Preserve any existing SMS-created Blu account and its transaction links.
  // If none exists, add a zero-opening-balance account so future Blu SMS can sync it.
