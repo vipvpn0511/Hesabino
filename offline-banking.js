@@ -126,12 +126,9 @@ function resolve(p){
   const key=senderKey(sender);
   a=A.find(x=>x.autoSms&&((x.smsSender&&senderKey(x.smsSender)===key)||(!p.sender&&bk&&kindOf(x)===bk&&(!p.l4||digits(x.no||'').slice(-4)===p.l4)))&&(!bk||kindOf(x)===bk))||null;
  }
- if(!a){
-  const label=bk||('فرستنده '+(p.sender||'بانکی'));
-  const name='حساب '+label+(p.l4?' • '+p.l4:'');
-  a={id:'sms-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),n:name,bank:bk&&typeof BK!=='undefined'&&BK[bk]?bk:(bk||'سایر'),scope:(bk==='بلو'||bk==='پست بانک')?'shop':'personal',no:p.l4||'',open:0,smsSender:p.sender||'',autoSms:true};
-  A.push(a);
- }
+ // Never invent a bank account from an SMS sender or a partial account number.
+ // If no existing account can be matched confidently, leave the message for review.
+ if(!a)return null;
  if(p.sender&&!a.smsSender)a.smsSender=p.sender;
  if(p.l4&&!a.no)a.no=p.l4;
  save();
@@ -168,6 +165,7 @@ function run(t){
  if(!p.bank)return {ok:false,queued:true,msg:'بانک این پیامک شناسایی نشد؛ برای جلوگیری از ثبت اشتباه در صف بررسی قرار گرفت'};
  const a=resolve(p),d=dateOf(p),k=keyOf(p);
  if(S.bankSmsSeen.includes(k))return {ok:true,duplicate:true,msg:'پیامک قبلاً پردازش شده است'};
+ if(!a)return {ok:false,queued:true,msg:'حساب این پیامک با اطمینان پیدا نشد؛ برای جلوگیری از ساخت حساب اشتباه در صف بررسی قرار گرفت'};
  // Internal transfer pair: Blue debit is held; Pasargad credit completes the pair.
  if(a&&kindOf(a)==='بلو'&&p.dir<0&&p.transaction&&isTransfer(p)){
   if(!remember(k))return {ok:true,duplicate:true,msg:'پیامک تکراری بود'};
