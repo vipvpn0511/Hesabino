@@ -26,12 +26,12 @@ const aliases=[
 ];
 function bankName(t){
  const raw=String(t||'');
- const body=raw.replace(/^\\s*(?:شناسه فرستنده|فرستنده|sender)\\s*[:：]?[^\\r\\n]*[\\r\\n]+/i,'');
+ const body=raw.replace(/^\s*(?:شناسه فرستنده|فرستنده|sender)\s*[:：]?[^\r\n]*[\r\n]+/i,'');
  const z=norm(body);
- if(/^\\s*777[.\\s-]+888[.\\s-]+/m.test(body))return 'پاسارگاد';
+ if(/^\s*777[.\s-]+888[.\s-]+/m.test(body))return 'پاسارگاد';
  for(const [key,val] of aliases)if(z.includes(norm(key)))return val;
  const sender=senderOf(raw),senderDigits=digits(sender),senderText=norm(sender);
- if(/^(?:98|0)9999987641$/.test(senderDigits)||/\\bblu\\b|بلو|بلوبانک/.test(senderText))return 'بلو';
+ if(/^(?:98|0)9999987641$/.test(senderDigits)||/\bblu\b|بلو|بلوبانک/.test(senderText))return 'بلو';
  const all=norm(raw);
  for(const [key,val] of aliases)if(all.includes(norm(key)))return val;
  if(typeof BK!=='undefined')for(const n of Object.keys(BK))if(z.includes(norm(n)))return n;
@@ -43,7 +43,7 @@ function senderOf(t){
 }
 function isPhoneLike(v){const d=digits(v);return /^(?:98|0)?9\d{9}$/.test(d)||/^98\d{10}$/.test(d)}
 function parse(t){
- const raw=String(t||''),sender=senderOf(raw),body=raw.replace(/^\s*(?:شناسه فرستنده|فرستنده|sender)\s*[:：]?[^\r\n]*[\r\n]+/i,''),z=norm(body),bank=bankName(raw)||bankName(body);
+ const raw=String(t||''),sender=senderOf(raw),body=raw.replace(/^\s*(?:شناسه فرستنده|فرستنده|sender)\s*[:：]?[^\r\n]*[\r\n]+/i,''),z=norm(body);\n let bank=bankName(raw)||bankName(body);
  let l4='';
  const labeled=/(?<!مانده\s)(?<!موجودی\s)(?:شماره\s*)?(?:کارت|حساب)(?:\s*(?:مبدا|مبدأ|مقصد))?\s*[:：]?\s*([\d*Xx٠-٩۰-۹ .\-]{4,30})/i.exec(body);
  if(labeled){const d=digits(labeled[1]);if(d.length>=4)l4=d.slice(-4)}
@@ -57,16 +57,16 @@ function parse(t){
   if(masked)l4=masked[1];
  }
  // Accept full Jalali dates and short Jalali MM/DD_time alerts.
- let dateMatch=/(14\\d{2}|13\\d{2})[\\/.-](\\d{1,2})[\\/.-](\\d{1,2})(?:\\s+([0-2]?\\d):(\\d{2})(?::\\d{2})?)?/.exec(norm(body));
+ let dateMatch=/(14\d{2}|13\d{2})[\/.-](\d{1,2})[\/.-](\d{1,2})(?:\s+([0-2]?\d):(\d{2})(?::\d{2})?)?/.exec(norm(body));
  if(!l4){
-  const bare=/^\\s*((?:\\d[.\\s-]?){12,24})\\s*$/m.exec(body);
+  const bare=/^\s*((?:\d[.\s-]?){12,24})\s*$/m.exec(body);
   if(bare){const d=digits(bare[1]);if(d.length>=4)l4=d.slice(-4)}
  }
  if(!dateMatch){
-  const shortDate=/(?:^|\\n)\\s*(\\d{1,2})\\/(\\d{1,2})[_\\s]+([0-2]?\\d):(\\d{2})/.exec(norm(body));
+  const shortDate=/(?:^|\n)\s*(\d{1,2})\/(\d{1,2})[_\s]+([0-2]?\d):(\d{2})/.exec(norm(body));
   if(shortDate){const jy=jp(D())[0];dateMatch=[shortDate[0],String(jy),shortDate[1],shortDate[2],shortDate[3],shortDate[4]]}
  }
- let dt=dateMatch?{y:+dateMatch[1],m:+dateMatch[2],d:+dateMatch[3]}:null;
+ const dt=dateMatch?{y:+dateMatch[1],m:+dateMatch[2],d:+dateMatch[3]}:null;
  if(l4&&typeof ACCS==='function'){
   const matched=ACCS().find(x=>digits(x.no||'').slice(-4)===l4);
   if(matched&&typeof kindOf==='function'&&kindOf(matched))bank=kindOf(matched);
@@ -285,7 +285,7 @@ setTimeout(smsInit,1200);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)smsInit()});
 
 window.hesBluNotification=function(body,packageName,id){
- const full='شناسه فرستنده: '+String(packageName||'com.blu.bank')+'\\n'+String(body||'');
+ const full='شناسه فرستنده: '+String(packageName||'com.blu.bank')+'\n'+String(body||'');
  try{
   const result=run(full);
   if(!result.ok){S.smsq=S.smsq||[];if(!S.smsq.some(x=>norm(x)===norm(full)))S.smsq.push(full);S.smsq=S.smsq.slice(-50);save()}
