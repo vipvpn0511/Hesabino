@@ -57,6 +57,8 @@ jobs:
       - name: Sync local web assets into Capacitor webDir
         run: |
           cp index.html www/index.html
+          cp icon.svg www/icon.svg
+          cp manifest.json www/manifest.json
           cp home-redesign.js www/home-redesign.js
           mkdir -p www/bank-logos
           cp bank-logos/*.svg www/bank-logos/
