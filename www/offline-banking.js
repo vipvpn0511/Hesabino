@@ -1,10 +1,10 @@
-/* Hesabino Bank SMS Engine v54
+/* Hesabino Bank SMS Engine v55
  * Offline-first automatic SMS ingestion, account resolution and transaction posting.
  * Existing user transactions and account IDs are preserved.
  */
 (function(){
 'use strict';
-if(window.__hesBankSmsV54||window.__hesBankSmsV53||window.__hesBankSmsV52)return;
+if(window.__hesBankSmsV55||window.__hesBankSmsV53||window.__hesBankSmsV52)return;
 window.__hesBankSmsV54=true;
 S.bankProfiles=S.bankProfiles||{};
 S.bankTransfersPending=S.bankTransfersPending||[];
@@ -85,7 +85,7 @@ function parse(t){
   if(amountMatch){amount=Number(amountMatch[2].replace(/[,٬.]/g,''));dir=signDir=amountMatch[1]==='-'||amountMatch[1]==='−'?-1:1}
  }
  if(!amountMatch){
-  amountMatch=/(واریز|برداشت|خرید|پرداخت|انتقال|تراکنش موفق|خرید موفق)[^\d]{0,35}([\d,٬.]{4,})/.exec(z);
+  amountMatch=/(واریز|دریافت|برداشت|خرید|پرداخت|انتقال|تراکنش موفق|خرید موفق)[^\d]{0,35}([\d,٬.]{4,})/.exec(z);
   if(amountMatch){amount=Number(amountMatch[2].replace(/[,٬.]/g,''));dir=/(برداشت|خرید|پرداخت)/.test(amountMatch[1])?-1:1}
  }
  if(!signDir){
