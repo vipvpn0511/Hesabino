@@ -1,10 +1,10 @@
-/* Hesabino Bank SMS Engine v56
+/* Hesabino Bank SMS Engine v57
  * Offline-first automatic SMS ingestion, account resolution and transaction posting.
  * Existing user transactions and account IDs are preserved.
  */
 (function(){
 'use strict';
-if(window.__hesBankSmsV56||window.__hesBankSmsV55||window.__hesBankSmsV54||window.__hesBankSmsV53||window.__hesBankSmsV52)return;
+if(window.__hesBankSmsV57||window.__hesBankSmsV56||window.__hesBankSmsV55||window.__hesBankSmsV54||window.__hesBankSmsV53||window.__hesBankSmsV52)return;
 window.__hesBankSmsV56=true;
 S.bankProfiles=S.bankProfiles||{};
 S.bankTransfersPending=S.bankTransfersPending||[];
@@ -88,8 +88,13 @@ function parse(t){
   amountMatch=/(واریز|دریافت|برداشت|خرید|پرداخت|انتقال|تراکنش موفق|خرید موفق)[^\d]{0,35}([\d,٬.]{4,})/.exec(z);
   if(amountMatch){amount=Number(amountMatch[2].replace(/[,٬.]/g,''));dir=/(برداشت|خرید|پرداخت)/.test(amountMatch[1])?-1:1}
  }
+ // Blu compact debit format: transaction amount appears before «ریال» and balance comes later.
+ if(!amountMatch&&bank==='بلو'){
+  const bluDebit=/(?:برداشت\s*پول|انتقال\s*پل)[\s\S]{0,90}?([\d,٬.]{4,})\s*ریال(?:\s*از\s*حساب\s*شما\s*پرید)?/i.exec(z);
+  if(bluDebit){amountMatch=bluDebit;amount=Number(bluDebit[1].replace(/[,٬.]/g,''));dir=signDir=-1}
+ }
  if(!signDir){
-  const o=/(برداشت|خرید|پرداخت|کسر از|انتقال از|از حساب شما پرید)/.exec(z),i=/(واریز|دریافت|بستانکار|واریز به|واریز پول|انتقال به|افزایش موجودی)/.exec(z);
+  const o=/(برداشت|خرید|پرداخت|کسر از|انتقال از|انتقال پل|از حساب شما پرید)/.exec(z),i=/(واریز|دریافت|دریافت پل|بستانکار|واریز به|واریز پول|انتقال به|افزایش موجودی)/.exec(z);
   if(o&&i)dir=o.index<i.index?-1:1;else if(o)dir=-1;else if(i)dir=1;
  }
  if(!Number.isFinite(amount)||amount<0||amount>5e12)amount=0;
