@@ -1,0 +1,57 @@
+name: Build Hesabino APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install JavaScript dependencies
+        run: npm install
+
+      - name: Check SMS engine syntax and web/APK parity
+        run: |
+          node --check offline-banking.js
+          cmp offline-banking.js www/offline-banking.js
+          grep -q 'offline-banking.js?v=56' index.html
+          grep -q 'offline-banking.js?v=56' www/index.html
+          grep -q 'registerPlugin(SmsSyncPlugin.class)' android/app/src/main/java/com/mobaileali/hesabino/MainActivity.java
+
+      - name: Sync Capacitor Android project
+        run: npx cap sync android
+
+      - name: Build debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon clean assembleDebug
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Hesabino-v56-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
