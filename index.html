@@ -715,7 +715,7 @@ async function plan(){try{let p=await LN.checkPermissions();if(p.display!=='gran
 const pend=await LN.getPending();if(pend.notifications.length)await LN.cancel({notifications:pend.notifications});
 const out=[],now=Date.now(),pd=n=>String(n).padStart(2,'0'),add=(t,b,d,h,m)=>{const w=new Date(d+'T'+pd(h)+':'+pd(m)+':00');if(w.getTime()>now)out.push({title:t,body:b,schedule:{at:w,allowWhileIdle:true}})};
 const dm=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return x.toLocaleDateString('sv')};
-S.tx.filter(x=>x.k==='ins').forEach(x=>{const b=x.t+' — '+fa(x.a)+' تومان';add('قسط فردا سررسید است',b,dm(x.d,-1),9,0);add('قسط امروز سررسید است',b,x.d,9,0)});
+S.tx.filter(x=>x.k==='ins').forEach(x=>{const b=x.t+' — '+fa(x.a)+' تومان',reminderDate=dm(x.d,-1);if(reminderDate===D()&&x.d>D()){out.push({title:'فردا موعد پرداخت قسط است',body:b,schedule:{at:new Date(Date.now()+60000),allowWhileIdle:true}})}else add('قسط فردا سررسید است',b,reminderDate,9,0);add('قسط امروز سررسید است',b,x.d,9,0)});
 S.tx.filter(x=>x.k==='debt'&&dr(x)>0&&x.due).forEach(x=>{const b=x.t+' — '+fa(dr(x))+' تومان',t=x.s<0?'پرداخت بدهی':'دریافت طلب';add(t+' فردا',b,dm(x.due,-1),9,0);add(t+' امروز',b,x.due,9,0)});
 CK().filter(x=>x.st==='open').forEach(x=>{const b=x.n+' — '+fa(x.a)+' تومان',t=x.dir>0?'چک دریافتی':'چک پرداختی';add(t+' فردا سررسید است',b,dm(x.due,-1),9,0);add(t+' امروز سررسید است',b,x.due,9,0)});
 out.sort((a,b)=>a.schedule.at-b.schedule.at);const list=out.slice(0,150).map((o,i)=>({id:i+1,...o}));
