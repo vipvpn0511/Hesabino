@@ -198,7 +198,7 @@ function run(t){
   const candidates=S.bankTransfersPending.filter(x=>blue.some(y=>y.id===x.source)&&x.amount===p.am&&Math.abs(Date.parse(x.date+'T12:00:00')-Date.parse(d+'T12:00:00'))<=3*86400000);
   const pending=candidates.length===1?candidates[0]:null;
   const senderText=norm(p.sender||''),senderDigits=digits(p.sender||'');
-  const bluOrigin=/\\bblu\\b|بلو|بلوبانک/.test(senderText)||/^(?:98|0)9999987641$/.test(senderDigits);
+  const bluOrigin=/blu|بلو|بلوبانک/.test(senderText)||/^(?:98|0)9999987641$/.test(senderDigits);
   const source=pending?ACCS().find(x=>x.id===pending.source):(bluOrigin&&blue.length===1?blue[0]:null);
   if(source&&(pending||bluOrigin)){
    if(!remember(k))return {ok:true,duplicate:true,msg:'پیامک تکراری بود'};
