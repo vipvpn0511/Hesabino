@@ -43,7 +43,8 @@ function senderOf(t){
 }
 function isPhoneLike(v){const d=digits(v);return /^(?:98|0)?9\d{9}$/.test(d)||/^98\d{10}$/.test(d)}
 function parse(t){
- const raw=String(t||''),sender=senderOf(raw),body=raw.replace(/^\s*(?:شناسه فرستنده|فرستنده|sender)\s*[:：]?[^\r\n]*[\r\n]+/i,''),z=norm(body);\n let bank=bankName(raw)||bankName(body);
+ const raw=String(t||''),sender=senderOf(raw),body=raw.replace(/^\s*(?:شناسه فرستنده|فرستنده|sender)\s*[:：]?[^\r\n]*[\r\n]+/i,''),z=norm(body);
+ let bank=bankName(raw)||bankName(body);
  let l4='';
  const labeled=/(?<!مانده\s)(?<!موجودی\s)(?:شماره\s*)?(?:کارت|حساب)(?:\s*(?:مبدا|مبدأ|مقصد))?\s*[:：]?\s*([\d*Xx٠-٩۰-۹ .\-]{4,30})/i.exec(body);
  if(labeled){const d=digits(labeled[1]);if(d.length>=4)l4=d.slice(-4)}
@@ -63,7 +64,7 @@ function parse(t){
   if(bare){const d=digits(bare[1]);if(d.length>=4)l4=d.slice(-4)}
  }
  if(!dateMatch){
-  const shortDate=/(?:^|\n)\s*(\d{1,2})\/(\d{1,2})[_\s]+([0-2]?\d):(\d{2})/.exec(norm(body));
+  const shortDate=/(\d{1,2})\/(\d{1,2})[_\s]+([0-2]?\d):(\d{2})/.exec(norm(body));
   if(shortDate){const jy=jp(D())[0];dateMatch=[shortDate[0],String(jy),shortDate[1],shortDate[2],shortDate[3],shortDate[4]]}
  }
  const dt=dateMatch?{y:+dateMatch[1],m:+dateMatch[2],d:+dateMatch[3]}:null;
