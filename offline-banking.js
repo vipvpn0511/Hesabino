@@ -1,11 +1,11 @@
-/* Hesabino Bank SMS Engine v52
+/* Hesabino Bank SMS Engine v53
  * Offline-first automatic SMS ingestion, account resolution and transaction posting.
  * Existing user transactions and account IDs are preserved.
  */
 (function(){
 'use strict';
-if(window.__hesBankSmsV52)return;
-window.__hesBankSmsV51=true;
+if(window.__hesBankSmsV53||window.__hesBankSmsV52)return;
+window.__hesBankSmsV53=true;
 S.bankProfiles=S.bankProfiles||{};
 S.bankTransfersPending=S.bankTransfersPending||[];
 S.bankSmsSeen=S.bankSmsSeen||[];
@@ -32,7 +32,7 @@ function bankName(t){
  for(const [key,val] of aliases)if(z.includes(norm(key)))return val;
  const sender=senderOf(raw),senderDigits=digits(sender),senderText=norm(sender);
  // Pasargad commonly uses the 777-888 sender shortcode; inspect sender metadata too.
- if(senderDigits==='777888'||/777[.\s-]*888/.test(senderText)||/pasargad|پاسارگاد/.test(senderText))return 'پاسارگاد';
+ if(senderDigits.startsWith('777888')||/777[.\s-]*888/.test(senderText)||/pasargad|پاسارگاد/.test(senderText))return 'پاسارگاد';
  if(/^(?:98|0)9999987641$/.test(senderDigits)||/\bblu\b|بلو|بلوبانک/.test(senderText))return 'بلو';
  const all=norm(raw);
  for(const [key,val] of aliases)if(all.includes(norm(key)))return val;
@@ -151,9 +151,19 @@ function resolve(p){
   const key=senderKey(sender);
   a=A.find(x=>x.autoSms&&((x.smsSender&&senderKey(x.smsSender)===key)||(!p.sender&&bk&&kindOf(x)===bk&&(!p.l4||digits(x.no||'').slice(-4)===p.l4)))&&(!bk||kindOf(x)===bk))||null;
  }
- // Never invent a bank account from an SMS sender or a partial account number.
- // If no existing account can be matched confidently, leave the message for review.
- if(!a)return null;
+ // If no existing account can be matched, create a dedicated SMS-linked account.
+ // This keeps valid bank transactions automatic without guessing between existing accounts.
+ if(!a){
+  const sender=p.sender||'نامشخص';
+  const senderId=senderKey(sender);
+  a=A.find(x=>x.autoSms&&x.smsSender&&senderKey(x.smsSender)===senderId&&(!bk||kindOf(x)===bk))||null;
+  if(!a){
+   const label=bk||'سایر';
+   const suffix=senderId?(' · '+senderId.slice(-4)):'';
+   a={id:'sms-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),n:'حساب '+label+suffix,bank:bk||'سایر',scope:(bk==='بلو'||bk==='پست بانک')?'shop':'personal',no:p.l4||'',open:0,smsSender:p.sender||'',autoSms:true};
+   A.push(a);
+  }
+ }
  if(p.sender&&!a.smsSender)a.smsSender=p.sender;
  if(p.l4&&!a.no)a.no=p.l4;
  save();
