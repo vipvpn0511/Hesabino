@@ -46,6 +46,16 @@
                 android:resource="@xml/widget_finance_info" />
         </receiver>
 
+        <service
+            android:name=".BluNotificationListenerService"
+            android:label="حسابینو - اعلان‌های بلو"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
         <receiver
             android:name=".SmsReceiver"
             android:exported="true"
