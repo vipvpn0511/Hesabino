@@ -32,7 +32,7 @@ function bankName(t){
  for(const [key,val] of aliases)if(z.includes(norm(key)))return val;
  const sender=senderOf(raw),senderDigits=digits(sender),senderText=norm(sender);
  // Pasargad commonly uses the 777-888 sender shortcode; inspect sender metadata too.
- if(senderDigits==='777888'||/777[.\\s-]*888/.test(senderText)||/pasargad|پاسارگاد/.test(senderText))return 'پاسارگاد';
+ if(senderDigits==='777888'||/777[.\s-]*888/.test(senderText)||/pasargad|پاسارگاد/.test(senderText))return 'پاسارگاد';
  if(/^(?:98|0)9999987641$/.test(senderDigits)||/\bblu\b|بلو|بلوبانک/.test(senderText))return 'بلو';
  const all=norm(raw);
  for(const [key,val] of aliases)if(all.includes(norm(key)))return val;
