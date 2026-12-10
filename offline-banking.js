@@ -196,6 +196,7 @@ function run(t){
  if(a&&kindOf(a)==='پاسارگاد'&&p.dir>0&&p.transaction){
   const blue=ACCS().filter(x=>kindOf(x)==='بلو');
   const candidates=S.bankTransfersPending.filter(x=>blue.some(y=>y.id===x.source)&&x.amount===p.am&&Math.abs(Date.parse(x.date+'T12:00:00')-Date.parse(d+'T12:00:00'))<=3*86400000);
+  if(candidates.length>1)return {ok:false,queued:true,msg:'چند برداشت مشابه بلو پیدا شد؛ برای جلوگیری از تطبیق اشتباه در صف بررسی قرار گرفت'};
   const pending=candidates.length===1?candidates[0]:null;
   const senderText=norm(p.sender||''),senderDigits=digits(p.sender||'');
   const bluOrigin=/blu|بلو|بلوبانک/.test(senderText)||/^(?:98|0)9999987641$/.test(senderDigits);
