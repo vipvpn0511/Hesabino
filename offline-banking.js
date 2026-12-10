@@ -25,10 +25,15 @@ const aliases=[
  ['بانک خاورمیانه','خاورمیانه'],['بانک کارآفرین','کارآفرین'],['بانک قوامین','قوامین']
 ];
 function bankName(t){
- const z=norm(t);
- const senderDigits=digits(senderOf(t));
- if(/^(?:98|0)9999987641$/.test(senderDigits))return 'بلو';
+ const raw=String(t||'');
+ const body=raw.replace(/^\\s*(?:شناسه فرستنده|فرستنده|sender)\\s*[:：]?[^\\r\\n]*[\\r\\n]+/i,'');
+ const z=norm(body);
+ if(/^\\s*777[.\\s-]+888[.\\s-]+/m.test(body))return 'پاسارگاد';
  for(const [key,val] of aliases)if(z.includes(norm(key)))return val;
+ const sender=senderOf(raw),senderDigits=digits(sender),senderText=norm(sender);
+ if(/^(?:98|0)9999987641$/.test(senderDigits)||/\\bblu\\b|بلو|بلوبانک/.test(senderText))return 'بلو';
+ const all=norm(raw);
+ for(const [key,val] of aliases)if(all.includes(norm(key)))return val;
  if(typeof BK!=='undefined')for(const n of Object.keys(BK))if(z.includes(norm(n)))return n;
  return '';
 }
@@ -51,9 +56,21 @@ function parse(t){
   const masked=/[*xX•]{3,}(\d{4})/.exec(raw);
   if(masked)l4=masked[1];
  }
- // Accept Jalali dates with slash, dot or dash, and time on the same or next line.
- const dateMatch=/(14\d{2}|13\d{2})[\/.-](\d{1,2})[\/.-](\d{1,2})(?:\s+([0-2]?\d):(\d{2})(?::\d{2})?)?/.exec(norm(body));
- const dt=dateMatch?{y:+dateMatch[1],m:+dateMatch[2],d:+dateMatch[3]}:null;
+ // Accept full Jalali dates and short Jalali MM/DD_time alerts.
+ let dateMatch=/(14\\d{2}|13\\d{2})[\\/.-](\\d{1,2})[\\/.-](\\d{1,2})(?:\\s+([0-2]?\\d):(\\d{2})(?::\\d{2})?)?/.exec(norm(body));
+ if(!l4){
+  const bare=/^\\s*((?:\\d[.\\s-]?){12,24})\\s*$/m.exec(body);
+  if(bare){const d=digits(bare[1]);if(d.length>=4)l4=d.slice(-4)}
+ }
+ if(!dateMatch){
+  const shortDate=/(?:^|\\n)\\s*(\\d{1,2})\\/(\\d{1,2})[_\\s]+([0-2]?\\d):(\\d{2})/.exec(norm(body));
+  if(shortDate){const jy=jp(D())[0];dateMatch=[shortDate[0],String(jy),shortDate[1],shortDate[2],shortDate[3],shortDate[4]]}
+ }
+ let dt=dateMatch?{y:+dateMatch[1],m:+dateMatch[2],d:+dateMatch[3]}:null;
+ if(l4&&typeof ACCS==='function'){
+  const matched=ACCS().find(x=>digits(x.no||'').slice(-4)===l4);
+  if(matched&&typeof kindOf==='function'&&kindOf(matched))bank=kindOf(matched);
+ }
  const balMatch=/(?:مانده|موجودی)(?:\s*(?:حساب|قابل برداشت))?\s*[:：]?\s*([\d,٬.]+)/.exec(z);
  let bal=balMatch?Number(balMatch[1].replace(/[,٬.]/g,'')):null;
  let amount=0,dir=0,amountMatch=null,signDir=0;
@@ -175,13 +192,20 @@ function run(t){
    S.bankTransfersPending.push({id:'sms-'+Date.now(),source:a.id,amount:p.am,date:d,sourceBalanceSynced,text:p.rawText.slice(0,220)});
   save();render();return {ok:true,msg:'برداشت بلو به‌عنوان انتقال داخلی نگهداری شد تا واریز پاسارگاد تطبیق شود'};
  }
- if(a&&kindOf(a)==='پاسارگاد'&&p.dir>0&&p.transaction&&isTransfer(p)){
+ if(a&&kindOf(a)==='پاسارگاد'&&p.dir>0&&p.transaction){
   const blue=ACCS().filter(x=>kindOf(x)==='بلو');
-  const pending=S.bankTransfersPending.find(x=>blue.some(y=>y.id===x.source)&&x.amount===p.am&&Math.abs(Date.parse(x.date+'T12:00:00')-Date.parse(d+'T12:00:00'))<=3*86400000);
-  if(pending){
+  const candidates=S.bankTransfersPending.filter(x=>blue.some(y=>y.id===x.source)&&x.amount===p.am&&Math.abs(Date.parse(x.date+'T12:00:00')-Date.parse(d+'T12:00:00'))<=3*86400000);
+  const pending=candidates.length===1?candidates[0]:null;
+  const senderText=norm(p.sender||''),senderDigits=digits(p.sender||'');
+  const bluOrigin=/\\bblu\\b|بلو|بلوبانک/.test(senderText)||/^(?:98|0)9999987641$/.test(senderDigits);
+  const source=pending?ACCS().find(x=>x.id===pending.source):(bluOrigin&&blue.length===1?blue[0]:null);
+  if(source&&(pending||bluOrigin)){
    if(!remember(k))return {ok:true,duplicate:true,msg:'پیامک تکراری بود'};
-   const source=ACCS().find(x=>x.id===pending.source);
-   if(source){TFS().push({id:Date.now(),f:source.id,t:a.id,a:p.am,d});if(pending.sourceBalanceSynced)source.open=(source.open||0)+p.am;if(p.bal!==null){const delta=p.bal-abal(a);a.open=(a.open||0)+delta-p.am;a.syB=p.bal;a.syT=Date.now()}S.bankTransfersPending=S.bankTransfersPending.filter(x=>x.id!==pending.id);save();render();return {ok:true,msg:'انتقال بلو به پاسارگاد خودکار تطبیق شد و درآمد/هزینه نشد'} }
+   TFS().push({id:Date.now(),f:source.id,t:a.id,a:p.am,d});
+   if(pending&&pending.sourceBalanceSynced)source.open=(source.open||0)+p.am;
+   if(p.bal!==null){const delta=p.bal-abal(a);a.open=(a.open||0)+delta;a.syB=p.bal;a.syT=Date.now()}
+   if(pending)S.bankTransfersPending=S.bankTransfersPending.filter(x=>x.id!==pending.id);
+   save();render();return {ok:true,msg:'انتقال بلو به پاسارگاد ثبت شد؛ از بلو کم و به پاسارگاد اضافه شد، بدون ثبت درآمد یا هزینه'};
   }
  }
  if(!p.transaction){
@@ -259,6 +283,28 @@ async function smsInit(){
 }
 setTimeout(smsInit,1200);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)smsInit()});
+
+window.hesBluNotification=function(body,packageName,id){
+ const full='شناسه فرستنده: '+String(packageName||'com.blu.bank')+'\\n'+String(body||'');
+ try{
+  const result=run(full);
+  if(!result.ok){S.smsq=S.smsq||[];if(!S.smsq.some(x=>norm(x)===norm(full)))S.smsq.push(full);S.smsq=S.smsq.slice(-50);save()}
+  toast(result.msg||'اعلان بلو دریافت شد');
+ }catch(e){S.smsq=S.smsq||[];if(!S.smsq.includes(full))S.smsq.push(full);S.smsq=S.smsq.slice(-50);save();toast('اعلان بلو برای بررسی ذخیره شد')}
+ const M=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.BluNotifications;
+ if(id&&M&&M.acknowledge)M.acknowledge({ids:[id]}).catch(()=>{});
+};
+let bluListenerReady=false;
+async function bluNotificationInit(){
+ const M=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.BluNotifications;if(!M)return;
+ try{
+  if(!bluListenerReady){await M.addListener('bluNotification',e=>window.hesBluNotification(e.body,e.packageName,e.id));bluListenerReady=true}
+  const p=await M.checkAccess();if(!p.enabled)return;
+  const r=await M.getPending();(r.messages||[]).forEach(m=>window.hesBluNotification(m.body,m.packageName,m.id));
+ }catch(e){console.warn('Hesabino Blu notification init',e)}
+}
+setTimeout(bluNotificationInit,1700);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)bluNotificationInit()});
 document.addEventListener('change',e=>{
  const u=e.target.closest('[data-offline-unit]'),w=e.target.closest('[data-offline-withdraw]');
  if(!u&&!w)return;const id=(u||w).getAttribute(u?'data-offline-unit':'data-offline-withdraw');
