@@ -254,18 +254,21 @@ window.discardBankSms=function(index){
 };
 window.parseBankSms=parse;
 window.applySms=run;
+function hesQueueAlert(){try{S.smsAlertAt=Date.now();save();if(typeof render==='function')render()}catch(e){console.warn('Hesabino in-app alert',e)}try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const ctx=window.__hesQueueAudio||(window.__hesQueueAudio=new AC());const play=()=>{[740,980].forEach((hz,i)=>{const at=ctx.currentTime+i*.16,o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.setValueAtTime(hz,at);g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(.045,at+.025);g.gain.exponentialRampToValueAtTime(.0001,at+.13);o.connect(g);g.connect(ctx.destination);o.start(at);o.stop(at+.14)})};if(ctx.state==='suspended')ctx.resume().then(play).catch(()=>{});else play()}catch(e){console.warn('Hesabino alert sound',e)}}
 window.hesSms=function(body,sender,id){
  const full=(sender?'شناسه فرستنده: '+sender+'\n':'')+String(body||'');
  try{
   const result=run(full);
   if(!result.ok){
    S.smsq=S.smsq||[];
-   if(!S.smsq.some(x=>norm(x)===norm(full)))S.smsq.push(full);
+   const added=!S.smsq.some(x=>norm(x)===norm(full));
+   if(added)S.smsq.push(full);
    S.smsq=S.smsq.slice(-50);save();
+   if(added)hesQueueAlert();
   }
   toast(result.msg||'پیامک دریافت شد');
  }catch(e){
-  S.smsq=S.smsq||[];if(!S.smsq.includes(full))S.smsq.push(full);S.smsq=S.smsq.slice(-50);save();
+  S.smsq=S.smsq||[];const added=!S.smsq.some(x=>norm(x)===norm(full));if(added)S.smsq.push(full);S.smsq=S.smsq.slice(-50);save();if(added)hesQueueAlert();
   toast('پیامک ذخیره شد؛ خطای پردازش: '+(e.message||'نامشخص'));
  }
  const M=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.SmsSync;
@@ -290,9 +293,9 @@ window.hesBluNotification=function(body,packageName,id){
  const full='شناسه فرستنده: '+String(packageName||'com.blu.bank')+'\n'+String(body||'');
  try{
   const result=run(full);
-  if(!result.ok){S.smsq=S.smsq||[];if(!S.smsq.some(x=>norm(x)===norm(full)))S.smsq.push(full);S.smsq=S.smsq.slice(-50);save()}
+  if(!result.ok){S.smsq=S.smsq||[];const added=!S.smsq.some(x=>norm(x)===norm(full));if(added)S.smsq.push(full);S.smsq=S.smsq.slice(-50);save();if(added)hesQueueAlert()}
   toast(result.msg||'اعلان بلو دریافت شد');
- }catch(e){S.smsq=S.smsq||[];if(!S.smsq.includes(full))S.smsq.push(full);S.smsq=S.smsq.slice(-50);save();toast('اعلان بلو برای بررسی ذخیره شد')}
+ }catch(e){S.smsq=S.smsq||[];const added=!S.smsq.some(x=>norm(x)===norm(full));if(added)S.smsq.push(full);S.smsq=S.smsq.slice(-50);save();if(added)hesQueueAlert();toast('اعلان بلو برای بررسی ذخیره شد')}
  const M=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.BluNotifications;
  if(id&&M&&M.acknowledge)M.acknowledge({ids:[id]}).catch(()=>{});
 };
