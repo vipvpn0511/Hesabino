@@ -42,7 +42,7 @@ public class BluNotificationsPlugin extends Plugin {
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             getContext().startActivity(i);
             call.resolve();
-        } catch (Exception e) { call.reject("باز کردن تنظیمات اعلان‌ها ناموفق بود", e); }
+        } catch (Exception e) { call.reject("باز کردن تنظیمات اعلان‌ها ناموفق بود: " + e.getMessage()); }
     }
 
     @PluginMethod public void getPending(PluginCall call) {
