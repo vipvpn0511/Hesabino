@@ -92,7 +92,7 @@ function parse(t){
  }
  if(!Number.isFinite(amount)||amount<0||amount>5e12)amount=0;
  const explicitToman=/تومان/.test(z),explicitRial=/ریال/.test(z);
- const kind=bank==='پست بانک'||bank==='پاسارگاد'?'rial':explicitRial?'rial':explicitToman?'toman':'rial';
+ const kind=bank==='بلو'?'toman':(bank==='پست بانک'||bank==='پاسارگاد'||explicitRial)?'rial':explicitToman?'toman':'rial';
  if(amount&&kind==='rial')amount=Math.round(amount/10);
  if(bal!==null&&Number.isFinite(bal)){if(kind==='rial')bal=Math.round(bal/10)}else bal=null;
  if(amount>2e10)amount=0;
