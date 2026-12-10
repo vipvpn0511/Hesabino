@@ -353,7 +353,7 @@ T('sav','صندوق اضطراری',3000000,D(-6)),
 T('inc','حقوق ماه قبل',18300000,D(-34)),T('exp','هزینه‌های ماه قبل',11000000,D(-33))]}}
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.tx)S={hide:false,theme:'',tx:[]};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(window.hesPlan)window.hesPlan()};
 let cur=mk(D());
 const $=q=>document.querySelector(q);
 const sum=(k,m)=>S.tx.filter(x=>x.k===k&&(!m||mk(x.d)===m)).reduce((a,x)=>a+x.a,0);
@@ -615,7 +615,7 @@ let DY=D();
 function daySheet(s){DY=s||DY||D();LK='day';const tx=S.tx.filter(x=>x.d===DY&&(x.k==='inc'||x.k==='exp')),I=tx.filter(x=>x.k==='inc'),E=tx.filter(x=>x.k==='exp'),sm=a=>a.reduce((t,x)=>t+x.a,0);
 open(`<h2>حساب روزانه</h2><div class="row" style="margin-bottom:10px"><button class="ib g" data-v="dd" data-n="-1" aria-label="روز قبل">›</button><b>${jf(DY,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</b><button class="ib g" data-v="dd" data-n="1" aria-label="روز بعد">‹</button></div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px">${dcard('درآمد روز',fa(sm(I)),'var(--gr)')}${dcard('خرج روز',fa(sm(E)),'var(--rd)')}${dcard('مانده روز',fa(sm(I)-sm(E)),'var(--pr)')}</div><h3 style="margin:8px 0">📈 درآمدها (${I.length.toLocaleString('fa-IR')})</h3>${I.length?I.map(x=>item(x)).join(''):'<div class="empty" style="padding:10px">درآمدی ثبت نشده</div>'}<h3 style="margin:8px 0">📉 خرج‌ها (${E.length.toLocaleString('fa-IR')})</h3>${E.length?E.map(x=>item(x)).join(''):'<div class="empty" style="padding:10px">خرجی ثبت نشده</div>'}<div class="row" style="gap:8px;margin:10px 0"><button class="btn s" style="flex:1" data-a="add" data-k="inc">+ درآمد</button><button class="btn s" style="flex:1;background:var(--rd)" data-a="add" data-k="exp">+ خرج</button></div>${jsel(DY,'رفتن به تاریخ دیگر')}<button class="btn s" data-v="dgo">برو</button>`)}
 function alerts(){const A=[],t=D(),t3=D(3);
-S.tx.filter(x=>x.k==='ins'&&x.d<=t3).sort((a,b)=>a.d<b.d?-1:1).forEach(x=>{const d=dlf(x.d);A.push({c:d<0?'var(--rd)':'var(--or)',t:`${esc(x.t)} — ${fa(x.a)} تومان`,s:duet(d),b:'اقساط',at:'data-a="list" data-k="ins"'})});
+S.tx.filter(x=>x.k==='ins'&&x.d<=t3).sort((a,b)=>a.d<b.d?-1:1).forEach(x=>{const d=dlf(x.d);A.push({c:d<0?'var(--rd)':'var(--or)',t:d===1?`فردا موعد پرداخت قسط «${esc(x.t)}» است — ${fa(x.a)} تومان`:d===0?`امروز موعد پرداخت قسط «${esc(x.t)}» است — ${fa(x.a)} تومان`:`${esc(x.t)} — ${fa(x.a)} تومان`,s:duet(d),b:'اقساط',at:'data-a="list" data-k="ins"'})});
 S.tx.filter(x=>x.k==='debt'&&dr(x)>0&&x.due&&x.due<=t3).sort((a,b)=>a.due<b.due?-1:1).forEach(x=>{const d=dlf(x.due);A.push({c:d<0?'var(--rd)':'var(--or)',t:`${x.s<0?'پرداخت بدهی به':'دریافت طلب از'} ${esc(x.t)} — ${fa(dr(x))} تومان`,s:duet(d),b:'مشاهده',at:`data-v="dg" data-n="${esc(x.t)}"`})});
 const ex=sum('exp',cur);if(S.bud&&ex>=S.bud*.8)A.push({c:'var(--or)',t:ex>=S.bud?'بودجه‌ی این ماه تمام شد':'هزینه‌ها به ۸۰٪ بودجه رسید',s:`${fa(ex)} از ${fa(S.bud)} تومان`,b:'گزارش',at:'data-a="rep"'});
 if(!S.tx.some(x=>x.d===t&&(x.k==='inc'||x.k==='exp')))A.push({c:'var(--pr)',t:'امروز هنوز درآمد یا خرجی ثبت نکرده‌اید',s:'حساب روزانه را کامل کنید',b:'حساب روزانه',at:'data-v="day"'});
