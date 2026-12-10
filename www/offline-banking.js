@@ -5,7 +5,7 @@
 (function(){
 'use strict';
 if(window.__hesBankSmsV55||window.__hesBankSmsV53||window.__hesBankSmsV52)return;
-window.__hesBankSmsV54=true;
+window.__hesBankSmsV55=true;
 S.bankProfiles=S.bankProfiles||{};
 S.bankTransfersPending=S.bankTransfersPending||[];
 S.bankSmsSeen=S.bankSmsSeen||[];
