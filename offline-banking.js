@@ -1,11 +1,11 @@
-/* Hesabino Bank SMS Engine v53
+/* Hesabino Bank SMS Engine v54
  * Offline-first automatic SMS ingestion, account resolution and transaction posting.
  * Existing user transactions and account IDs are preserved.
  */
 (function(){
 'use strict';
-if(window.__hesBankSmsV53||window.__hesBankSmsV52)return;
-window.__hesBankSmsV53=true;
+if(window.__hesBankSmsV54||window.__hesBankSmsV53||window.__hesBankSmsV52)return;
+window.__hesBankSmsV54=true;
 S.bankProfiles=S.bankProfiles||{};
 S.bankTransfersPending=S.bankTransfersPending||[];
 S.bankSmsSeen=S.bankSmsSeen||[];
@@ -158,6 +158,17 @@ function resolve(p){
   a=A.find(x=>x.autoSms&&x.smsSender&&senderKey(x.smsSender)===senderId&&kindOf(x)==='پاسارگاد')||null;
   if(!a){
    a={id:'sms-pasargad-'+Date.now(),n:'حساب پاسارگاد · پیامک',bank:'پاسارگاد',scope:'personal',no:'',open:0,smsSender:p.sender,autoSms:true};
+   A.push(a);
+  }
+ }
+ // Post Bank SMS uses different identifiers for the same account:
+ // transfers show the 13-digit account number, while card purchases show the card suffix.
+ // Reuse a sole existing Post Bank account; if none exists, create one dedicated shop account.
+ if(!a&&bk==='پست بانک'){
+  const same=A.filter(x=>kindOf(x)==='پست بانک');
+  if(same.length===1)a=same[0];
+  else if(same.length===0){
+   a={id:'sms-postbank-'+Date.now(),n:'حساب پست بانک · پیامک',bank:'پست بانک',scope:'shop',no:'',open:0,smsSender:p.sender||'',autoSms:true};
    A.push(a);
   }
  }
