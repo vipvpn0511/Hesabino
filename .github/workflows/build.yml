@@ -69,6 +69,16 @@ jobs:
         run: |
           node --check home-redesign.js
           node --check offline-banking.js
+          node --check tools/gen-icons.js
+          python3 - <<'PY'
+          import re, pathlib
+          html = pathlib.Path('index.html').read_text(encoding='utf-8')
+          blocks = re.findall(r'<script(?:\\s[^>]*)?>(.*?)</script>', html, re.I | re.S)
+          for i, block in enumerate(blocks):
+              if block.strip():
+                  pathlib.Path(f'/tmp/hesabino-inline-{i}.js').write_text(block, encoding='utf-8')
+          PY
+          for file in /tmp/hesabino-inline-*.js; do [ -f "$file" ] && node --check "$file"; done
 
       - name: Sync Capacitor (web → android)
         run: npx cap sync android
