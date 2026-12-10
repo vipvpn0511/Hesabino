@@ -153,17 +153,15 @@ function resolve(p){
  }
  // If no existing account can be matched, create a dedicated SMS-linked account.
  // This keeps valid bank transactions automatic without guessing between existing accounts.
- if(!a){
-  const sender=p.sender||'نامشخص';
-  const senderId=senderKey(sender);
-  a=A.find(x=>x.autoSms&&x.smsSender&&senderKey(x.smsSender)===senderId&&(!bk||kindOf(x)===bk))||null;
+ if(!a&&bk==='پاسارگاد'&&p.sender&&/777[.\\s-]*888/.test(norm(p.sender))){
+  const senderId=senderKey(p.sender);
+  a=A.find(x=>x.autoSms&&x.smsSender&&senderKey(x.smsSender)===senderId&&kindOf(x)==='پاسارگاد')||null;
   if(!a){
-   const label=bk||'سایر';
-   const suffix=senderId?(' · '+senderId.slice(-4)):'';
-   a={id:'sms-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),n:'حساب '+label+suffix,bank:bk||'سایر',scope:(bk==='بلو'||bk==='پست بانک')?'shop':'personal',no:p.l4||'',open:0,smsSender:p.sender||'',autoSms:true};
+   a={id:'sms-pasargad-'+Date.now(),n:'حساب پاسارگاد · پیامک',bank:'پاسارگاد',scope:'personal',no:'',open:0,smsSender:p.sender,autoSms:true};
    A.push(a);
   }
  }
+ if(!a)return null;
  if(p.sender&&!a.smsSender)a.smsSender=p.sender;
  if(p.l4&&!a.no)a.no=p.l4;
  save();
