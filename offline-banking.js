@@ -31,6 +31,8 @@ function bankName(t){
  if(/^\s*777[.\s-]+888[.\s-]+/m.test(body))return 'پاسارگاد';
  for(const [key,val] of aliases)if(z.includes(norm(key)))return val;
  const sender=senderOf(raw),senderDigits=digits(sender),senderText=norm(sender);
+ // Pasargad commonly uses the 777-888 sender shortcode; inspect sender metadata too.
+ if(senderDigits==='777888'||/777[.\\s-]*888/.test(senderText)||/pasargad|پاسارگاد/.test(senderText))return 'پاسارگاد';
  if(/^(?:98|0)9999987641$/.test(senderDigits)||/\bblu\b|بلو|بلوبانک/.test(senderText))return 'بلو';
  const all=norm(raw);
  for(const [key,val] of aliases)if(all.includes(norm(key)))return val;
@@ -92,7 +94,8 @@ function parse(t){
  }
  if(!Number.isFinite(amount)||amount<0||amount>5e12)amount=0;
  const explicitToman=/تومان/.test(z),explicitRial=/ریال/.test(z);
- const kind=bank==='بلو'?'toman':(bank==='پست بانک'||bank==='پاسارگاد'||explicitRial)?'rial':explicitToman?'toman':'rial';
+ // Explicit units take priority; otherwise Blu defaults to toman and other banks to rial.
+ const kind=explicitToman?'toman':explicitRial?'rial':bank==='بلو'?'toman':'rial';
  if(amount&&kind==='rial')amount=Math.round(amount/10);
  if(bal!==null&&Number.isFinite(bal)){if(kind==='rial')bal=Math.round(bal/10)}else bal=null;
  if(amount>2e10)amount=0;
