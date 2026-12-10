@@ -93,8 +93,12 @@ function parse(t){
   if(o&&i)dir=o.index<i.index?-1:1;else if(o)dir=-1;else if(i)dir=1;
  }
  if(!Number.isFinite(amount)||amount<0||amount>5e12)amount=0;
- const explicitToman=/تومان/.test(z),explicitRial=/ریال/.test(z);
- // Explicit units take priority; otherwise Blu defaults to toman and other banks to rial.
+ // Read the unit next to the parsed amount, not elsewhere in the SMS (e.g. balance text).
+ const unitContext=amountMatch?z.slice(Math.max(0,amountMatch.index-12),Math.min(z.length,amountMatch.index+amountMatch[0].length+24)):z;
+ const tomanAt=unitContext.indexOf('تومان'),rialAt=unitContext.indexOf('ریال');
+ const explicitToman=tomanAt>=0&&(rialAt<0||tomanAt<rialAt);
+ const explicitRial=rialAt>=0&&(tomanAt<0||rialAt<tomanAt);
+ // Explicit amount unit wins; otherwise Blu defaults to toman and other banks to rial.
  const kind=explicitToman?'toman':explicitRial?'rial':bank==='بلو'?'toman':'rial';
  if(amount&&kind==='rial')amount=Math.round(amount/10);
  if(bal!==null&&Number.isFinite(bal)){if(kind==='rial')bal=Math.round(bal/10)}else bal=null;
@@ -222,6 +226,18 @@ function run(t){
  // All withdrawals are automatically registered as expenses, including Post Bank.
  return addTx(p,a,d,'exp');
 }
+
+// Retry messages already waiting for review with the improved parser.
+// Messages that remain ambiguous are kept in the review queue; no guessed account is created.
+(function reprocessQueuedSms(){
+ const pending=(S.smsq||[]).slice(),keep=[];
+ for(const raw of pending){
+  try{const result=run(raw);if(!result.ok)keep.push(raw)}
+  catch(e){keep.push(raw);console.warn('Hesabino queued SMS retry',e)}
+ }
+ S.smsq=keep.slice(-50);
+ if(pending.length)save();
+})();
 
 window.bankSmsReviewPreview=function(raw){
  const p=parse(String(raw||''));
