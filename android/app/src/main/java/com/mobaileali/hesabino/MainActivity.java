@@ -8,7 +8,6 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(FinanceWidgetPlugin.class);
         registerPlugin(BluNotificationsPlugin.class);
-        registerPlugin(SmsSyncPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }
