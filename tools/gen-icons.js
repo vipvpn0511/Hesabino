@@ -50,27 +50,33 @@ function render(maskable, fg) {
         if(glossA>0) composite(x,y,255,255,255,glossA);
       }
       const px=fx*S, py=fy*S;
-      // Minimal Hesabino H monogram with a luminous circular frame.
-      const halo=Math.abs(Math.hypot(px-S*.5,py-S*.49)-S*.335);
-      const haloA=cov(halo-S*.006);
-      if(haloA>0) composite(x,y,0x55,0xb9,0xff,haloA*.65);
-      const bars=[
-        {x1:.34,y1:.30,x2:.34,y2:.69},
-        {x1:.66,y1:.30,x2:.66,y2:.69},
-        {x1:.34,y1:.495,x2:.66,y2:.495}
+      // New Hesabino mark: white H monogram, rising cyan arrow and three growth bars.
+      const monogram=[
+        {x1:.38,y1:.27,x2:.38,y2:.70},
+        {x1:.64,y1:.27,x2:.64,y2:.70},
+        {x1:.38,y1:.49,x2:.64,y2:.49}
       ];
-      bars.forEach(b=>{
+      monogram.forEach(b=>{
         const d=segDist(px,py,b.x1*S,b.y1*S,b.x2*S,b.y2*S);
-        const a=cov(d-.043*S);
-        if(a>0) composite(x,y,234,246,255,a);
-        const shine=cov(d-.012*S);
-        if(shine>0) composite(x,y,0x82,0xc9,0xff,shine*.65);
+        const a=cov(d-.055*S);
+        if(a>0) composite(x,y,245,249,255,a);
       });
-      const coinR=Math.hypot(px-S*.76,py-S*.76);
-      const coin=cov(coinR-S*.045);
-      if(coin>0) composite(x,y,0xff,0xc7,0x55,coin);
-      const coinCore=cov(coinR-S*.023);
-      if(coinCore>0) composite(x,y,0xff,0xe8,0xa0,coinCore*.9);
+      // Rising arrow with a dark outline for contrast over the monogram.
+      const arrow=[{x1:.29,y1:.70,x2:.76,y2:.29},{x1:.76,y1:.29,x2:.75,y2:.43},{x1:.76,y1:.29,x2:.62,y2:.31}];
+      arrow.forEach((b,i)=>{
+        const d=segDist(px,py,b.x1*S,b.y1*S,b.x2*S,b.y2*S);
+        const a=cov(d-(i===0?.034:.030)*S);
+        if(a>0) composite(x,y,0x03,0x18,0x48,a);
+        const c=cov(d-(i===0?.021:.020)*S);
+        if(c>0) composite(x,y, i===0?0x16:0x22, i===0?0xc8:0xb8, 0xff,c);
+      });
+      // Three ascending bars at the lower-left of the mark.
+      const growth=[{x:.22,y:.62,w:.055,h:.20},{x:.29,y:.53,w:.055,h:.29},{x:.36,y:.44,w:.055,h:.38}];
+      growth.forEach(b=>{
+        const d=sdfRoundRect(px,py,(b.x+b.w/2)*S,(b.y+b.h/2)*S,b.w*S/2,b.h*S/2,.012*S);
+        const a=cov(d);
+        if(a>0) composite(x,y,0x17,0xb9,0xff,a);
+      });
     }
   }
 }
