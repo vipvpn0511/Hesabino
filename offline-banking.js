@@ -1,10 +1,10 @@
-/* Hesabino Bank SMS Engine v51
+/* Hesabino Bank SMS Engine v52
  * Offline-first automatic SMS ingestion, account resolution and transaction posting.
  * Existing user transactions and account IDs are preserved.
  */
 (function(){
 'use strict';
-if(window.__hesBankSmsV51)return;
+if(window.__hesBankSmsV52)return;
 window.__hesBankSmsV51=true;
 S.bankProfiles=S.bankProfiles||{};
 S.bankTransfersPending=S.bankTransfersPending||[];
