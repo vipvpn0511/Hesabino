@@ -4,5 +4,5 @@
     <string name="title_activity_main">حسابینو</string>
     <string name="package_name">com.mobaileali.hesabino</string>
     <string name="custom_url_scheme">com.mobaileali.hesabino</string>
-    <string name="widget_finance_description">نمایش قیمت دلار آزاد و طلای ۱۸ عیار</string>
+    <string name="widget_finance_description">نمایش خلاصه مالی حسابینو شامل موجودی، درآمد و هزینه ماه</string>
 </resources>
