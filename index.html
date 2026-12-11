@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>حسابینو | مدیریت مالی</title>
-<link rel="manifest" href="./manifest.json"><link rel="icon" type="image/svg+xml" href="./icon.svg?v=3"><link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png"><link rel="apple-touch-icon" href="./icon.svg?v=3"><meta name="theme-color" content="#f3f6fc">
-
+<link rel="manifest" href="./manifest.json"><link rel="icon" type="image/svg+xml" href="./icon.svg?v=3"><link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png"><link rel="apple-touch-icon" href="./icon.svg?v=3"><meta name="theme-color" content="#0b1220">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap">
 <style>
 :root{--bg1:#d9e9ff;--bg2:#eef5ff;--g:rgba(255,255,255,.62);--gl:rgba(255,255,255,.85);--tx:#102244;--mu:#5d7194;--pr:#1d6df2;--gr:#0fa968;--rd:#ef4466;--or:#f59e0b;--sh:0 10px 30px rgba(30,90,200,.12);--hero1:#0a3585;--hero2:#1f6df0}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#06132b;--bg2:#0a1e3f;--g:rgba(20,40,80,.55);--gl:rgba(120,170,255,.16);--tx:#e8f0ff;--mu:#8ea6cf;--sh:0 10px 30px rgba(0,0,0,.35);--hero1:#072a6b;--hero2:#1858d0}}
@@ -316,82 +316,6 @@ body{
 }
 
 .bell-alert{animation:hesBellWiggle .78s ease-in-out 3;transform-origin:50% 18%;color:var(--rd)!important}@keyframes hesBellWiggle{0%,100%{transform:rotate(0)}15%{transform:rotate(16deg)}30%{transform:rotate(-14deg)}45%{transform:rotate(11deg)}60%{transform:rotate(-8deg)}75%{transform:rotate(4deg)}}
-
-/* Hesabino bright 3D blue visual refresh */
-:root{color-scheme:light;--bg1:#dceaff;--bg2:#f5f9ff;--g:rgba(255,255,255,.72);--gl:rgba(255,255,255,.96);--tx:#12336c;--mu:#58739d;--pr:#1675f5;--gr:#0ca56d;--rd:#ed526b;--or:#f4b52d;--sh:0 10px 26px rgba(38,105,205,.13);--hero1:#278cff;--hero2:#0860e8}
-:root:not([data-theme="dark"]){color-scheme:light;--bg1:#dceaff;--bg2:#f5f9ff;--g:rgba(255,255,255,.72);--gl:rgba(255,255,255,.96);--tx:#12336c;--mu:#58739d;--pr:#1675f5;--gr:#0ca56d;--rd:#ed526b;--or:#f4b52d;--sh:0 10px 26px rgba(38,105,205,.13);--hero1:#278cff;--hero2:#0860e8}
-body{background:radial-gradient(ellipse at 50% -12%,rgba(72,157,255,.28),transparent 52%),linear-gradient(180deg,#e4efff 0%,#f8fbff 52%,#e9f2ff 100%);background-attachment:fixed}
-.app{padding-top:18px}
-.g{border:1px solid rgba(255,255,255,.95);box-shadow:0 8px 24px rgba(48,105,190,.12),inset 0 1px 0 rgba(255,255,255,.95);backdrop-filter:blur(20px) saturate(1.35);-webkit-backdrop-filter:blur(20px) saturate(1.35)}
-.brand h1{color:#1454b8;font-size:25px;letter-spacing:-.5px;text-shadow:0 2px 0 #fff,0 5px 14px rgba(28,103,225,.15)}
-.brand .dt{color:#55739e}
-.logo{filter:drop-shadow(0 5px 9px rgba(35,111,225,.2))}
-.ib{background:linear-gradient(145deg,#fff,#e4efff);color:#1675f5;border:1px solid #fff;box-shadow:0 5px 14px rgba(36,105,205,.14)}
-.hero{background:linear-gradient(135deg,#48aaff 0%,#2585fa 48%,#075fe5 100%);border:1px solid rgba(255,255,255,.65);box-shadow:0 16px 34px rgba(23,105,232,.28),inset 0 2px 0 rgba(255,255,255,.4),inset 0 -4px 12px rgba(0,51,170,.15)}
-.hero .w{opacity:.55}
-.hero .bal{font-size:35px;text-shadow:0 2px 10px rgba(0,45,145,.2)}
-.hero .sel{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.45);color:#fff}
-.hero .sel option{color:#12336c}
-.hero .st{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.3);box-shadow:inset 0 1px 4px rgba(255,255,255,.12)}
-.tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin:17px 0}
-.tile{min-height:112px;padding:13px 5px 11px;background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(226,239,255,.9));border:1px solid #fff;box-shadow:0 7px 18px rgba(38,102,197,.12),inset 0 2px 0 #fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
-.tile:active{transform:translateY(2px) scale(.97)}
-.ti{width:53px;height:53px;border-radius:17px;margin:0 auto 6px!important;background:linear-gradient(145deg,#e9f5ff,#c9e2ff)!important;border:1px solid rgba(255,255,255,.95);box-shadow:0 7px 13px rgba(29,106,220,.2),inset 0 2px 4px rgba(255,255,255,.95),inset 0 -3px 6px rgba(35,112,220,.12);display:grid;place-items:center}
-.ti svg{width:29px!important;height:29px!important;filter:drop-shadow(0 2px 2px rgba(0,63,160,.2));stroke-width:2.1}
-.tile b{font-size:12px;color:#143d80;font-weight:800}
-.tile small{font-size:10px;font-weight:600}
-.sum,.ch,.acct,.item{background:linear-gradient(145deg,rgba(255,255,255,.9),rgba(238,246,255,.78))}
-.sum h3{color:#16458f}
-.sumb,.miniChart,.sm .r{background:rgba(228,240,255,.78);border:1px solid rgba(255,255,255,.9)}
-.nb{background:rgba(255,255,255,.86);border:1px solid #fff;box-shadow:0 8px 28px rgba(38,100,190,.18),inset 0 2px 0 #fff;backdrop-filter:blur(22px)}
-.nb button{color:#5676a5}
-.nb button.on{color:#0869ed;background:linear-gradient(145deg,#eaf4ff,#d6e8ff);box-shadow:inset 0 2px 5px rgba(255,255,255,.95),0 3px 8px rgba(25,105,220,.12)}
-.fab{background:linear-gradient(145deg,#59b6ff,#0871f4 70%,#0756d4)!important;box-shadow:0 9px 22px rgba(20,105,235,.42),0 0 0 6px #edf5ff,inset 0 2px 3px rgba(255,255,255,.45)}
-.aiCompact{background:linear-gradient(110deg,rgba(71,158,255,.15),rgba(255,255,255,.8));border-color:rgba(72,151,240,.25)}
-.sheet{background:linear-gradient(180deg,#f6faff,#eaf3ff);border-color:#fff;box-shadow:0 -12px 35px rgba(35,94,180,.18)}
-.f{background:rgba(255,255,255,.85);border-color:#dbeaff}
-.btn{background:linear-gradient(145deg,#45aaff,#0870f3 72%,#0757d4);box-shadow:0 7px 17px rgba(18,103,225,.25),inset 0 1px 0 rgba(255,255,255,.4)}
-.pill{background:linear-gradient(145deg,#fff2b9,#ffc94d);color:#79500a;box-shadow:0 3px 9px rgba(225,166,35,.18)}
-.accountPager .hero{background:linear-gradient(135deg,#48aaff,#0860e8)}
-.accountPager .heroSlide.shop .hero{background:linear-gradient(135deg,#168d91,#087d9a,#176de0)}
-.homeBankPick{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.38)}
-.selectedBankBalance{background:rgba(0,59,160,.16);border-color:rgba(255,255,255,.38)}
-#hes-welcome{background:radial-gradient(ellipse at 15% 0%,rgba(92,173,255,.35),transparent 42%),linear-gradient(155deg,#d9eaff,#f7fbff 55%,#dceaff)!important;color:#16458f!important}
-#hes-welcome .welcome-card{background:linear-gradient(150deg,rgba(255,255,255,.94),rgba(230,241,255,.95))!important;border:1px solid #fff!important;box-shadow:0 22px 65px rgba(44,103,190,.2),inset 0 2px 0 #fff!important}
-#hes-welcome h1{background:linear-gradient(180deg,#278cff,#0756ca)!important;-webkit-background-clip:text!important;background-clip:text!important}
-#hes-welcome .welcome-sub,#hes-welcome .welcome-copy{color:#41628f!important}
-#hes-welcome .welcome-features{background:rgba(218,235,255,.7)!important;border-color:#fff!important}
-#hes-welcome .welcome-feature{color:#315789!important}
-#hes-welcome .welcome-note{color:#6681a5!important}
-@media(max-width:370px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tile{min-height:108px}}
-@media(prefers-reduced-motion:no-preference){.tile .ti{transition:transform .22s,box-shadow .22s}.tile:active .ti{transform:translateY(2px) scale(.94)}}
-
-
-/* Hesabino stability/performance patch v66 */
-:root{color-scheme:light}
-:root[data-theme="dark"]{color-scheme:dark}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark}}
-html,body{background-attachment:scroll!important;scroll-behavior:auto!important}
-.g,.nb,.sheet,.ov,.selectedBankBalance{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-.g{box-shadow:0 3px 12px rgba(20,40,80,.045)!important}
-.hero{box-shadow:0 7px 18px rgba(20,55,120,.14)!important}
-.tile,.item,.sum,.ch,.set{box-shadow:0 2px 8px rgba(20,40,80,.035)!important}
-button,.sheet,.ov,.tile,.item{transition:background-color .12s ease,border-color .12s ease,opacity .12s ease!important}
-.logo,.fab,.hero:before,.hero:after,.nb button.on svg,.app>.hero,.app>.tiles,.app>.sum,.app>.ch,.app>.item,.app>.up-h{animation:none!important;transform:none!important}
-body{background-image:none!important;background-color:var(--bg2)!important}
-.hero{background:linear-gradient(135deg,var(--hero1),var(--hero2))!important}
-:root[data-theme="dark"] body{background-color:#080f1e!important;color:#edf3ff}
-:root[data-theme="dark"] .g,:root[data-theme="dark"] .tile,:root[data-theme="dark"] .item,:root[data-theme="dark"] .sum,:root[data-theme="dark"] .ch,:root[data-theme="dark"] .set,:root[data-theme="dark"] .nb{background:#111e33!important;border-color:#263650!important;color:#edf3ff}
-:root[data-theme="dark"] .f,:root[data-theme="dark"] .tabs button{background:#14233b!important;border-color:#2a3c59!important;color:#edf3ff}
-:root[data-theme="dark"] .sumb,:root[data-theme="dark"] .ring div,:root[data-theme="dark"] .miniChart{background:#0b1425!important;color:#edf3ff}
-:root[data-theme="dark"] .nb button{color:#9aabc8}
-:root[data-theme="dark"] .nb button.on{background:#203765!important;color:#8fb0ff}
-:root[data-theme="dark"] .pill{background:#203765!important;color:#a9c1ff;border-color:#314a79}
-:root[data-theme="dark"] .hero{background:linear-gradient(135deg,#101f43,#285fce)!important}
-:root[data-theme="dark"] .f::placeholder{color:#92a2bd}
-:root[data-theme="dark"] select option{background:#14233b;color:#edf3ff}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-
 </style>
 </head>
 <body>
@@ -435,7 +359,7 @@ const $=q=>document.querySelector(q);
 const sum=(k,m)=>S.tx.filter(x=>x.k===k&&(!m||mk(x.d)===m)).reduce((a,x)=>a+x.a,0);
 const mask=s=>S.hide?'••••••':s;
 function months(){const o=[];for(let i=0;i<9;i++){const d=D(-28*i);const m=mk(d);if(!o.find(x=>x.m===m))o.push({m,s:jf(d,{month:'long'}),l:jf(d,{month:'long',year:'numeric'})})}return o.slice(0,6)}
-function theme(){const root=document.documentElement,t=S.theme==='dark'?'dark':S.theme==='light'?'light':'';if(t)root.dataset.theme=t;else delete root.dataset.theme;const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=t==='dark'?'#080f1e':'#f3f6fc';root.style.colorScheme=t||'light';}
+function theme(){const t=S.theme;if(t)document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme}
 function prevKey(){const [y,m]=cur.split('-').map(Number);return m===1?(y-1)+'-12':y+'-'+(m-1)}
 const MN=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
 const jp=s=>{const p=new Intl.DateTimeFormat('en-u-ca-persian-nu-latn',{year:'numeric',month:'numeric',day:'numeric'}).formatToParts(dt(s));const g=t=>+p.find(x=>x.type===t).value;return[g('year'),g('month'),g('day')]};
@@ -492,7 +416,7 @@ const tiles=[['add','inc','inc','درآمد','ثبت درآمد','سریع','rgb
 $('#app').innerHTML=`
 <header><div class="brand"><img class="logo" src="icon.svg?v=3" alt="نشان حسابینو"><div><h1>حسابینو</h1><div class="dt">${jf(D(),{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</div></div></div>
 <button class="ib g" data-a="hide" aria-label="نمایش یا مخفی کردن مبلغ">${ic2(S.hide?'eyeoff':'eye','currentColor')}</button>
-<button class="ib g" data-a="dark" aria-label="تغییر پوسته">${ic2(S.theme==='dark'?'sun':'moon','currentColor')}</button>${typeof bellBtn==='function'?bellBtn():''}</header>
+<button class="ib g" data-a="dark" aria-label="تغییر پوسته">${ic2('moon','currentColor')}</button>${typeof bellBtn==='function'?bellBtn():''}</header>
 <section class="hero"><svg class="w" viewBox="0 0 400 120" preserveAspectRatio="none"><path d="M0 80C80 10 160 20 240 60S360 100 400 40V120H0Z" fill="rgba(255,255,255,.12)"/></svg>
 <div class="row"><select class="sel" id="mon" aria-label="ماه">${months().map(o=>`<option value="${o.m}" ${o.m===cur?'selected':''}>${o.l}</option>`).join('')}</select>
 </div>
@@ -544,7 +468,7 @@ if(a==='home'){close();scrollTo({top:0,behavior:'smooth'})}
 else if(a==='aiNext'){const list=aiDailyItems();S.aiDay=S.aiDay&&S.aiDay.date===D()?S.aiDay:{date:D(),index:0};S.aiDay.index=((S.aiDay.index||0)+1)%list.length;save();render()}
 else if(a==='add')addSheet(k||'exp');else if(a==='list')listSheet(k);else if(a==='rep')repSheet();else if(a==='ana')anaSheet();else if(a==='set')setSheet();
 else if(a==='hide'){S.hide=!S.hide;save();render()}
-else if(a==='dark'){S.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';theme();save();const b=document.querySelector('[data-a="dark"]');if(b){b.innerHTML=ic2(S.theme==='dark'?'sun':'moon','currentColor');b.setAttribute('aria-label',S.theme==='dark'?'فعال‌سازی حالت روشن':'فعال‌سازی حالت شب')}}
+else if(a==='dark'){const d=document.documentElement.dataset.theme==='dark'||(!S.theme&&matchMedia('(prefers-color-scheme:dark)').matches);S.theme=d?'light':'dark';theme();save()}
 else if(a==='save'){const t=$('#ft').value.trim(),n=+dig($('#fa').value),[jy,jm,jd]=['#jy','#jm','#jd'].map(q=>+$(q).value),g=j2g(jy,jm,jd),d=g[0]+'-'+String(g[1]).padStart(2,'0')+'-'+String(g[2]).padStart(2,'0'),ok=jp(d).join()===[jy,jm,jd].join();
 if(!ok){$('#jd').style.outline='2px solid var(--rd)';return}if(!t||!n){$('#ft').style.borderColor=t?'':'var(--rd)';$('#fa').style.borderColor=n?'':'var(--rd)';return}
 const ed=i&&S.tx.find(z=>z.id==i),nx=ed||T(k,t,n,d);if(ed){ed.t=t;ed.a=n;ed.d=d}if(k==='col'){nx.s=+$('#fs').value;nx.w=$('#fw').value.trim();nx.ph=dig($('#fp').value)}if(k==='exp')nx.cat=$('#fc').value;if($('#fk')){nx.acc=$('#fk').value;if(!ed)S.la=nx.acc}if(!ed)S.tx.push(nx);toast(ed?'ذخیره شد':'ثبت شد');cur=mk(d);save();close();render()}
@@ -1091,7 +1015,7 @@ else if(a==='back')invSheet(n)},true);
  }
 }catch(_){}})();
 </script>
-<script src="./home-redesign.js?v=7"></script>
+<script src="./home-redesign.js?v=6"></script>
 <script src="./vpn-isolation.js?v=1"></script>
 </body>
 </html>
