@@ -316,6 +316,22 @@ body{
 }
 
 .bell-alert{animation:hesBellWiggle .78s ease-in-out 3;transform-origin:50% 18%;color:var(--rd)!important}@keyframes hesBellWiggle{0%,100%{transform:rotate(0)}15%{transform:rotate(16deg)}30%{transform:rotate(-14deg)}45%{transform:rotate(11deg)}60%{transform:rotate(-8deg)}75%{transform:rotate(4deg)}}
+
+/* Hesabino restrained polish v69: keep the established navy/blue design */
+:root{color-scheme:light dark}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark}}
+/* Keep the glass effect, but reduce GPU-heavy blur on mid-range Android devices. */
+.g{backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+.nb{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.ov{backdrop-filter:none;-webkit-backdrop-filter:none}
+body{background-attachment:scroll!important}
+.logo,.welcome-logo,.fab{animation:none!important}
+.hero:before,.hero:after{animation:none!important}
+button{transition:background-color .14s ease,border-color .14s ease,transform .12s ease}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
 </style>
 </head>
 <body>
@@ -1017,5 +1033,37 @@ else if(a==='back')invSheet(n)},true);
 </script>
 <script src="./home-redesign.js?v=6"></script>
 <script src="./vpn-isolation.js?v=1"></script>
+
+<script id="hesabino-theme-performance-v69">
+(()=>{'use strict';
+try{
+ const root=document.documentElement;
+ const meta=document.querySelector('meta[name="theme-color"]');
+ const sync=()=>{
+  const mode=root.dataset.theme||'system';
+  const dark=mode==='dark'||(mode==='system'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  root.style.colorScheme=dark?'dark':'light';
+  if(meta)meta.setAttribute('content',dark?'#0b1425':'#f3f6fc');
+ };
+ sync();
+ if(window.matchMedia){
+  const mq=matchMedia('(prefers-color-scheme: dark)');
+  if(mq.addEventListener)mq.addEventListener('change',()=>{if(!S.theme)sync()});
+ }
+ document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a="dark"]');
+  if(!b)return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  const current=root.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+  S.theme=current==='dark'?'light':'dark';
+  if(typeof theme==='function')theme();
+  if(typeof save==='function')save();
+  sync();
+ },true);
+}catch(err){/* Theme enhancement must never block the finance app. */}
+})();
+</script>
+
 </body>
 </html>
