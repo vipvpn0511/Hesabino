@@ -98,4 +98,39 @@ document.addEventListener('click',async e=>{
  if(!p)return toast('این قابلیت در APK جدید فعال می‌شود');
  try{const r=await p.pinSummaryWidget();toast(r.requested?'درخواست افزودن ویجت ارسال شد؛ تأیید لانچر را بزنید':'لانچر گوشی افزودن مستقیم را پشتیبانی نمی‌کند؛ از فهرست ویجت‌ها حسابینو را انتخاب کنید')}catch(_){toast('افزودن ویجت انجام نشد')}
 });
+
+// Daily on-device recovery snapshot: excludes credentials and keeps current security settings on restore.
+if(typeof window.backupOnlyHTML==='function'){
+ const backupBase=window.backupOnlyHTML;
+ window.backupOnlyHTML=function(){
+  return backupBase()+'<div class="item g" style="display:block"><b>نسخه پشتیبان خودکار</b><p class="empty">یک نسخه روزانه از اطلاعات مالی روی همین دستگاه نگهداری می‌شود؛ برای انتقال به گوشی دیگر، فایل پشتیبان دستی را هم ذخیره کنید.</p><button class="btn s" data-v="autorestore">بازیابی آخرین نسخه خودکار</button></div>';
+ };
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-v="autorestore"]');if(!b)return;
+ try{
+  const raw=localStorage.getItem('hesabino-auto-backup-v1');
+  const o=raw&&JSON.parse(raw);
+  if(!o||!Array.isArray(o.tx))throw new Error('invalid');
+  const keep={pin:S.pin,bio:S.bio,bioId:S.bioId,tg:S.tg,sfh:S.sfh,px:S.px};
+  S=o;Object.keys(keep).forEach(k=>{if(keep[k]!==undefined)S[k]=keep[k]});
+  S.vc=S.vc||[];S.vp=S.vp||[];S.vs=S.vs||[];S.vx=S.vx||[];S.tf=S.tf||[];S.ba=S.ba||[];
+  save();if(typeof render==='function')render();if(typeof close==='function')close();
+  if(typeof toast==='function')toast('آخرین نسخه خودکار بازیابی شد');
+ }catch(_){if(typeof toast==='function')toast('نسخه پشتیبان خودکار معتبری پیدا نشد')}
+});
+function smartForecast(){
+ const now=D(),[jy,jm,jd]=jp(now),days=jLastDay(jy,jm),key=mk(now);
+ const rows=(S.tx||[]).filter(x=>mk(x.d)===key&&['inc','exp'].includes(x.k));
+ const income=rows.filter(x=>x.k==='inc').reduce((n,x)=>n+(+x.a||0),0);
+ const expense=rows.filter(x=>x.k==='exp').reduce((n,x)=>n+(+x.a||0),0);
+ const elapsed=Math.max(1,jd),remain=Math.max(0,days-jd);
+ const forecastExpense=Math.round(expense/elapsed*days);
+ const forecastIncome=Math.round(income/elapsed*days);
+ const budget=+S.bud||0,projectedNet=forecastIncome-forecastExpense;
+ const money=n=>fa(Math.round(n))+' تومان';
+ const pct=budget?Math.round(forecastExpense/budget*100):0;
+ open('<h2>پیش‌بینی پایان ماه</h2><p class="empty">برآورد بر اساس میانگین روزانه تراکنش‌های ثبت‌شده تا امروز است؛ تضمین یا پیش‌بینی قطعی نیست.</p><div class="item g"><small>درآمد پیش‌بینی‌شده</small><b style="display:block;color:var(--gr)">'+money(forecastIncome)+'</b></div><div class="item g"><small>هزینه پیش‌بینی‌شده</small><b style="display:block;color:var(--rd)">'+money(forecastExpense)+'</b></div><div class="item g"><small>مانده احتمالی</small><b style="display:block;color:var(--pr)">'+money(projectedNet)+'</b></div>'+(budget?'<div class="item g"><small>مصرف پیش‌بینی‌شده از بودجه</small><b style="display:block">'+pct.toLocaleString('fa-IR')+'٪ · '+money(Math.max(0,budget-forecastExpense))+' باقی‌مانده احتمالی</b></div>':'<p class="empty">برای مقایسه با بودجه، مبلغ بودجه ماهانه را در تنظیمات ثبت کنید.</p>')+'<p class="empty">روز '+fa(jd)+' از '+fa(days)+' · '+fa(remain)+' روز باقی‌مانده</p>');
+}
+
 })();
