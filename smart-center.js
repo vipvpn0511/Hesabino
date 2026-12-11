@@ -45,9 +45,9 @@ repSheet=function(m,scope){
  }
  if(head&&!document.querySelector('#sh [data-smart-period]')){
   const bar=document.createElement('div');bar.dataset.smartPeriod='1';bar.className='row';bar.style.cssText='gap:7px;margin:0 0 12px;flex-wrap:wrap';
-  bar.innerHTML='<button class="btn s" data-smart-range="day">امروز</button><button class="btn s" data-smart-range="week">۷ روز اخیر</button>';
+  bar.innerHTML='<button class="btn s" data-smart-range="day">امروز</button><button class="btn s" data-smart-range="week">۷ روز اخیر</button><button class="btn s" data-smart-range="forecast">پیش‌بینی ماه</button>';
   head.insertAdjacentElement('afterend',bar);
-  bar.addEventListener('click',e=>{const b=e.target.closest('[data-smart-range]');if(b)periodReport(b.dataset.smartRange,scope||'shop')});
+  bar.addEventListener('click',e=>{const b=e.target.closest('[data-smart-range]');if(b){if(b.dataset.smartRange==='forecast')smartForecast();else periodReport(b.dataset.smartRange,scope||'shop')}});
  }
 };
 function periodReport(range,scope){
