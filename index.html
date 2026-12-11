@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>حسابینو | مدیریت مالی</title>
 <link rel="manifest" href="./manifest.json"><link rel="icon" type="image/svg+xml" href="./icon.svg?v=3"><link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png"><link rel="apple-touch-icon" href="./icon.svg?v=3"><meta name="theme-color" content="#f3f6fc">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap">
+
 <style>
 :root{--bg1:#d9e9ff;--bg2:#eef5ff;--g:rgba(255,255,255,.62);--gl:rgba(255,255,255,.85);--tx:#102244;--mu:#5d7194;--pr:#1d6df2;--gr:#0fa968;--rd:#ef4466;--or:#f59e0b;--sh:0 10px 30px rgba(30,90,200,.12);--hero1:#0a3585;--hero2:#1f6df0}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#06132b;--bg2:#0a1e3f;--g:rgba(20,40,80,.55);--gl:rgba(120,170,255,.16);--tx:#e8f0ff;--mu:#8ea6cf;--sh:0 10px 30px rgba(0,0,0,.35);--hero1:#072a6b;--hero2:#1858d0}}
@@ -492,7 +492,7 @@ const tiles=[['add','inc','inc','درآمد','ثبت درآمد','سریع','rgb
 $('#app').innerHTML=`
 <header><div class="brand"><img class="logo" src="icon.svg?v=3" alt="نشان حسابینو"><div><h1>حسابینو</h1><div class="dt">${jf(D(),{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</div></div></div>
 <button class="ib g" data-a="hide" aria-label="نمایش یا مخفی کردن مبلغ">${ic2(S.hide?'eyeoff':'eye','currentColor')}</button>
-<button class="ib g" data-a="dark" aria-label="تغییر پوسته">${ic2('moon','currentColor')}</button>${typeof bellBtn==='function'?bellBtn():''}</header>
+<button class="ib g" data-a="dark" aria-label="تغییر پوسته">${ic2(S.theme==='dark'?'sun':'moon','currentColor')}</button>${typeof bellBtn==='function'?bellBtn():''}</header>
 <section class="hero"><svg class="w" viewBox="0 0 400 120" preserveAspectRatio="none"><path d="M0 80C80 10 160 20 240 60S360 100 400 40V120H0Z" fill="rgba(255,255,255,.12)"/></svg>
 <div class="row"><select class="sel" id="mon" aria-label="ماه">${months().map(o=>`<option value="${o.m}" ${o.m===cur?'selected':''}>${o.l}</option>`).join('')}</select>
 </div>
@@ -1091,7 +1091,7 @@ else if(a==='back')invSheet(n)},true);
  }
 }catch(_){}})();
 </script>
-<script src="./home-redesign.js?v=6"></script>
+<script src="./home-redesign.js?v=7"></script>
 <script src="./vpn-isolation.js?v=1"></script>
 </body>
 </html>
