@@ -115,3 +115,16 @@ setSheet=function(){
 if(S.txNotif!==false){setTimeout(()=>{const LN=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;if(LN)LN.checkPermissions().then(p=>{if(p.display!=='granted')LN.requestPermissions()}).catch(()=>{})},1800)}
 render();
 })();
+/* Performance guard: avoid expensive compositing in embedded Android WebView */
+(function(){
+ const css=document.createElement('style');
+ css.id='hesabino-performance-guard';
+ css.textContent=`
+ .g,.nb,.sheet,.ov,.selectedBankBalance{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ .logo,.fab,.hero:before,.hero:after,.nb button.on svg,.app>.hero,.app>.tiles,.app>.sum,.app>.ch,.app>.item,.app>.up-h{animation:none!important;transform:none!important}
+ body{background-attachment:scroll!important}
+ button,.sheet,.ov,.tile,.item{transition:background-color .12s ease,border-color .12s ease,opacity .12s ease!important}
+ @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+ `;
+ document.head.appendChild(css);
+})();
