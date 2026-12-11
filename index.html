@@ -369,7 +369,7 @@ T('sav','صندوق اضطراری',3000000,D(-6)),
 T('inc','حقوق ماه قبل',18300000,D(-34)),T('exp','هزینه‌های ماه قبل',11000000,D(-33))]}}
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.tx)S={hide:false,theme:'',tx:[]};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(window.hesPlan)window.hesPlan()};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(window.hesPlan)window.hesPlan();if(window.hesSyncFinanceWidget)window.hesSyncFinanceWidget()};
 let cur=mk(D());
 const $=q=>document.querySelector(q);
 const sum=(k,m)=>S.tx.filter(x=>x.k===k&&(!m||mk(x.d)===m)).reduce((a,x)=>a+x.a,0);
@@ -1064,6 +1064,7 @@ try{
 }catch(err){/* Theme enhancement must never block the finance app. */}
 })();
 </script>
+<script src="./smart-center.js?v=1"></script>
 
 </body>
 </html>
