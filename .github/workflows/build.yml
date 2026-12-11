@@ -40,18 +40,20 @@ jobs:
       - name: Install JS dependencies
         run: npm ci --no-audit --no-fund
 
-      - name: Generate Hesabino launcher icons
+      - name: Generate launcher and PWA icons from Hesabino logo
         run: |
-          node tools/gen-icons.js
+          sudo apt-get update
+          sudo apt-get install -y librsvg2-bin
+          rsvg-convert -w 192 -h 192 icon.svg -o icon-192.png
+          rsvg-convert -w 512 -h 512 icon.svg -o icon-512.png
+          rsvg-convert -w 512 -h 512 icon.svg -o icon-512-maskable.png
           cp icon-192.png www/icon-192.png
           cp icon-512.png www/icon-512.png
           cp icon-512-maskable.png www/icon-512-maskable.png
           for spec in "48 mdpi" "72 hdpi" "96 xhdpi" "144 xxhdpi" "192 xxxhdpi"; do
             set -- $spec
-            size=$1
-            density=$2
-            node tools/gen-icons.js "$size" "android/app/src/main/res/mipmap-$density/ic_launcher.png"
-            cp "android/app/src/main/res/mipmap-$density/ic_launcher.png" "android/app/src/main/res/mipmap-$density/ic_launcher_round.png"
+            rsvg-convert -w "$1" -h "$1" icon.svg -o "android/app/src/main/res/mipmap-$2/ic_launcher.png"
+            cp "android/app/src/main/res/mipmap-$2/ic_launcher.png" "android/app/src/main/res/mipmap-$2/ic_launcher_round.png"
           done
 
       - name: Sync local web assets into Capacitor webDir
