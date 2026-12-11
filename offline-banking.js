@@ -1,11 +1,11 @@
-/* Hesabino Bank SMS Engine v57
+/* Hesabino Bank SMS Engine v58
  * Offline-first automatic SMS ingestion, account resolution and transaction posting.
  * Existing user transactions and account IDs are preserved.
  */
 (function(){
 'use strict';
-if(window.__hesBankSmsV57||window.__hesBankSmsV56||window.__hesBankSmsV55||window.__hesBankSmsV54||window.__hesBankSmsV53||window.__hesBankSmsV52)return;
-window.__hesBankSmsV57=true;
+if(window.__hesBankSmsV58||window.__hesBankSmsV57||window.__hesBankSmsV56||window.__hesBankSmsV55||window.__hesBankSmsV54||window.__hesBankSmsV53||window.__hesBankSmsV52)return;
+window.__hesBankSmsV58=true;
 S.bankProfiles=S.bankProfiles||{};
 S.bankTransfersPending=S.bankTransfersPending||[];
 S.bankSmsSeen=S.bankSmsSeen||[];
@@ -84,14 +84,15 @@ function parse(t){
   if(amountMatch&&isPhoneLike(amountMatch[2]))amountMatch=null;
   if(amountMatch){amount=Number(amountMatch[2].replace(/[,٬.]/g,''));dir=signDir=amountMatch[1]==='-'||amountMatch[1]==='−'?-1:1}
  }
- if(!amountMatch){
-  amountMatch=/(واریز|دریافت|برداشت|خرید|پرداخت|انتقال|تراکنش موفق|خرید موفق)[^\d]{0,35}([\d,٬.]{4,})/.exec(z);
-  if(amountMatch){amount=Number(amountMatch[2].replace(/[,٬.]/g,''));dir=/(برداشت|خرید|پرداخت)/.test(amountMatch[1])?-1:1}
- }
- // Blu compact debit format: transaction amount appears before «ریال» and balance comes later.
+ // Blu sends compact debit notices such as «برداشت پول ... 200,000ریال».
+ // Parse this exact pattern before generic keyword matching so the unit and debit direction stay attached.
  if(!amountMatch&&bank==='بلو'){
   const bluDebit=/(?:برداشت\s*پول|انتقال\s*پل)[\s\S]{0,90}?([\d,٬.]{4,})\s*ریال(?:\s*از\s*حساب\s*شما\s*پرید)?/i.exec(z);
   if(bluDebit){amountMatch=bluDebit;amount=Number(bluDebit[1].replace(/[,٬.]/g,''));dir=signDir=-1}
+ }
+ if(!amountMatch){
+  amountMatch=/(واریز|دریافت|برداشت|خرید|پرداخت|انتقال|تراکنش موفق|خرید موفق)[^\d]{0,35}([\d,٬.]{4,})/.exec(z);
+  if(amountMatch){amount=Number(amountMatch[2].replace(/[,٬.]/g,''));dir=/(برداشت|خرید|پرداخت)/.test(amountMatch[1])?-1:1}
  }
  if(!signDir){
   const o=/(برداشت|خرید|پرداخت|کسر از|انتقال از|انتقال پل|از حساب شما پرید)/.exec(z),i=/(واریز|دریافت|دریافت پل|بستانکار|واریز به|واریز پول|انتقال به|افزایش موجودی)/.exec(z);
@@ -150,7 +151,7 @@ function resolve(p){
  if(p.l4)a=A.find(x=>digits(x.no||'').slice(-4)===p.l4&&(!bk||kindOf(x)===bk))||null;
  if(!a&&p.sender)a=A.find(x=>x.smsSender&&senderKey(x.smsSender)===senderKey(p.sender)&&(!bk||kindOf(x)===bk))||null;
  if(!a&&bk){const same=A.filter(x=>kindOf(x)===bk);if(same.length===1)a=same[0]}
- if(a&&!a.scope)a.scope=(kindOf(a)==='بلو'||kindOf(a)==='پست بانک')?'shop':'personal';
+ if(a&&(kindOf(a)==='بلو'||kindOf(a)==='پست بانک'))a.scope='shop';else if(a&&!a.scope)a.scope='personal';
  if(!a){
   const sender=p.sender||'نامشخص';
   const key=senderKey(sender);
@@ -169,6 +170,15 @@ function resolve(p){
  // Post Bank SMS uses different identifiers for the same account:
  // transfers show the 13-digit account number, while card purchases show the card suffix.
  // Reuse a sole existing Post Bank account; if none exists, create one dedicated shop account.
+ if(!a&&bk==='بلو'){
+  const same=A.filter(x=>kindOf(x)==='بلو');
+  if(same.length===1)a=same[0];
+  else a=same.find(x=>x.autoSms)||same.find(x=>x.id==='hesabino-blu-account')||null;
+  if(!a){
+   a={id:'sms-blu-'+Date.now(),n:'حساب بلو · پیامک',bank:'بلو',scope:'shop',no:'',open:0,smsSender:p.sender||'',autoSms:true};
+   A.push(a);
+  }
+ }
  if(!a&&bk==='پست بانک'){
   const same=A.filter(x=>kindOf(x)==='پست بانک');
   if(same.length===1)a=same[0];
