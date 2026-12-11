@@ -134,3 +134,94 @@ function smartForecast(){
 }
 
 })();
+
+/* Management dashboard: bank ledger scopes and isolated VPN ledger stay separate. */
+(function(){
+'use strict';
+if(typeof S==='undefined'||typeof open!=='function'||typeof months!=='function')return;
+function previousMonth(m){
+ const p=String(m||cur).split('-').map(Number),y=p[0],n=p[1];
+ return n===1?(y-1)+'-12':y+'-'+(n-1);
+}
+function managerAccountScope(id){
+ const a=(S.ba||[]).find(x=>String(x.id)===String(id));
+ if(!a)return 'personal';
+ const bank=String((a.bank||'')+' '+(a.n||'')).toLowerCase();
+ if(a.scope==='shop'||/بلو|blu|پست بانک|post bank/.test(bank))return 'shop';
+ return 'personal';
+}
+function managerTotals(m,scope){
+ const bankRows=(S.tx||[]).filter(x=>mk(x.d)===m&&['inc','exp'].includes(x.k));
+ const vpnSales=(S.vs||[]).filter(x=>mk(x.d)===m);
+ const vpnCosts=(S.vx||[]).filter(x=>mk(x.d)===m);
+ let income=0,expense=0,categories={};
+ function addExpense(label,n){n=Number(n)||0;if(n>0)categories[label]=(categories[label]||0)+n;}
+ if(scope==='vpn'||scope==='business'){
+  const revenue=vpnSales.reduce((n,x)=>n+(Number(x.sale)||0),0);
+  const purchase=vpnSales.reduce((n,x)=>n+(Number(x.cost)||0),0);
+  const extra=vpnCosts.reduce((n,x)=>n+(Number(x.a)||0),0);
+  income+=revenue;expense+=purchase+extra;
+  addExpense('خرید سرویس VPN',purchase);addExpense('هزینه جانبی VPN',extra);
+ }
+ if(scope!=='vpn'){
+  const selected=bankRows.filter(x=>managerAccountScope(x.acc)===(scope==='business'?'shop':scope));
+  income+=selected.filter(x=>x.k==='inc').reduce((n,x)=>n+(Number(x.a)||0),0);
+  const costs=selected.filter(x=>x.k==='exp');
+  expense+=costs.reduce((n,x)=>n+(Number(x.a)||0),0);
+  costs.forEach(x=>addExpense(x.cat||'سایر هزینه‌ها',x.a));
+ }
+ return {income:income,expense:expense,net:income-expense,categories:categories};
+}
+function managerDashboard(scope,month){
+ scope=scope||'business';month=month||cur;
+ const opts=months();
+ const scopes=[['business','کسب‌وکار'],['shop','مغازه'],['personal','شخصی'],['vpn','VPN']];
+ const data=managerTotals(month,scope),prev=managerTotals(previousMonth(month),scope);
+ const label=(opts.find(x=>x.m===month)||{}).l||month;
+ const prevLabel=(opts.find(x=>x.m===previousMonth(month))||{}).l||previousMonth(month);
+ const pct=prev.income?Math.round((data.income-prev.income)/prev.income*100):null;
+ const fmt=n=>fa(Math.round(n))+' تومان';
+ const cats=Object.entries(data.categories).sort((a,b)=>b[1]-a[1]);
+ const maxCat=Math.max(1,...cats.map(x=>x[1]));
+ const trend=opts.slice().reverse().map(x=>({label:x.s,month:x.m,data:managerTotals(x.m,scope)}));
+ const maxTrend=Math.max(1,...trend.map(x=>Math.max(x.data.income,x.data.expense)));
+ const bars=trend.map(x=>{
+  const ih=Math.max(2,Math.round(x.data.income/maxTrend*76));
+  const eh=Math.max(2,Math.round(x.data.expense/maxTrend*76));
+  return '<div style="flex:1;min-width:0;text-align:center"><div style="height:84px;display:flex;align-items:flex-end;justify-content:center;gap:3px"><i title="درآمد '+fmt(x.data.income)+'" style="display:block;width:11px;height:'+ih+'px;background:var(--gr);border-radius:5px 5px 2px 2px"></i><i title="هزینه '+fmt(x.data.expense)+'" style="display:block;width:11px;height:'+eh+'px;background:var(--rd);border-radius:5px 5px 2px 2px"></i></div><small style="display:block;color:var(--mu);font-size:10px;white-space:nowrap">'+esc(x.label)+'</small></div>';
+ }).join('');
+ const cards=[
+  ['درآمد / فروش',fmt(data.income),'var(--gr)'],
+  ['هزینه / بهای تمام‌شده',fmt(data.expense),'var(--rd)'],
+  ['مانده عملیاتی',fmt(data.net),data.net>=0?'var(--pr)':'var(--rd)']
+ ];
+ const cardHtml=cards.map(x=>'<div class="item g" style="display:block;margin:0;padding:12px;min-width:0"><small style="color:var(--mu)">'+x[0]+'</small><b style="display:block;margin-top:6px;color:'+x[2]+';font-size:14px;overflow-wrap:anywhere">'+x[1]+'</b></div>').join('');
+ const compare='<div class="item g" style="display:block"><b>مقایسه با ماه قبل</b><div class="row" style="margin-top:9px"><small style="color:var(--mu)">درآمد ماه قبل · '+esc(prevLabel)+'</small><b>'+fmt(prev.income)+'</b></div><div class="row" style="margin-top:7px"><small style="color:var(--mu)">تغییر درآمد</small><b style="color:'+(pct===null?'var(--mu)':pct>=0?'var(--gr)':'var(--rd)')+'">'+(pct===null?'داده کافی نیست':(pct>0?'+':'')+pct.toLocaleString('fa-IR')+'٪')+'</b></div><div class="row" style="margin-top:7px"><small style="color:var(--mu)">مانده ماه قبل</small><b>'+fmt(prev.net)+'</b></div></div>';
+ const categoryHtml=cats.length?cats.slice(0,5).map(x=>'<div style="margin:9px 0"><div class="row"><small>'+esc(x[0])+'</small><small>'+fmt(x[1])+'</small></div><div class="bar" style="margin:5px 0 0"><i style="width:'+Math.max(2,Math.round(x[1]/maxCat*100))+'%;background:var(--rd)"></i></div></div>').join(''):'<div class="empty">برای این ماه هزینه‌ای ثبت نشده است.</div>';
+ const note=scope==='business'?'شامل دفتر مغازه و دفتر مستقل VPN است؛ حساب شخصی در این جمع وارد نشده.':scope==='vpn'?'محاسبه فقط از دفتر مستقل VPN انجام شده و با گردش بانکی ترکیب نشده.':'فقط تراکنش‌های بانکی همین بخش محاسبه شده‌اند؛ انتقال‌های داخلی درآمد یا هزینه نیستند.';
+ open('<h2>داشبورد مدیریتی</h2><div class="tabs">'+scopes.map(x=>'<button class="'+(scope===x[0]?'on':'')+'" data-manager-scope="'+x[0]+'">'+x[1]+'</button>').join('')+'</div><select class="f" id="managerMonth" aria-label="انتخاب ماه">'+opts.map(x=>'<option value="'+x.m+'"'+(x.m===month?' selected':'')+'>'+x.l+'</option>').join('')+'</select><p style="font-size:12px;color:var(--mu);margin:0 2px 10px">'+esc(label)+'</p><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">'+cardHtml+'</div>'+compare+'<div class="ch g"><div class="row"><h3>روند شش‌ماهه</h3><div class="lg"><span><i style="background:var(--gr)"></i>درآمد</span><span><i style="background:var(--rd)"></i>هزینه</span></div></div><div style="display:flex;align-items:flex-end;gap:7px;margin-top:14px">'+bars+'</div></div><div class="ch g"><h3>بیشترین دسته‌های هزینه</h3>'+categoryHtml+'</div><p class="empty" style="font-size:11px;padding:8px 2px">'+note+'</p>');
+ const sel=document.querySelector('#sh #managerMonth');
+ if(sel)sel.addEventListener('change',()=>managerDashboard(scope,sel.value));
+ document.querySelectorAll('#sh [data-manager-scope]').forEach(b=>b.addEventListener('click',()=>managerDashboard(b.dataset.managerScope,month)));
+}
+const baseMore=typeof moreSheet==='function'?moreSheet:null;
+if(baseMore){
+ moreSheet=function(){
+  baseMore();
+  const grid=document.querySelector('#sh .tiles');
+  if(grid&&!grid.querySelector('[data-v="manager"]')){
+   const tile=document.createElement('button');
+   tile.className='tile g';tile.setAttribute('data-v','manager');
+   tile.innerHTML='<div class="ti" style="background:rgba(49,95,232,.14)">'+(typeof ic2==='function'?ic2('bar','var(--pr)'):'📊')+'</div><b>داشبورد مدیریتی</b><small style="color:var(--pr)">تحلیل عملکرد</small>';
+   grid.insertBefore(tile,grid.firstChild);
+  }
+ };
+}
+document.addEventListener('click',function(e){
+ const b=e.target.closest('[data-v="manager"]');
+ if(!b)return;
+ e.preventDefault();e.stopPropagation();
+ managerDashboard('business',cur);
+},true);
+window.hesabinoManagerDashboard=managerDashboard;
+})();
