@@ -7,7 +7,7 @@ const q=s=>document.querySelector(s);
 const slug={
 'ملی':'melli','ملت':'mellat','سپه':'sepah','صادرات':'saderat','تجارت':'tejarat','رفاه کارگران':'refah','مسکن':'maskan','کشاورزی':'keshavarzi','پاسارگاد':'pasargad','بلو':'blu','پارسیان':'parsian','سامان':'saman','اقتصاد نوین':'eghtesad-novin','سینا':'sina','شهر':'shahr','آینده':'ayandeh','دی':'day','سرمایه':'sarmayeh','کارآفرین':'karafarin','ایران زمین':'iran-zamin','قوامین':'ghavamin','گردشگری':'gardeshgari','انصار':'ansar','حکمت ایرانیان':'hekmat','مهر ایران':'mehr-iran','توسعه صادرات':'tosee-saderat','توسعه تعاون':'tosee-taavon','پست بانک':'postbank','صنعت و معدن':'sanat-madan','رسالت':'resalat','خاورمیانه':'khavarmianeh','ملل':'melall'
 };
-function sc(a){return a.scope||(a.bank==='بلو'||a.bank==='پست بانک'||/بلو|blu|پست بانک|post bank/i.test((a.n||'')+' '+(a.bank||''))?'shop':'personal')}
+function sc(a){return (a.bank==='بلو'||a.bank==='پست بانک'||/بلو|blu|پست بانک|post bank/i.test((a.n||'')+' '+(a.bank||'')))?'shop':(a.scope||'personal')}
 function icon(a){
  const name=a.bank||'سایر',s=slug[name],fallback=(name||'بانک').slice(0,4);
  const color=(typeof BK!=='undefined'&&BK[name])?BK[name][0]:'#64748b';
@@ -23,9 +23,14 @@ function metrics(scope){
 }
 function panel(scope){
  const shop=scope==='shop',m=metrics(scope),title=shop?'حساب مغازه':'حساب شخصی',sub=shop?'موجودی کل حساب‌های مغازه':'موجودی کل حساب‌های شخصی';
- const accounts=m.A.slice(0,3).map(a=>'<span style="display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:5px 8px;font-size:10px">'+icon(a)+'<span>'+String(a.n||a.bank).replace(/[<>]/g,'')+'</span></span>').join('');
+ S.homeBankSelected=S.homeBankSelected||{};
+ let selected=m.A.find(a=>a.id===S.homeBankSelected[scope])||m.A[0]||null;
+ if(selected)S.homeBankSelected[scope]=selected.id;
+ const buttons=m.A.map(a=>'<button type="button" class="homeBankPick '+(selected&&selected.id===a.id?'on':'')+'" data-home-bank="'+esc(String(a.id))+'" data-home-scope="'+scope+'">'+icon(a)+'<span>'+esc(String(a.n||a.bank||'حساب بانکی'))+'</span></button>').join('');
  const total=typeof mask==='function'?mask(fa(m.bal)):fa(m.bal);
- return '<div class="heroSlide '+(shop?'shop':'personal')+'"><section class="hero"><div class="row"><b style="font-size:17px">'+title+'</b><small style="opacity:.8">برای جابه‌جایی بکشید</small></div><div class="bal">'+total+' <small>تومان</small></div><div class="sub">'+sub+'</div><div class="stats"><div class="st"><span class="up">▲</span> <span>'+(shop?'واریزی‌ها':'درآمدها')+'</span><b>'+(typeof mask==='function'?mask(fa(m.inc)):fa(m.inc))+'</b><i>تومان · این ماه</i></div><div class="st"><span class="dn">▼</span> <span>'+(shop?'برداشت‌ها':'هزینه‌ها')+'</span><b>'+(typeof mask==='function'?mask(fa(m.exp)):fa(m.exp))+'</b><i>تومان · این ماه</i></div></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:13px">'+(accounts||'<small style="opacity:.75">هنوز حسابی در این بخش تعریف نشده است</small>')+'</div></section></div>';
+ const selectedBalance=selected?(typeof abal==='function'?abal(selected):(selected.open||0)):0;
+ const bankPanel=selected?'<div class="selectedBankBalance"><div><small>موجودی '+esc(String(selected.bank||selected.n||'حساب انتخاب‌شده'))+'</small><b>'+(typeof mask==='function'?mask(fa(selectedBalance)):fa(selectedBalance))+' <small>تومان</small></b></div>'+icon(selected)+'</div>':'<div class="selectedBankBalance empty">برای نمایش موجودی، حساب بانکی اضافه کنید.</div>';
+ return '<div class="heroSlide '+(shop?'shop':'personal')+'"><section class="hero"><div class="row"><b style="font-size:17px">'+title+'</b><small style="opacity:.8">برای جابه‌جایی بکشید</small></div><div class="bal">'+total+' <small>تومان</small></div><div class="sub">'+sub+'</div><div class="stats"><div class="st"><span class="up">▲</span> <span>'+(shop?'واریزی‌ها':'درآمدها')+'</span><b>'+(typeof mask==='function'?mask(fa(m.inc)):fa(m.inc))+'</b><i>تومان · این ماه</i></div><div class="st"><span class="dn">▼</span> <span>'+(shop?'برداشت‌ها':'هزینه‌ها')+'</span><b>'+(typeof mask==='function'?mask(fa(m.exp)):fa(m.exp))+'</b><i>تومان · این ماه</i></div></div><div class="homeBankPicks">'+(buttons||'<small style="opacity:.75">هنوز حسابی در این بخش تعریف نشده است</small>')+'</div>'+bankPanel+'</section></div>';
 }
 function replaceHome(){
  const app=q('#app');if(!app)return;
@@ -37,6 +42,11 @@ function replaceHome(){
  if(pager){
   const hint=app.querySelector('.pagerHint');
   pager.onscroll=()=>{if(!hint)return;const idx=Math.round(Math.abs(pager.scrollLeft)/(pager.clientWidth+12));hint.querySelectorAll('i').forEach((el,i)=>el.style.opacity=i===Math.min(1,Math.max(0,idx))?'1':'.35')};
+ }
+ if(pager&&!app.querySelector('.hesDollarTile')){
+  const tile=document.createElement('button');tile.type='button';tile.className='hesDollarTile item g';tile.setAttribute('data-v','px');
+  const p=S.px||{};tile.innerHTML='<span class="dollarMark">$</span><span class="dollarText"><small>نرخ دلار</small><b>'+(p.usd?mask(fa(p.usd))+' تومان':'برای دریافت قیمت لمس کنید')+'</b><small>'+(p.t?'آخرین بروزرسانی: '+tstr(p.t):'قیمت آنلاین')+'</small></span><span class="dollarArrow">‹</span>';
+  const hint=app.querySelector('.pagerHint');(hint||pager).insertAdjacentElement('afterend',tile);
  }
  const ai=[...app.querySelectorAll('section.item.g')].find(x=>x.textContent.includes('دستیار هوشمند حسابینو'));
  if(ai){
@@ -59,12 +69,14 @@ function replaceHome(){
 }
 const style=document.createElement('style');
 style.textContent='.accountPager{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;margin:0 -1px 14px;padding:1px 1px 5px;direction:rtl}.accountPager::-webkit-scrollbar{display:none}.accountPager>.heroSlide{flex:0 0 100%;min-width:0;scroll-snap-align:center}.heroSlide .hero{height:100%;min-height:290px}.heroSlide.shop .hero{background:linear-gradient(135deg,#063b38 0%,#087e72 54%,#16a68a 100%);box-shadow:0 15px 34px rgba(8,126,114,.2),inset 0 1px 0 rgba(255,255,255,.15)}.heroSlide .stats{margin-top:16px!important}.pagerHint{display:flex;justify-content:center;gap:5px;margin:-5px 0 13px}.pagerHint i{width:6px;height:6px;border-radius:20px;background:var(--mu);opacity:.35}.pagerHint i:first-child{opacity:1;background:var(--pr)}.bankLogoWrap{width:30px;height:30px;flex:none;border-radius:9px;background:#fff;border:1px solid rgba(100,116,139,.14);display:grid;place-items:center;overflow:hidden;padding:3px}.bankLogoWrap img{width:100%;height:100%;object-fit:contain}.bankLogoFallback{display:none;width:100%;height:100%;place-items:center;border-radius:7px;color:#fff;font-size:8px;font-weight:800}.aiCompact{display:flex;align-items:center;gap:10px;padding:13px 14px;margin:12px 0;border:1px solid rgba(47,111,228,.2);background:linear-gradient(135deg,rgba(47,111,228,.10),rgba(124,92,240,.06));width:100%;text-align:right;color:var(--tx)}.aiCompact .spark{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:rgba(47,111,228,.14);font-size:23px;color:var(--pr);flex:none}.aiCompact .m{flex:1}.aiCompact .m b{display:block;font-size:14px}.aiCompact .m small{display:block;color:var(--mu);font-size:11px}.aiExpanded{padding:14px;margin:-4px 0 13px}.aiExpanded p{font-size:13px;line-height:2;margin:0 0 10px}.miniCharts{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}.miniChart{padding:12px;border-radius:17px}.miniChart b{font-size:13px}.miniChart small{display:block;color:var(--mu);font-size:10px;margin-top:3px}.miniChart .bar{margin:8px 0 0;height:6px}@media(max-width:370px){.heroSlide .hero{padding:17px 14px}.heroSlide .bal{font-size:29px}}';
-document.head.appendChild(style);
+style.textContent+='.homeBankPicks{display:flex;gap:7px;flex-wrap:wrap;margin-top:13px}.homeBankPick{display:inline-flex;align-items:center;gap:7px;padding:6px 9px;border-radius:13px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.09);color:inherit;font:inherit;font-size:11px}.homeBankPick.on{border-color:rgba(125,205,255,.9);background:rgba(35,119,235,.22);box-shadow:0 0 0 1px rgba(125,205,255,.15)}.selectedBankBalance{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;padding:11px 13px;border:1px solid rgba(255,255,255,.19);border-radius:16px;background:rgba(4,16,43,.18);backdrop-filter:blur(14px)}.selectedBankBalance small{display:block;font-size:10px;opacity:.78}.selectedBankBalance b{display:block;font-size:18px;margin-top:3px}.selectedBankBalance .bankLogoWrap{width:37px;height:37px}.hesDollarTile{display:flex;align-items:center;gap:11px;width:100%;margin:0 0 13px;padding:10px 14px;text-align:right;color:var(--tx);background:linear-gradient(110deg,rgba(20,105,215,.12),rgba(17,183,167,.07));border:1px solid rgba(83,157,236,.18)}.dollarMark{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;background:rgba(39,126,230,.16);color:#4ba4ff;font-size:23px;font-weight:900}.dollarText{display:grid;gap:2px;flex:1}.dollarText small{font-size:10px;color:var(--mu)}.dollarText b{font-size:15px}.dollarArrow{font-size:25px;color:var(--pr)}';document.head.appendChild(style);
 const originalRender=render;
 render=function(){originalRender();replaceHome()};
 const originalBankForm=bankForm;
 bankForm=function(a){originalBankForm(a);const old=q('#bscope');if(old)return;const bank=q('#bb');if(!bank)return;const value=(a&&a.scope)||(a&&(a.bank==='بلو'||a.bank==='پست بانک'||/بلو|blu|پست بانک|post bank/i.test(a.n||''))?'shop':'personal');const s=document.createElement('select');s.className='f';s.id='bscope';s.setAttribute('aria-label','نوع حساب');s.innerHTML='<option value="personal">حساب شخصی</option><option value="shop">حساب مغازه</option>';s.value=value;bank.parentNode.insertBefore(s,bank)};
 document.addEventListener('click',function(e){
+ const bankPick=e.target.closest('[data-home-bank]');
+ if(bankPick){S.homeBankSelected=S.homeBankSelected||{};S.homeBankSelected[bankPick.dataset.homeScope||'shop']=bankPick.dataset.homeBank;save();render();return}
  const nt=e.target.closest('[data-home-notif]');if(nt){S.txNotif=!S.txNotif;save();if(S.txNotif){const LN=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;if(LN)LN.requestPermissions().then(p=>toast(p.display==='granted'?'اعلان‌ها فعال شد':'مجوز اعلان داده نشد')).catch(()=>toast('مجوز اعلان فعال نشد'))}setSheet();return}
  const ns=e.target.closest('[data-home-sound]');if(ns){S.txSound=!S.txSound;save();setSheet();return}
  const ai=e.target.closest('[data-home-ai="toggle"]');
