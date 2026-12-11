@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>حسابینو | مدیریت مالی</title>
-<link rel="manifest" href="./manifest.json"><link rel="icon" type="image/svg+xml" href="./icon.svg?v=2"><link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png"><link rel="apple-touch-icon" href="./icon.svg?v=2"><meta name="theme-color" content="#0b1220">
+<link rel="manifest" href="./manifest.json"><link rel="icon" type="image/svg+xml" href="./icon.svg?v=2"><link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png"><link rel="apple-touch-icon" href="./icon.svg?v=2"><meta name="theme-color" content="#e4efff">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap">
 <style>
 :root{--bg1:#d9e9ff;--bg2:#eef5ff;--g:rgba(255,255,255,.62);--gl:rgba(255,255,255,.85);--tx:#102244;--mu:#5d7194;--pr:#1d6df2;--gr:#0fa968;--rd:#ef4466;--or:#f59e0b;--sh:0 10px 30px rgba(30,90,200,.12);--hero1:#0a3585;--hero2:#1f6df0}
@@ -316,6 +316,56 @@ body{
 }
 
 .bell-alert{animation:hesBellWiggle .78s ease-in-out 3;transform-origin:50% 18%;color:var(--rd)!important}@keyframes hesBellWiggle{0%,100%{transform:rotate(0)}15%{transform:rotate(16deg)}30%{transform:rotate(-14deg)}45%{transform:rotate(11deg)}60%{transform:rotate(-8deg)}75%{transform:rotate(4deg)}}
+
+/* Hesabino bright 3D blue visual refresh */
+:root{color-scheme:light;--bg1:#dceaff;--bg2:#f5f9ff;--g:rgba(255,255,255,.72);--gl:rgba(255,255,255,.96);--tx:#12336c;--mu:#58739d;--pr:#1675f5;--gr:#0ca56d;--rd:#ed526b;--or:#f4b52d;--sh:0 10px 26px rgba(38,105,205,.13);--hero1:#278cff;--hero2:#0860e8}
+:root:not([data-theme="dark"]){color-scheme:light;--bg1:#dceaff;--bg2:#f5f9ff;--g:rgba(255,255,255,.72);--gl:rgba(255,255,255,.96);--tx:#12336c;--mu:#58739d;--pr:#1675f5;--gr:#0ca56d;--rd:#ed526b;--or:#f4b52d;--sh:0 10px 26px rgba(38,105,205,.13);--hero1:#278cff;--hero2:#0860e8}
+body{background:radial-gradient(ellipse at 50% -12%,rgba(72,157,255,.28),transparent 52%),linear-gradient(180deg,#e4efff 0%,#f8fbff 52%,#e9f2ff 100%);background-attachment:fixed}
+.app{padding-top:18px}
+.g{border:1px solid rgba(255,255,255,.95);box-shadow:0 8px 24px rgba(48,105,190,.12),inset 0 1px 0 rgba(255,255,255,.95);backdrop-filter:blur(20px) saturate(1.35);-webkit-backdrop-filter:blur(20px) saturate(1.35)}
+.brand h1{color:#1454b8;font-size:25px;letter-spacing:-.5px;text-shadow:0 2px 0 #fff,0 5px 14px rgba(28,103,225,.15)}
+.brand .dt{color:#55739e}
+.logo{filter:drop-shadow(0 5px 9px rgba(35,111,225,.2))}
+.ib{background:linear-gradient(145deg,#fff,#e4efff);color:#1675f5;border:1px solid #fff;box-shadow:0 5px 14px rgba(36,105,205,.14)}
+.hero{background:linear-gradient(135deg,#48aaff 0%,#2585fa 48%,#075fe5 100%);border:1px solid rgba(255,255,255,.65);box-shadow:0 16px 34px rgba(23,105,232,.28),inset 0 2px 0 rgba(255,255,255,.4),inset 0 -4px 12px rgba(0,51,170,.15)}
+.hero .w{opacity:.55}
+.hero .bal{font-size:35px;text-shadow:0 2px 10px rgba(0,45,145,.2)}
+.hero .sel{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.45);color:#fff}
+.hero .sel option{color:#12336c}
+.hero .st{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.3);box-shadow:inset 0 1px 4px rgba(255,255,255,.12)}
+.tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin:17px 0}
+.tile{min-height:112px;padding:13px 5px 11px;background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(226,239,255,.9));border:1px solid #fff;box-shadow:0 7px 18px rgba(38,102,197,.12),inset 0 2px 0 #fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.tile:active{transform:translateY(2px) scale(.97)}
+.ti{width:53px;height:53px;border-radius:17px;margin:0 auto 6px!important;background:linear-gradient(145deg,#e9f5ff,#c9e2ff)!important;border:1px solid rgba(255,255,255,.95);box-shadow:0 7px 13px rgba(29,106,220,.2),inset 0 2px 4px rgba(255,255,255,.95),inset 0 -3px 6px rgba(35,112,220,.12);display:grid;place-items:center}
+.ti svg{width:29px!important;height:29px!important;filter:drop-shadow(0 2px 2px rgba(0,63,160,.2));stroke-width:2.1}
+.tile b{font-size:12px;color:#143d80;font-weight:800}
+.tile small{font-size:10px;font-weight:600}
+.sum,.ch,.acct,.item{background:linear-gradient(145deg,rgba(255,255,255,.9),rgba(238,246,255,.78))}
+.sum h3{color:#16458f}
+.sumb,.miniChart,.sm .r{background:rgba(228,240,255,.78);border:1px solid rgba(255,255,255,.9)}
+.nb{background:rgba(255,255,255,.86);border:1px solid #fff;box-shadow:0 8px 28px rgba(38,100,190,.18),inset 0 2px 0 #fff;backdrop-filter:blur(22px)}
+.nb button{color:#5676a5}
+.nb button.on{color:#0869ed;background:linear-gradient(145deg,#eaf4ff,#d6e8ff);box-shadow:inset 0 2px 5px rgba(255,255,255,.95),0 3px 8px rgba(25,105,220,.12)}
+.fab{background:linear-gradient(145deg,#59b6ff,#0871f4 70%,#0756d4)!important;box-shadow:0 9px 22px rgba(20,105,235,.42),0 0 0 6px #edf5ff,inset 0 2px 3px rgba(255,255,255,.45)}
+.aiCompact{background:linear-gradient(110deg,rgba(71,158,255,.15),rgba(255,255,255,.8));border-color:rgba(72,151,240,.25)}
+.sheet{background:linear-gradient(180deg,#f6faff,#eaf3ff);border-color:#fff;box-shadow:0 -12px 35px rgba(35,94,180,.18)}
+.f{background:rgba(255,255,255,.85);border-color:#dbeaff}
+.btn{background:linear-gradient(145deg,#45aaff,#0870f3 72%,#0757d4);box-shadow:0 7px 17px rgba(18,103,225,.25),inset 0 1px 0 rgba(255,255,255,.4)}
+.pill{background:linear-gradient(145deg,#fff2b9,#ffc94d);color:#79500a;box-shadow:0 3px 9px rgba(225,166,35,.18)}
+.accountPager .hero{background:linear-gradient(135deg,#48aaff,#0860e8)}
+.accountPager .heroSlide.shop .hero{background:linear-gradient(135deg,#168d91,#087d9a,#176de0)}
+.homeBankPick{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.38)}
+.selectedBankBalance{background:rgba(0,59,160,.16);border-color:rgba(255,255,255,.38)}
+#hes-welcome{background:radial-gradient(ellipse at 15% 0%,rgba(92,173,255,.35),transparent 42%),linear-gradient(155deg,#d9eaff,#f7fbff 55%,#dceaff)!important;color:#16458f!important}
+#hes-welcome .welcome-card{background:linear-gradient(150deg,rgba(255,255,255,.94),rgba(230,241,255,.95))!important;border:1px solid #fff!important;box-shadow:0 22px 65px rgba(44,103,190,.2),inset 0 2px 0 #fff!important}
+#hes-welcome h1{background:linear-gradient(180deg,#278cff,#0756ca)!important;-webkit-background-clip:text!important;background-clip:text!important}
+#hes-welcome .welcome-sub,#hes-welcome .welcome-copy{color:#41628f!important}
+#hes-welcome .welcome-features{background:rgba(218,235,255,.7)!important;border-color:#fff!important}
+#hes-welcome .welcome-feature{color:#315789!important}
+#hes-welcome .welcome-note{color:#6681a5!important}
+@media(max-width:370px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tile{min-height:108px}}
+@media(prefers-reduced-motion:no-preference){.tile .ti{transition:transform .22s,box-shadow .22s}.tile:active .ti{transform:translateY(2px) scale(.94)}}
+
 </style>
 </head>
 <body>
