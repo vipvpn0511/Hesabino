@@ -19,7 +19,7 @@ async function setting(db,key,value) {
   await db.prepare("INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(key,String(value)).run();return value;
 }
 function amountOf(s){
-  const re=/(\\d[\\d,٬.]*)(?:\\s*(میلیارد|میلیون|هزار))?(?:\\s*(تومان|تومن|ریال))?/g;let m;
+  const re=/(\d[\d,٬.]*)(?:\s*(میلیارد|میلیون|هزار))?(?:\s*(تومان|تومن|ریال))?/g;let m;
   while((m=re.exec(s))){const digits=m[1].replace(/[,.٬]/g,"");if(!digits||digits.length>13)continue;
     let n=Number(digits)*(m[2]==="میلیارد"?1e9:m[2]==="میلیون"?1e6:m[2]==="هزار"?1e3:1);
     if(m[3]==="ریال")n=Math.round(n/10);n=Math.round(n);if(Number.isFinite(n)&&n>0&&n<=5e12)return n;
@@ -37,13 +37,13 @@ function parseMessage(text){
 }
 const keyboard={keyboard:[[{text:"➕ ثبت درآمد"},{text:"➖ ثبت هزینه"}],[{text:"📊 گزارش روزانه"},{text:"❔ راهنما"}]],resize_keyboard:true};
 async function welcome(env,chat){
-  return tg(env,"sendMessage",{chat_id:chat,text:"سلام! ربات حسابینو فعال است.\\n\\nپیام ثبت را این‌طور بفرست:\\nدرآمد ۵۰۰۰۰۰ تومان بابت تعمیر گوشی\\nهزینه ۱۵۰۰۰۰ تومان بابت خرید قطعه\\n\\nپیش‌نمایش می‌آید و فقط با تأیید تو ثبت می‌شود.",reply_markup:keyboard});
+  return tg(env,"sendMessage",{chat_id:chat,text:"سلام! ربات حسابینو فعال است.\n\nپیام ثبت را این‌طور بفرست:\nدرآمد ۵۰۰۰۰۰ تومان بابت تعمیر گوشی\nهزینه ۱۵۰۰۰۰ تومان بابت خرید قطعه\n\nپیش‌نمایش می‌آید و فقط با تأیید تو ثبت می‌شود.",reply_markup:keyboard});
 }
 async function report(env,chat){
   const row=await env.DB.prepare("SELECT payload FROM snapshots WHERE id=1").first();
   if(!row){await tg(env,"sendMessage",{chat_id:chat,text:"هنوز خلاصه حسابینو با سرور همگام نشده است. یک‌بار برنامه حسابینو را باز کن و همگام‌سازی ابری را فعال کن."});return}
   const x=JSON.parse(row.payload);
-  const txt="📊 گزارش حسابینو\\nآخرین همگام‌سازی: "+(x.updated_at||"—")+"\\n\\n💰 درآمد امروز: "+fa(x.income_today)+" تومان\\n📉 هزینه امروز: "+fa(x.expense_today)+" تومان\\n✅ مانده امروز: "+fa((x.income_today||0)-(x.expense_today||0))+" تومان\\n\\n📅 درآمد ماه: "+fa(x.income_month)+" تومان\\nهزینه ماه: "+fa(x.expense_month)+" تومان\\nمانده ماه: "+fa((x.income_month||0)-(x.expense_month||0))+" تومان\\n\\n🏦 موجودی کل: "+fa(x.balance)+" تومان";
+  const txt="📊 گزارش حسابینو\nآخرین همگام‌سازی: "+(x.updated_at||"—")+"\n\n💰 درآمد امروز: "+fa(x.income_today)+" تومان\n📉 هزینه امروز: "+fa(x.expense_today)+" تومان\n✅ مانده امروز: "+fa((x.income_today||0)-(x.expense_today||0))+" تومان\n\n📅 درآمد ماه: "+fa(x.income_month)+" تومان\nهزینه ماه: "+fa(x.expense_month)+" تومان\nمانده ماه: "+fa((x.income_month||0)-(x.expense_month||0))+" تومان\n\n🏦 موجودی کل: "+fa(x.balance)+" تومان";
   await tg(env,"sendMessage",{chat_id:chat,text:txt});
 }
 async function onUpdate(req,env){
@@ -74,7 +74,7 @@ async function onUpdate(req,env){
     await env.DB.prepare("UPDATE pending SET status='approved' WHERE id=?").bind(m[2]).run();
     await env.DB.prepare("INSERT OR IGNORE INTO approved(id,payload,status,created_at) VALUES(?,?,'ready',?)").bind(row.id,row.payload,now()).run();
     const p=JSON.parse(row.payload);
-    await tg(env,"sendMessage",{chat_id:chat,text:"✅ تأیید شد و در صف همگام‌سازی حسابینو قرار گرفت.\\n"+(p.kind==="inc"?"درآمد":"هزینه")+": "+fa(p.amount)+" تومان\\nبا باز شدن حسابینو، در دفتر مالی ثبت می‌شود."});
+    await tg(env,"sendMessage",{chat_id:chat,text:"✅ تأیید شد و در صف همگام‌سازی حسابینو قرار گرفت.\n"+(p.kind==="inc"?"درآمد":"هزینه")+": "+fa(p.amount)+" تومان\nبا باز شدن حسابینو، در دفتر مالی ثبت می‌شود."});
     return new Response("ok");
   }
   const msg=u.message;if(!msg?.text)return new Response("ok");
@@ -92,7 +92,7 @@ async function onUpdate(req,env){
   const uuid=crypto.randomUUID();p.id=uuid;p.chat_id=chat;p.source_update_id=id;
   await env.DB.prepare("INSERT INTO pending(id,source_update_id,payload,status,created_at) VALUES(?,?,?,'pending',?)").bind(uuid,id,JSON.stringify(p),now()).run();
   const label=p.kind==="inc"?"درآمد":"هزینه";
-  await tg(env,"sendMessage",{chat_id:chat,text:"🧾 پیش‌نمایش ثبت\\n\\nنوع: "+label+"\\nمبلغ: "+fa(p.amount)+" تومان\\nشرح: "+p.description+"\\nمحل ثبت: "+(p.vpn?"پنل مستقل VPN":"حسابینو") +"\\n\\nتأیید می‌کنی؟",reply_markup:{inline_keyboard:[[{text:"✅ تأیید و ثبت",callback_data:"txn:approve:"+uuid},{text:"لغو",callback_data:"txn:cancel:"+uuid}]]}});
+  await tg(env,"sendMessage",{chat_id:chat,text:"🧾 پیش‌نمایش ثبت\n\nنوع: "+label+"\nمبلغ: "+fa(p.amount)+" تومان\nشرح: "+p.description+"\nمحل ثبت: "+(p.vpn?"پنل مستقل VPN":"حسابینو") +"\n\nتأیید می‌کنی؟",reply_markup:{inline_keyboard:[[{text:"✅ تأیید و ثبت",callback_data:"txn:approve:"+uuid},{text:"لغو",callback_data:"txn:cancel:"+uuid}]]}});
   return new Response("ok");
 }
 async function authorized(req,env){
