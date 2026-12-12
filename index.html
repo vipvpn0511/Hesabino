@@ -817,7 +817,7 @@ const rd=()=>{c.token=g('#tgt');c.chat=g('#tgc');c.on=ck('#tgo');c.bk=ck('#tgb')
 try{
 if(a==='tgexact'){const L=P().LocalNotifications,r=await L.checkExactNotificationSetting();if(r.exact_alarm==='granted')toast('زمان‌بندی دقیق از قبل فعال است');else await L.changeExactNotificationSetting();return}
 rd();
-if(a==='tgfind'){if(!OKT.test(c.token))return toast('توکن ربات درست نیست');const j=await call('getUpdates',{}),u=(j.result||[]).reverse().find(x=>x.message&&x.message.chat);if(!u)return toast('پیامی پیدا نشد؛ اول به ربات پیام بدهید');c.chat=String(u.message.chat.id);save();document.querySelector('#tgc').value=c.chat;return toast('Chat ID پیدا شد')}
+if(a==='tgfind'){if(c.incoming)return toast('دریافت پیام فعال است؛ Chat ID از قبل تنظیم شده. برای پیدا کردن دوباره، ابتدا دریافت پیام را خاموش کن.');if(!OKT.test(c.token))return toast('توکن ربات درست نیست');const j=await call('getUpdates',{}),u=(j.result||[]).slice().reverse().find(x=>x.message&&x.message.chat&&x.message.chat.type==='private'&&x.message.from&&String(x.message.from.id)===String(x.message.chat.id));if(!u)return toast('پیام خصوصی پیدا نشد؛ از حساب خودت به ربات /start بفرست');c.chat=String(u.message.chat.id);save();document.querySelector('#tgc').value=c.chat;return toast('Chat ID خصوصی پیدا و ذخیره شد')}
 if(a==='tgsave'||a==='tgtest'){if(c.on||a==='tgtest'){if(!OKT.test(c.token))return toast('توکن ربات درست نیست');if(!OKC.test(c.chat))return toast('Chat ID درست نیست')}
 save();if(window.hesPlan)hesPlan();snap();
 if(a==='tgsave')return toast('ذخیره شد');
@@ -1066,7 +1066,7 @@ try{
 </script>
 <script src="./smart-center.js?v=2"></script>
 <script src="./finance-upgrades.js?v=3"></script>
-<script src="./telegram-ledger.js?v=3"></script>
+<script src="./telegram-ledger.js?v=4"></script>
 <script src="./finance-intelligence.js?v=2"></script>
 
 </body>
