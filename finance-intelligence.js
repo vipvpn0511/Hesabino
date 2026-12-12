@@ -67,7 +67,7 @@ function assistant(){
 function ask(){const q=$('#finquestion')?.value?.trim();if(!q)return;chatHistory.push({role:'شما',text:q},{role:'حسابینو',text:answer(q)});if(chatHistory.length>20)chatHistory.splice(0,2);assistant();}
 function parseAmount(text){
  const m=String(text).match(/([0-9۰-۹٠-٩][0-9۰-۹٠-٩,٬،.]*)\s*(میلیارد|میلیون|هزار)?/);
- if(!m)return 0;const digits=m[1].replace(/[۰-۹٠-٩]/g,c=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(c)>=0?'۰۱۲۳۴۵۶۷۸۹'.indexOf(c):'٠١٢٣٤٥٦٧٨٩'.indexOf(c))).replace(/\D/g,'');
+ if(!m)return 0;const digits=m[1].replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776)).replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/[,٬،.]/g,'').replace(/\D/g,'');
  const n=Number(digits);return Math.round(n*(m[2]==='میلیارد'?1e9:m[2]==='میلیون'?1e6:m[2]==='هزار'?1e3:1));
 }
 function naturalEntry(){
@@ -109,19 +109,18 @@ function syncScreen(){
 }
 function auditCapture(e){
  const b=e.target.closest('button');if(!b)return;
- try{e.__hesAuditBefore=clone(S.tx||[])}catch(_){}
+ let before;try{before=clone(S.tx||[])}catch(_){return}
+ Promise.resolve().then(()=>{
+  try{
+   const after=S.tx||[],map=new Map(before.map(x=>[String(x.id),x])),now=new Map(after.map(x=>[String(x.id),x]));
+   const events=[];
+   for(const [id,x] of now){const old=map.get(id);if(!old)events.push({action:'ایجاد تراکنش',title:x.t,detail:money(x.a)+' · '+(x.k==='inc'?'درآمد':x.k==='exp'?'هزینه':x.k),id});else if(JSON.stringify(old)!==JSON.stringify(x))events.push({action:'ویرایش تراکنش',title:x.t,detail:money(x.a)+' · '+(x.k==='inc'?'درآمد':x.k==='exp'?'هزینه':x.k),id})}
+   for(const [id,x] of map)if(!now.has(id))events.push({action:'حذف تراکنش',title:x.t,detail:money(x.a)+' · '+(x.k==='inc'?'درآمد':x.k==='exp'?'هزینه':x.k),id});
+   if(events.length){ensure();events.forEach(x=>S.audit.push({...x,at:new Date().toISOString()}));S.audit=S.audit.slice(-300);save()}
+  }catch(_){}
+ });
 }
-function auditAfter(e){
- const before=e.__hesAuditBefore;if(!before)return;
- try{
-  const after=S.tx||[],map=new Map(before.map(x=>[String(x.id),x])),now=new Map(after.map(x=>[String(x.id),x]));
-  const events=[];
-  for(const [id,x] of now){const old=map.get(id);if(!old)events.push({action:'ایجاد تراکنش',title:x.t,detail:money(x.a)+' · '+(x.k==='inc'?'درآمد':x.k==='exp'?'هزینه':x.k),id});else if(JSON.stringify(old)!==JSON.stringify(x))events.push({action:'ویرایش تراکنش',title:x.t,detail:money(x.a)+' · '+(x.k==='inc'?'درآمد':x.k==='exp'?'هزینه':x.k),id})}
-  for(const [id,x] of map)if(!now.has(id))events.push({action:'حذف تراکنش',title:x.t,detail:money(x.a)+' · '+(x.k==='inc'?'درآمد':x.k==='exp'?'هزینه':x.k),id});
-  if(events.length){ensure();events.forEach(x=>S.audit.push({...x,at:new Date().toISOString()}));S.audit=S.audit.slice(-300);save()}
- }catch(_){}
-}
-document.addEventListener('click',auditCapture,true);document.addEventListener('click',auditAfter,false);
+document.addEventListener('click',auditCapture,true);
 if(typeof window.settingsTilesHTML==='function'){
  const old=window.settingsTilesHTML;
  window.settingsTilesHTML=function(){return old()+
