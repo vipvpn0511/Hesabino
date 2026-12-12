@@ -144,6 +144,7 @@ async function poll(){
 const oldHTML=window.tgHTML;
 window.tgHTML=function(){
  const c=cfg(),base=oldHTML?oldHTML():'';
+ if(base.includes('id="tgin"'))return base;
  const status=c.incoming?'<span style="color:var(--gr)">فعال · فقط هنگام باز بودن حسابینو</span>':'غیرفعال';
  return base+'<div class="item g" style="display:block;margin-top:12px"><b>📥 ثبت درآمد و هزینه از پیام تلگرام</b><p class="empty" style="padding:5px 0 8px;font-size:12px">وضعیت: '+status+'. پیام مالی را به ربات بفرست؛ حسابینو مبلغ و نوع را تشخیص می‌دهد و برای تأیید به تلگرام برمی‌گرداند. پیام‌های VPN در پنل مستقل VPN ثبت می‌شوند.</p><label style="display:flex;align-items:center;gap:8px;margin:8px 0"><input type="checkbox" id="tgin" '+(c.incoming?'checked':'')+'> دریافت و ثبت پیام‌های مالی</label><p class="empty" style="padding:2px 0;font-size:11px">ابتدا توکن و Chat ID را در بخش بالای همین صفحه ذخیره کن. برای دریافت پیام، Chat ID باید عددی و گفت‌وگو خصوصی با ربات باشد. حسابینو هنگام بسته بودن برنامه پیام‌ها را دریافت نمی‌کند.</p>'+(c.inError?'<small style="color:var(--rd)">آخرین خطا: '+esc(c.inError)+'</small>':'')+'<small style="display:block;color:var(--mu);font-size:10px;margin-top:6px">توکن روی همین دستگاه در حافظه محلی نگهداری می‌شود؛ آن را در اختیار دیگران قرار نده.</small></div>';
 };
