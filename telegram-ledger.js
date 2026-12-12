@@ -122,7 +122,7 @@ async function handleCallback(q){
  if(typeof toast==='function')toast('تراکنش تلگرامی ثبت شد');
  await send(chat.id,'✅ ثبت شد: '+(p.kind==='inc'?'درآمد':'هزینه')+' '+Number(p.amount).toLocaleString('fa-IR')+' تومان\n'+p.desc+(p.vpn?'\nدر پنل مستقل VPN':''));
 }
-let busy=false,failShown=false,identityChecked=false;
+let busy=false,failShown=false,identityChecked=false,retryAfter=0;
 async function verifyBot(){
  const c=cfg();
  const me=await api('getMe',{});
@@ -132,7 +132,7 @@ async function verifyBot(){
 }
 async function poll(){
  const c=cfg();
- if(!c.incoming||!validToken(c.token)||!validChat(c.chat)||document.hidden||busy)return;
+ if(!c.incoming||!validToken(c.token)||!validChat(c.chat)||document.hidden||busy||Date.now()<retryAfter)return;
  busy=true;
  try{
   if(!c.inReady||!identityChecked){
@@ -154,9 +154,9 @@ async function poll(){
     throw new Error('پردازش پیام '+u.update_id+' کامل نشد؛ دوباره تلاش می‌کنم. '+String(err&&err.message||err).slice(0,90));
    }
   }
-  c.inError='';failShown=false;
+  c.inError='';failShown=false;retryAfter=0;
  }catch(err){
-  console.warn(TAG,err);c.inError=String(err&&err.message||'اتصال برقرار نشد').slice(0,180);
+  console.warn(TAG,err);retryAfter=Date.now()+15000;c.inError=String(err&&err.message||'اتصال برقرار نشد').slice(0,180);
   if(!failShown&&typeof toast==='function'){toast('تلگرام: '+c.inError);failShown=true}
  }finally{busy=false}
 }
@@ -178,12 +178,12 @@ document.addEventListener('click',function(e){
  }
  const changed=c.token!==token||c.chat!==chat;
  c.token=token;c.chat=chat;c.incoming=enabled;
- if(changed||!enabled){c.inReady=false;identityChecked=false;delete c.inOffset;delete c.inError}
+ if(changed||!enabled){c.inReady=false;identityChecked=false;retryAfter=0;delete c.inOffset;delete c.inError}
  try{save();const stored=JSON.parse(localStorage.getItem('hesabino-v1')||'{}');if(stored.tg&&stored.tg.token===token&&stored.tg.chat===chat&&stored.tg.incoming===enabled){if(typeof toast==='function')toast('تنظیمات تلگرام روی همین دستگاه ذخیره شد')}else if(typeof toast==='function')toast('ذخیره تنظیمات تلگرام تأیید نشد؛ دوباره ذخیره کن')}
  catch(err){console.warn(TAG,'settings save verification failed',err)}
 },true);
 setInterval(poll,2500);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){identityChecked=false;poll()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){identityChecked=false;retryAfter=0;poll()}});
 setTimeout(poll,1800);
 console.info(TAG,'loaded');
 })();
