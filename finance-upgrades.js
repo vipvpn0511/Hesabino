@@ -7,7 +7,7 @@ const money=n=>Math.round(Number(n)||0).toLocaleString('fa-IR')+' تومان';
 const clone=o=>JSON.parse(JSON.stringify(o)),monthNow=()=>mk(D()),stamp=()=>new Date().toISOString();
 const safeSnapshot=()=>{const x=clone(S);['pin','bio','bioId','tg','sfh'].forEach(k=>delete x[k]);return x};
 const keepSecurity=()=>({pin:S.pin,bio:S.bio,bioId:S.bioId,tg:S.tg,sfh:S.sfh});
-const ensureArrays=()=>{S.tx=Array.isArray(S.tx)?S.tx:[];['ba','tf','vc','vp','vs','vx','ck','cash','archives'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=[]})};
+const ensureArrays=()=>{S.tx=Array.isArray(S.tx)?S.tx:[];['ba','tf','vc','vp','vs','vx','ck','archives'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=[]})};
 function duplicateKey(x){return [x.k,Math.round(Number(x.a)||0),String(x.t||'').trim().replace(/\s+/g,' ').toLocaleLowerCase(),x.d,String(x.acc||'')].join('|')}
 let bypassDuplicate=false;
 document.addEventListener('click',e=>{
