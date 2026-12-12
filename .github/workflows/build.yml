@@ -65,6 +65,7 @@ jobs:
           cp vpn-isolation.js www/vpn-isolation.js
           cp smart-center.js www/smart-center.js
           cp finance-upgrades.js www/finance-upgrades.js
+          cp finance-intelligence.js www/finance-intelligence.js
           mkdir -p www/bank-logos
           cp bank-logos/*.svg www/bank-logos/
           cp offline-banking.js www/offline-banking.js
@@ -76,6 +77,7 @@ jobs:
           node --check vpn-isolation.js
           node --check smart-center.js
           node --check finance-upgrades.js
+          node --check finance-intelligence.js
           node --check offline-banking.js
           node --check tools/gen-icons.js
           python3 - <<'PY'
