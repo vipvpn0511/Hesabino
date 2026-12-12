@@ -136,10 +136,11 @@ async function poll(){
  busy=true;
  try{
   if(!c.inReady||!identityChecked){
+   const firstActivation=!c.inReady;
    await verifyBot();
    await api('getChat',{chat_id:c.chat});
    c.inReady=true;c.inError='';save();
-   await send(c.chat,'✅ اتصال ربات حسابینو تأیید شد.\nاز این پس پیام‌های جدید را بررسی می‌کنم؛ هیچ تراکنشی بدون تأیید تو ثبت نمی‌شود.\nبرای راهنما /start را بفرست.');
+   if(firstActivation)await send(c.chat,'✅ اتصال ربات حسابینو تأیید شد.\nاز این پس پیام‌های جدید را بررسی می‌کنم؛ هیچ تراکنشی بدون تأیید تو ثبت نمی‌شود.\nبرای راهنما /start را بفرست.');
   }
   const body={limit:50,timeout:15,allowed_updates:['message','callback_query']};
   if(Number.isFinite(Number(c.inOffset)))body.offset=Number(c.inOffset);
