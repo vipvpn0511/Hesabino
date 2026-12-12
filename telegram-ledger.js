@@ -5,7 +5,7 @@
 (()=>{'use strict';
 if(typeof S==='undefined'||typeof save!=='function')return;
 const TAG='[Hesabino Telegram v10]',$=s=>document.querySelector(s);
-const cfg=()=>{S.tg=S.tg||{};const c=S.tg;if(!Array.isArray(c.pending))c.pending=[];return c};
+const cfg=()=>{S.tg=S.tg||{};const c=S.tg;if(c.incoming===undefined)c.incoming=true;if(c.daily===undefined)c.daily=false;if(!Array.isArray(c.pending))c.pending=[];return c};
 const fa=n=>Math.round(Number(n)||0).toLocaleString('fa-IR');
 const dg=s=>String(s??'').replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776)).replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632));
 const norm=s=>dg(s).replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/\u066c/g,',').replace(/\s+/g,' ').trim();
@@ -106,8 +106,7 @@ async function handleMessage(m,u){
  if(text==='📊 گزارش روزانه'||/^\/report$/i.test(text)){await send(chat.id,dailyReport(),reportKeyboard());return}
  if(text==='➕ ثبت درآمد'){c.mode='inc';save();await send(chat.id,'مبلغ و شرح درآمد را بفرست. نمونه: درآمد ۵۰۰۰۰۰ تومان بابت تعمیر گوشی');return}
  if(text==='➖ ثبت هزینه'){c.mode='exp';save();await send(chat.id,'مبلغ و شرح هزینه را بفرست. نمونه: هزینه ۱۵۰۰۰۰ تومان بابت خرید قطعه');return}
- let p=parse(text);
- if(p.error&&c.mode&&/مبلغ پیدا نشد/.test(p.error)){const forced=(c.mode==='inc'?'درآمد ':'هزینه ')+text;p=parse(forced)}
+ let p=c.mode?parse((c.mode==='inc'?'درآمد ':'هزینه ')+text):parse(text);
  c.mode='';
  if(p.error){await send(chat.id,'⚠️ '+p.error+'\nبرای دیدن راهنما /start را بفرست.');return}
  p.id=String(u.update_id);p.updateId=Number(u.update_id);p.created=Date.now();
