@@ -743,88 +743,7 @@ const go=()=>{clearTimeout(tm);tm=setTimeout(plan,800)};window.hesPlan=go;go();d
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-v="bsh"],[data-v="dl"]');if(!b)return;const FS=Capacitor.Plugins.Filesystem,SH=Capacitor.Plugins.Share;if(!FS||!SH)return;e.stopImmediatePropagation();e.preventDefault();try{const f=await FS.writeFile({path:'hesabino-backup.json',data:JSON.stringify(exportS()),directory:'CACHE',encoding:'utf8'});await SH.share({title:'پشتیبان حسابینو',url:f.uri});S.lb=Date.now();save()}catch(_){}},true);
 })();
 </script>
-<script>
-/* ===== حسابینو: گزارش روزانه تلگرام + اصلاح پشتیبان ===== */
-(function(){
-const P=()=>window.Capacitor&&Capacitor.Plugins||{},RL='com.mobaileali.hesabino.report';
-const tg=()=>S.tg=S.tg||{on:false,time:'22:00',bk:false};
-const ready=()=>{const c=tg();return !!(c.token&&c.chat)};
-const hm=t=>{const m=/^(\d{1,2}):(\d{2})$/.exec(t||'');return m?[+m[1],+m[2]]:[22,0]};
-const OKT=/^\d{5,}:[\w-]{20,}$/,OKC=/^(-?\d{5,}|@\w{4,})$/;
-const prevTGHTML=window.tgHTML;
-const api=(m)=>'https://api.telegram.org/bot'+tg().token+'/'+m;
 
-/* پشتیبانِ بدون اطلاعات محرمانه (رمز قفل، توکن ربات) */
-window.exportS=function(){const o=Object.assign({},S);['pin','bio','bioId','tg','sfh'].forEach(k=>delete o[k]);if(o.sf){o.sf=Object.assign({},o.sf);['h','s','lk'].forEach(k=>delete o.sf[k])}return o};
-
-/* متن گزارش روز */
-window.tgReport=function(){
-const t=D(),n=D(1),s=a=>a.reduce((x,y)=>x+(+y.a||0),0),m=mk(t);
-const I=S.tx.filter(x=>x.d===t&&x.k==='inc'),E=S.tx.filter(x=>x.d===t&&x.k==='exp');
-const L=a=>a.slice(0,8).map(x=>'• '+x.t+' — '+fa(x.a)).join('\n')+(a.length>8?'\n… و '+fa(a.length-8)+' مورد دیگر':'');
-const o=['📊 گزارش روزانه — '+jf(t,{weekday:'long',day:'numeric',month:'long',year:'numeric'}),'',
-'💰 درآمد امروز: '+fa(s(I))+' تومان ('+fa(I.length)+' مورد)'];
-if(I.length)o.push(L(I));
-o.push('','📉 خرج امروز: '+fa(s(E))+' تومان ('+fa(E.length)+' مورد)');
-if(E.length)o.push(L(E));
-o.push('','✅ مانده‌ی امروز: '+fa(s(I)-s(E))+' تومان');
-const v=(S.vs||[]).filter(x=>x.d===t);
-if(v.length)o.push('🔐 فروش وی‌پی‌ان امروز: '+fa(v.length)+' فروش — '+fa(s(v.map(x=>({a:x.sale}))))+' تومان');
-const cl=S.tx.filter(x=>x.k==='col'),ct=cl.filter(x=>x.d===t);if(cl.length){const g={};cl.forEach(x=>g[x.t]=(g[x.t]||0)+x.a*(x.s||1));const V=Object.values(g),ow=V.filter(v=>v>0).reduce((a,b)=>a+b,0),my=V.filter(v=>v<0).reduce((a,b)=>a-b,0);o.push('','🤝 همکارها: کار امروز '+fa(ct.length)+' مورد ('+fa(s(ct))+' تومان) | طلب من '+fa(ow)+' | بدهی من '+fa(my));ct.slice(0,6).forEach(x=>o.push('• '+x.t+': '+(x.w||'کار')+' — '+fa(x.a)))}
-o.push('','📅 این ماه: درآمد '+fa(sum('inc',m))+' | خرج '+fa(sum('exp',m))+' | مانده '+fa(sum('inc',m)-sum('exp',m)));
-const A=ACCS();if(A.length){o.push('','🏦 موجودی حساب‌ها:');A.forEach(a=>o.push('• '+a.n+' — '+fa(abal(a))));o.push('• نقد/بدون حساب — '+fa(nbal()),'جمع: '+fa(A.reduce((x,a)=>x+abal(a),0)+nbal())+' تومان')}
-const dd=S.tx.filter(x=>x.k==='debt'&&dr(x)>0),rv=dd.filter(x=>x.s>=0).map(x=>({a:dr(x)})),pb=dd.filter(x=>x.s<0).map(x=>({a:dr(x)}));
-if(dd.length)o.push('','👥 طلب از مشتری‌ها: '+fa(s(rv))+' | بدهی من: '+fa(s(pb)));
-try{const vd=stat().debt;if(vd>0)o.push('🔐 طلب فروش وی‌پی‌ان: '+fa(vd)+' تومان')}catch(_){}
-const px=S.px||{};if(px.usd||px.g18)o.push('','💱 دلار '+(px.usd?fa(px.usd):'—')+' | طلا ۱۸ عیار '+(px.g18?fa(px.g18):'—'));
-const d=[];
-S.tx.filter(x=>x.k==='ins'&&(x.d===t||x.d===n)).forEach(x=>d.push((x.d===t?'امروز':'فردا')+' قسط: '+x.t+' — '+fa(x.a)));
-S.tx.filter(x=>x.k==='debt'&&dr(x)>0&&x.due&&x.due<=n).forEach(x=>d.push((x.due<t?'گذشته':x.due===t?'امروز':'فردا')+' '+(x.s<0?'پرداخت بدهی به ':'دریافت از ')+x.t+' — '+fa(dr(x))));
-CK().filter(x=>x.st==='open'&&x.due<=n).forEach(x=>d.push((x.due<t?'گذشته':x.due===t?'امروز':'فردا')+' چک '+(x.dir>0?'دریافتی از ':'پرداختی به ')+x.n+' — '+fa(x.a)));
-if(d.length)o.push('','⏰ سررسیدها:',...d.slice(0,10).map(x=>'• '+x));
-o.push('','🧾 صندوق: '+(CC().some(x=>x.d===t)?'امروز بسته شد':'هنوز بسته نشده'));
-return o.join('\n')};
-
-async function call(m,body){const r=await fetch(api(m),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json();if(!j.ok)throw new Error(j.description||'خطای تلگرام');return j}
-const send=text=>call('sendMessage',{chat_id:tg().chat,text});
-async function sendBackup(){const f=new FormData();f.append('chat_id',tg().chat);f.append('document',new Blob([JSON.stringify(exportS())],{type:'application/json'}),'hesabino-backup-'+D()+'.json');const r=await fetch(api('sendDocument'),{method:'POST',body:f}),j=await r.json();if(!j.ok)throw new Error(j.description||'خطا');S.lb=Date.now();save()}
-
-/* ارسال خودکار: هر ۳۰ ثانیه، موقع بازشدن و بازگشت به برنامه چک می‌شود */
-let busy=false,lastTry=0;
-async function check(force){const c=tg();if(!ready()||busy||(!force&&!c.on))return;const[h,m]=hm(c.time),n=new Date();
-if(!force){if(n.getHours()*60+n.getMinutes()<h*60+m||c.last===D()||Date.now()-lastTry<3e5)return}
-busy=true;lastTry=Date.now();
-try{
-if(!force){const R=P().BackgroundRunner;if(R)try{const r=await Promise.race([R.dispatchEvent({label:RL,event:'getSent',details:{}}),new Promise((_,j)=>setTimeout(j,4000))]);if(r&&r.sent===D()){c.last=D();save();return}}catch(_){}}
-await send(window.tgReport());c.last=D();save();
-if(c.bk)try{await sendBackup()}catch(_){if(force)toast('گزارش رفت؛ ارسال فایل پشتیبان ناموفق بود')}
-if(force)toast('گزارش ارسال شد ✅')
-}catch(e){if(force)toast('ارسال نشد: '+(e&&e.message||'اتصال برقرار نشد'))}finally{busy=false}}
-setInterval(()=>check(),3e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});setTimeout(()=>check(),2500);
-
-/* ارسال تصویر وضعیت به اجراکننده‌ی پس‌زمینه (برای وقتی برنامه بسته است) */
-let st;function snap(){clearTimeout(st);st=setTimeout(async()=>{const R=P().BackgroundRunner;if(!R||!ready())return;const c=tg();try{await R.dispatchEvent({label:RL,event:'saveReport',details:{token:c.token,chat:c.chat,on:!!c.on,time:c.time||'22:00',date:D(),off:new Date().getTimezoneOffset(),text:window.tgReport()}})}catch(_){}},1500)}
-try{const o=Storage.prototype.setItem;Storage.prototype.setItem=function(k){const r=o.apply(this,arguments);if(k===KEY){snap();if(window.hesPlan)hesPlan()}return r}}catch(_){}
-
-/* اعلان محلی ساعت گزارش (از s6 در plan فراخوانی می‌شود) */
-window.tgNotif=()=>{const c=tg();if(!ready()||!c.on)return[];const[h,m]=hm(c.time);return[{id:902,title:'گزارش روزانه حسابینو',body:'اگر گزارش امشب به تلگرام نرسید، برنامه را یک‌بار باز کنید.',schedule:{on:{hour:h,minute:m},allowWhileIdle:true}}]};
-
-/* بخش تنظیمات داخل «پشتیبان‌گیری و قفل» */
-window.tgHTML=()=>{const c=tg();return (prevTGHTML?prevTGHTML():'')+`<div class="item g" style="display:block"><b>📨 گزارش روزانه به تلگرام</b><p class="empty" style="padding:4px 0 8px;font-size:12px">هر شب درآمد، خرج، مانده‌ی روز و سررسیدها برای ربات تلگرام شما می‌رود. توکن فقط روی همین گوشی می‌ماند و در فایل پشتیبان نمی‌آید. ${c.last?'آخرین ارسال: '+jf(c.last,{day:'numeric',month:'long'}):''}</p><input class="f" id="tgt" placeholder="توکن ربات (از @BotFather)" value="${esc(c.token||'')}" autocomplete="off" style="direction:ltr"><input class="f" id="tgc" placeholder="Chat ID (عدد)" value="${esc(c.chat||'')}" inputmode="numeric" autocomplete="off" style="direction:ltr;margin-top:6px"><div class="item g" style="display:block;margin:10px 0;padding:12px"><b>📥 ثبت درآمد و هزینه از پیام تلگرام</b><p class="empty" style="padding:5px 0;font-size:12px">پیام مالی را به ربات بفرست؛ حسابینو پیش‌نمایش را برای تأیید به تلگرام برمی‌گرداند. پیام‌های فروش VPN در پنل مستقل VPN ثبت می‌شوند.</p><label style="display:flex;align-items:center;gap:8px;margin:8px 0"><input type="checkbox" id="tgin" ${c.incoming?'checked':''}> دریافت و ثبت پیام‌های مالی</label><small style="color:var(--mu)">فقط هنگام باز بودن حسابینو پیام‌های جدید دریافت می‌شوند؛ هیچ تراکنشی بدون تأیید ثبت نمی‌شود.</small>${c.inError?`<small style="display:block;color:var(--rd);margin-top:7px">خطای اتصال: ${esc(c.inError)}</small>`:c.inReady?`<small style="display:block;color:var(--gr);margin-top:7px">اتصال ربات تأیید شده است.</small>`:""}</div><div class="row" style="gap:10px;margin:8px 0;align-items:center;flex-wrap:wrap"><label><input type="checkbox" id="tgo" ${c.on?'checked':''}> ارسال خودکار</label><input class="f" id="tgh" type="time" value="${esc(c.time||'22:00')}" style="width:auto"><label><input type="checkbox" id="tgb" ${c.bk?'checked':''}> فایل پشتیبان هم (آزمایشی)</label></div><div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn s" data-v="tgsave">ذخیره</button><button class="btn s" data-v="tgfind">پیدا کردن Chat ID</button><button class="btn s" data-v="tgtest">ارسال گزارش همین حالا</button>${P().LocalNotifications?'<button class="btn s" data-v="tgexact">اجازه‌ی زمان‌بندی دقیق</button>':''}</div><p class="empty" style="padding:6px 0 0;font-size:11px">برای «پیدا کردن Chat ID» اول به ربات خودتان در تلگرام یک پیام (مثلاً /start) بدهید.</p></div>`};
-
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-v^="tg"]');if(!b)return;const a=b.dataset.v,c=tg(),g=q=>((document.querySelector(q)||{}).value||'').trim(),ck=q=>!!(document.querySelector(q)||{}).checked,txt=b.textContent;
-const rd=()=>{c.token=g('#tgt');c.chat=g('#tgc');c.on=ck('#tgo');c.bk=ck('#tgb');c.time=g('#tgh')||'22:00'};
-try{
-if(a==='tgexact'){const L=P().LocalNotifications,r=await L.checkExactNotificationSetting();if(r.exact_alarm==='granted')toast('زمان‌بندی دقیق از قبل فعال است');else await L.changeExactNotificationSetting();return}
-rd();
-if(a==='tgfind'){if(c.incoming)return toast('دریافت پیام فعال است؛ Chat ID از قبل تنظیم شده. برای پیدا کردن دوباره، ابتدا دریافت پیام را خاموش کن.');if(!OKT.test(c.token))return toast('توکن ربات درست نیست');const j=await call('getUpdates',{}),u=(j.result||[]).slice().reverse().find(x=>x.message&&x.message.chat&&x.message.chat.type==='private'&&x.message.from&&String(x.message.from.id)===String(x.message.chat.id));if(!u)return toast('پیام خصوصی پیدا نشد؛ از حساب خودت به ربات /start بفرست');c.chat=String(u.message.chat.id);save();document.querySelector('#tgc').value=c.chat;return toast('Chat ID خصوصی پیدا و ذخیره شد')}
-if(a==='tgsave'||a==='tgtest'){if(c.on||a==='tgtest'){if(!OKT.test(c.token))return toast('توکن ربات درست نیست');if(!OKC.test(c.chat))return toast('Chat ID درست نیست')}
-save();if(window.hesPlan)hesPlan();snap();
-if(a==='tgsave')return toast('ذخیره شد');
-b.textContent='در حال ارسال…';await check(true);b.textContent=txt}
-}catch(err){b.textContent=txt;toast('خطا: '+(err&&err.message||'اتصال برقرار نشد'))}});
-})();
-</script>
 <script>
 /* ===== حسابینو: همگام‌سازی پیامک بانکی، پشتیبان پوشه‌ای، پاک‌کردن داده‌ی نمونه ===== */
 (function(){
@@ -1066,7 +985,7 @@ try{
 </script>
 <script src="./smart-center.js?v=2"></script>
 <script src="./finance-upgrades.js?v=3"></script>
-<script src="./telegram-ledger.js?v=4"></script>
+<script src="./telegram-ledger.js?v=10"></script>
 <script src="./finance-intelligence.js?v=2"></script>
 
 </body>
