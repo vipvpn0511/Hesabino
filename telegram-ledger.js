@@ -18,6 +18,8 @@ function amountFrom(text){
  let m;
  while((m=re.exec(s))){
   const raw=m[1],d=raw.replace(/[,.٬]/g,'');
+  const before=s.slice(Math.max(0,m.index-1),m.index),after=s.slice(re.lastIndex,re.lastIndex+1);
+  if(before==='/'||before==='-'||after==='/'||after==='-')continue;
   if(!d||d.length>13)continue;
   if(/^(?:0?9\d{9}|98\d{10})$/.test(d))continue;
   let n=Number(d),scale=m[2]==='میلیارد'?1e9:m[2]==='میلیون'?1e6:m[2]==='هزار'?1e3:1;
