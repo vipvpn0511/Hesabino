@@ -152,15 +152,16 @@ document.addEventListener('click',function(e){
  const b=e.target.closest('[data-v="tgsave"]');
  if(!b)return;
  const box=document.querySelector('#tgin'),enabled=!!(box&&box.checked),c=cfg();
+ const token=String((document.querySelector('#tgt')||{}).value||'').trim();
+ const chat=String((document.querySelector('#tgc')||{}).value||'').trim();
  if(enabled){
-  const token=(document.querySelector('#tgt')||{}).value||c.token||'';
-  const chat=(document.querySelector('#tgc')||{}).value||c.chat||'';
-  if(!validToken(token.trim())){e.preventDefault();e.stopImmediatePropagation();if(typeof toast==='function')toast('ابتدا توکن معتبر ربات را وارد کن');return}
-  if(!validChat(chat.trim())){e.preventDefault();e.stopImmediatePropagation();if(typeof toast==='function')toast('برای دریافت پیام، Chat ID عددی لازم است؛ از «پیدا کردن Chat ID» استفاده کن');return}
+  if(!validToken(token)){e.preventDefault();e.stopImmediatePropagation();if(typeof toast==='function')toast('توکن ربات معتبر نیست؛ توکن را کامل وارد کن');return}
+  if(!validChat(chat)){e.preventDefault();e.stopImmediatePropagation();if(typeof toast==='function')toast('Chat ID عددی معتبر لازم است؛ ابتدا از ربات Chat ID را دریافت کن');return}
  }
- c.incoming=enabled;
- if(!enabled){c.inReady=false;delete c.inError}
- else{c.inReady=!!c.inReady;if(!Number.isFinite(Number(c.inOffset)))delete c.inOffset}
+ const changed=c.token!==token||c.chat!==chat;
+ c.token=token;c.chat=chat;c.incoming=enabled;
+ if(changed){c.inReady=false;delete c.inOffset;delete c.inError}
+ if(!enabled){c.inReady=false;delete c.inOffset;delete c.inError}
  save();
 },true);
 setInterval(poll,12000);
