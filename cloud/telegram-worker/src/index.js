@@ -1,0 +1,149 @@
+const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type,Authorization"
+};
+const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json; charset=utf-8",...cors}});
+const te=new TextEncoder();
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
+const hash=async s=>hex(await crypto.subtle.digest("SHA-256",te.encode(s)));
+const norm=s=>String(s||"").replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776)).replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/\s+/g," ").trim();
+const fa=n=>Math.round(Number(n)||0).toLocaleString("fa-IR");
+const now=()=>new Date().toISOString();
+async function tg(env,method,data={}) {
+  const r=await fetch("https://api.telegram.org/bot"+env.BOT_TOKEN+"/"+method,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
+  const j=await r.json();if(!j.ok)throw new Error(j.description||"Telegram API error");return j.result;
+}
+async function setting(db,key,value) {
+  if(value===undefined){const r=await db.prepare("SELECT value FROM settings WHERE key=?").bind(key).first();return r?.value??null}
+  await db.prepare("INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(key,String(value)).run();return value;
+}
+function amountOf(s){
+  const re=/(\\d[\\d,٬.]*)(?:\\s*(میلیارد|میلیون|هزار))?(?:\\s*(تومان|تومن|ریال))?/g;let m;
+  while((m=re.exec(s))){const digits=m[1].replace(/[,.٬]/g,"");if(!digits||digits.length>13)continue;
+    let n=Number(digits)*(m[2]==="میلیارد"?1e9:m[2]==="میلیون"?1e6:m[2]==="هزار"?1e3:1);
+    if(m[3]==="ریال")n=Math.round(n/10);n=Math.round(n);if(Number.isFinite(n)&&n>0&&n<=5e12)return n;
+  }return 0;
+}
+function parseMessage(text){
+  const s=norm(text);
+  if(/انتقال|کارت\s*به\s*کارت|جابجایی|حواله|پایا|ساتنا/.test(s))return {error:"انتقال وجه خودکار ثبت نمی‌شود."};
+  const inc=/(درآمد|واریز|دریافت|گرفتم|فروختم|فروش|رسید|بستانکار|وصول)/.test(s);
+  const exp=/(هزینه|خرج|پرداخت|خریدم|خرید|برداشت|دادم|پرداختم|کسر شد)/.test(s);
+  if(inc===exp)return {error:"نوع تراکنش مشخص نیست؛ پیام را با درآمد یا هزینه شروع کن."};
+  const amount=amountOf(s);if(!amount)return {error:"مبلغ پیدا نشد. نمونه: درآمد ۵۰۰۰۰۰ تومان بابت تعمیر گوشی"};
+  const vpn=/(vpn|وی\s*پی\s*ان|فیلترشکن|اشتراک)/i.test(s);
+  return {kind:inc?"inc":"exp",amount,description:String(text).slice(0,160),vpn,created_at:now()};
+}
+const keyboard={keyboard:[[{text:"➕ ثبت درآمد"},{text:"➖ ثبت هزینه"}],[{text:"📊 گزارش روزانه"},{text:"❔ راهنما"}]],resize_keyboard:true};
+async function welcome(env,chat){
+  return tg(env,"sendMessage",{chat_id:chat,text:"سلام! ربات حسابینو فعال است.\\n\\nپیام ثبت را این‌طور بفرست:\\nدرآمد ۵۰۰۰۰۰ تومان بابت تعمیر گوشی\\nهزینه ۱۵۰۰۰۰ تومان بابت خرید قطعه\\n\\nپیش‌نمایش می‌آید و فقط با تأیید تو ثبت می‌شود.",reply_markup:keyboard});
+}
+async function report(env,chat){
+  const row=await env.DB.prepare("SELECT payload FROM snapshots WHERE id=1").first();
+  if(!row){await tg(env,"sendMessage",{chat_id:chat,text:"هنوز خلاصه حسابینو با سرور همگام نشده است. یک‌بار برنامه حسابینو را باز کن و همگام‌سازی ابری را فعال کن."});return}
+  const x=JSON.parse(row.payload);
+  const txt="📊 گزارش حسابینو\\nآخرین همگام‌سازی: "+(x.updated_at||"—")+"\\n\\n💰 درآمد امروز: "+fa(x.income_today)+" تومان\\n📉 هزینه امروز: "+fa(x.expense_today)+" تومان\\n✅ مانده امروز: "+fa((x.income_today||0)-(x.expense_today||0))+" تومان\\n\\n📅 درآمد ماه: "+fa(x.income_month)+" تومان\\nهزینه ماه: "+fa(x.expense_month)+" تومان\\nمانده ماه: "+fa((x.income_month||0)-(x.expense_month||0))+" تومان\\n\\n🏦 موجودی کل: "+fa(x.balance)+" تومان";
+  await tg(env,"sendMessage",{chat_id:chat,text:txt});
+}
+async function onUpdate(req,env){
+  const secret=req.headers.get("X-Telegram-Bot-Api-Secret-Token");
+  if(!env.TG_WEBHOOK_SECRET||secret!==env.TG_WEBHOOK_SECRET)return new Response("Forbidden",{status:403});
+  const u=await req.json();const id=Number(u.update_id);if(!Number.isFinite(id))return new Response("ok");
+  const existed=await env.DB.prepare("SELECT update_id FROM updates WHERE update_id=?").bind(id).first();if(existed)return new Response("ok");
+  await env.DB.prepare("INSERT INTO updates(update_id,created_at) VALUES(?,?)").bind(id,now()).run();
+  const chat=String(u.message?.chat?.id??u.callback_query?.message?.chat?.id??"");
+  if(!chat)return new Response("ok");
+  let owner=await setting(env.DB,"owner_chat");
+  if(!owner){
+    const t=String(u.message?.text||"");
+    if(/^\/start(?:@\w+)?$/i.test(t)){await setting(env.DB,"owner_chat",chat);owner=chat;await welcome(env,chat)}
+    return new Response("ok");
+  }
+  if(chat!==owner)return new Response("ok");
+  if(u.callback_query){
+    const q=u.callback_query;const m=/^txn:(approve|cancel):([a-f0-9-]+)$/.exec(q.data||"");
+    await tg(env,"answerCallbackQuery",{callback_query_id:q.id});
+    if(!m)return new Response("ok");
+    const row=await env.DB.prepare("SELECT * FROM pending WHERE id=? AND status='pending'").bind(m[2]).first();
+    if(!row){await tg(env,"sendMessage",{chat_id:chat,text:"این پیش‌نمایش قبلاً بررسی شده است."});return new Response("ok")}
+    if(m[1]==="cancel"){
+      await env.DB.prepare("UPDATE pending SET status='cancelled' WHERE id=?").bind(m[2]).run();
+      await tg(env,"sendMessage",{chat_id:chat,text:"لغو شد؛ چیزی در حسابینو ثبت نشد."});return new Response("ok");
+    }
+    await env.DB.prepare("UPDATE pending SET status='approved' WHERE id=?").bind(m[2]).run();
+    await env.DB.prepare("INSERT OR IGNORE INTO approved(id,payload,status,created_at) VALUES(?,?,'ready',?)").bind(row.id,row.payload,now()).run();
+    const p=JSON.parse(row.payload);
+    await tg(env,"sendMessage",{chat_id:chat,text:"✅ تأیید شد و در صف همگام‌سازی حسابینو قرار گرفت.\\n"+(p.kind==="inc"?"درآمد":"هزینه")+": "+fa(p.amount)+" تومان\\nبا باز شدن حسابینو، در دفتر مالی ثبت می‌شود."});
+    return new Response("ok");
+  }
+  const msg=u.message;if(!msg?.text)return new Response("ok");
+  const text=msg.text.trim();
+  if(/^\/start(?:@\w+)?$/i.test(text)||text==="❔ راهنما"){await welcome(env,chat);return new Response("ok")}
+  if(text==="📊 گزارش روزانه"||/^\/report$/i.test(text)){await report(env,chat);return new Response("ok")}
+  if(text==="➕ ثبت درآمد"||text==="➖ ثبت هزینه"){
+    await setting(env.DB,"mode",text.includes("درآمد")?"inc":"exp");
+    await tg(env,"sendMessage",{chat_id:chat,text:"مبلغ و شرح را بفرست؛ نمونه: ۵۰۰۰۰۰ تومان بابت تعمیر گوشی"});return new Response("ok");
+  }
+  let p=parseMessage(text);const mode=await setting(env.DB,"mode");
+  if(p.error&&mode&&p.error.includes("نوع تراکنش"))p=parseMessage((mode==="inc"?"درآمد ":"هزینه ")+text);
+  if(p.error){await tg(env,"sendMessage",{chat_id:chat,text:"⚠️ "+p.error});return new Response("ok")}
+  await setting(env.DB,"mode","");
+  const uuid=crypto.randomUUID();p.id=uuid;p.chat_id=chat;p.source_update_id=id;
+  await env.DB.prepare("INSERT INTO pending(id,source_update_id,payload,status,created_at) VALUES(?,?,?,'pending',?)").bind(uuid,id,JSON.stringify(p),now()).run();
+  const label=p.kind==="inc"?"درآمد":"هزینه";
+  await tg(env,"sendMessage",{chat_id:chat,text:"🧾 پیش‌نمایش ثبت\\n\\nنوع: "+label+"\\nمبلغ: "+fa(p.amount)+" تومان\\nشرح: "+p.description+"\\nمحل ثبت: "+(p.vpn?"پنل مستقل VPN":"حسابینو") +"\\n\\nتأیید می‌کنی؟",reply_markup:{inline_keyboard:[[{text:"✅ تأیید و ثبت",callback_data:"txn:approve:"+uuid},{text:"لغو",callback_data:"txn:cancel:"+uuid}]]}});
+  return new Response("ok");
+}
+async function authorized(req,env){
+  const token=(req.headers.get("Authorization")||"").replace(/^Bearer\s+/i,"");
+  if(!token)return false;const h=await hash(token);
+  return !!(await env.DB.prepare("SELECT id FROM devices WHERE token_hash=? AND active=1").bind(h).first());
+}
+async function api(req,env,url){
+  if(url.pathname==="/api/pair"&&req.method==="POST"){
+    const b=await req.json();if(!env.PAIR_CODE||b.code!==env.PAIR_CODE)return json({error:"کد اتصال نادرست است."},401);
+    const token=hex(crypto.getRandomValues(new Uint8Array(32)));await env.DB.prepare("INSERT INTO devices(id,token_hash,created_at,active) VALUES(?,?,?,1)").bind(crypto.randomUUID(),await hash(token),now()).run();
+    return json({token});
+  }
+  if(!await authorized(req,env))return json({error:"دسترسی غیرمجاز؛ ابتدا اتصال ابری را جفت‌سازی کن."},401);
+  if(url.pathname==="/api/pull"&&req.method==="GET"){
+    const r=await env.DB.prepare("SELECT id,payload,created_at FROM approved WHERE status='ready' ORDER BY created_at LIMIT 100").all();
+    return json({items:(r.results||[]).map(x=>({id:x.id,...JSON.parse(x.payload),created_at:x.created_at}))});
+  }
+  if(url.pathname==="/api/ack"&&req.method==="POST"){
+    const b=await req.json();const ids=Array.isArray(b.ids)?b.ids.slice(0,100):[];for(const id of ids)await env.DB.prepare("UPDATE approved SET status='synced',synced_at=? WHERE id=? AND status='ready'").bind(now(),String(id)).run();return json({ok:true,count:ids.length});
+  }
+  if(url.pathname==="/api/snapshot"&&req.method==="POST"){
+    const b=await req.json();const safe={income_today:Number(b.income_today)||0,expense_today:Number(b.expense_today)||0,income_month:Number(b.income_month)||0,expense_month:Number(b.expense_month)||0,balance:Number(b.balance)||0,updated_at:now()};
+    await env.DB.prepare("INSERT INTO snapshots(id,payload,updated_at) VALUES(1,?,?) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload,updated_at=excluded.updated_at").bind(JSON.stringify(safe),now()).run();return json({ok:true});
+  }
+  return json({error:"Not found"},404);
+}
+async function setupWebhook(req,env,url){
+  const key=req.headers.get("X-Admin-Key");if(!env.ADMIN_KEY||key!==env.ADMIN_KEY)return new Response("Forbidden",{status:403});
+  const result=await tg(env,"setWebhook",{url:url.origin+"/telegram",secret_token:env.TG_WEBHOOK_SECRET,allowed_updates:["message","callback_query"],drop_pending_updates:false,max_connections:5});
+  return json({ok:!!result});
+}
+async function scheduled(env){
+  const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Tehran",hour:"2-digit",minute:"2-digit",year:"numeric",month:"2-digit",day:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
+  const get=t=>parts.find(p=>p.type===t)?.value;const hh=Number(get("hour")),mm=Number(get("minute")),date=get("year")+"-"+get("month")+"-"+get("day");
+  if(hh!==22||mm>4)return;
+  if(await setting(env.DB,"daily_sent")===date)return;
+  const owner=await setting(env.DB,"owner_chat");if(!owner)return;
+  await report(env,owner);await setting(env.DB,"daily_sent",date);
+}
+export default {
+  async fetch(req,env,ctx){
+    const url=new URL(req.url);
+    if(req.method==="OPTIONS")return new Response(null,{headers:cors});
+    try{
+      if(url.pathname==="/health")return json({ok:true,service:"hesabino-telegram-cloud",time:now()});
+      if(url.pathname==="/telegram"&&req.method==="POST")return onUpdate(req,env);
+      if(url.pathname==="/admin/set-webhook"&&req.method==="POST")return setupWebhook(req,env,url);
+      if(url.pathname.startsWith("/api/"))return api(req,env,url);
+      return json({service:"Hesabino Telegram Cloud",ok:true});
+    }catch(e){console.error("Hesabino worker error",e);return json({error:String(e.message||e)},500)}
+  },
+  async scheduled(event,env,ctx){ctx.waitUntil(scheduled(env))}
+};
