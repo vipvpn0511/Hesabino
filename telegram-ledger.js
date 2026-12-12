@@ -47,7 +47,7 @@ function amountFrom(text){
  while((m=re.exec(s))){
   const d=m[1].replace(/[,.٬]/g,'');
   const before=s.slice(Math.max(0,m.index-1),m.index),after=s.slice(re.lastIndex,re.lastIndex+1);
-  if(before==='/'||before==='-'||after==='/'||after==='-')continue;
+  if(/^\\d{4}[./]\\d{1,2}[./]\\d{1,2}$/.test(m[1])||before==='/'||before==='-'||after==='/'||after==='-')continue;
   if(!d||d.length>13||/^(?:0?9\d{9}|98\d{10})$/.test(d))continue;
   let n=Number(d)*(m[2]==='میلیارد'?1e9:m[2]==='میلیون'?1e6:m[2]==='هزار'?1e3:1);
   if(m[3]==='ریال')n=Math.round(n/10);
