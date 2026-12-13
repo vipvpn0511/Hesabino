@@ -120,3 +120,11 @@ test('Telegram daily report schedule and configured background runner are aligne
   assert.match(bridge, /۲۱:۰۰/);
   assert.doesNotMatch(config, /BackgroundRunner/);
 });
+
+test('Telegram cloud transactions are acknowledged only after the exact record is persisted', async () => {
+  const bridge = await read('telegram-ledger.js');
+  assert.match(bridge, /if\(save\(\)===false\)throw new Error/);
+  assert.match(bridge, /const persisted=p\.vpn/);
+  assert.match(bridge, /telegramCloudId/);
+  assert.match(bridge, /تراکنش ابری در صف باقی می‌ماند/);
+});
