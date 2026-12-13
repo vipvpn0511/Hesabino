@@ -4,13 +4,15 @@ import { readFile } from 'node:fs/promises';
 const read = (path) => readFile(new URL('../' + path, import.meta.url), 'utf8');
 
 test('premium transaction module is included in web, offline cache, and Android sync', async () => {
-  const [html, sw, workflow] = await Promise.all([read('index.html'), read('sw.js'), read('.github/workflows/build.yml')]);
+  const [html, sw, workflow, gradle] = await Promise.all([read('index.html'), read('sw.js'), read('.github/workflows/build.yml'), read('android/app/build.gradle')]);
   assert.match(html, /premium-transactions\.js/);
   assert.match(html, /data-v="ptx"/);
   assert.match(sw, /premium-transactions\.js/);
   assert.match(sw, /hesabino-v92-premium-transactions/);
   assert.match(workflow, /cp premium-transactions\.js www\/premium-transactions\.js/);
   assert.match(workflow, /node --check premium-transactions\.js/);
+  assert.match(gradle, /applicationIdSuffix ".test"/);
+  assert.match(gradle, /versionNameSuffix "-test"/);
 });
 
 test('transaction ledger separates real income, expenses, and internal transfers', async () => {
