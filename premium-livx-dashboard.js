@@ -82,7 +82,7 @@ function setupHome(){
 }
 function sheet(title,items){const sh=$('#sh'),ov=$('#ov');if(!sh||!ov)return;sh.innerHTML='<h2>'+title+'</h2><div class="hes-sheet-grid">'+items.map(x=>'<button data-hes-action="'+x.action+'">'+x.icon+'　'+x.label+'</button>').join('')+'</div>';sh.classList.add('o');ov.classList.add('o')}
 function clickStashed(selector){const b=$('#hes-action-stash')?.querySelector(selector);if(b){b.click();return true}return false}
-function showSettings(){if(typeof setSheet==='function')setSheet();const sh=$('#sh');if(!sh)return;const box=document.createElement('div');box.innerHTML='<h3 style="font-size:14px;margin:14px 0 7px">رنگ‌بندی حسابینو</h3><div class="hes-theme-row"><button data-hes-palette="gold">مشکی و طلایی</button><button data-hes-palette="blue">آبی و سفید</button></div>';sh.appendChild(box);syncThemeButtons()}
+function showSettings(){if(typeof setSheet==='function')setSheet();syncThemeButtons()}
 function syncThemeButtons(){document.querySelectorAll('[data-hes-palette]').forEach(b=>b.classList.toggle('selected',(document.documentElement.dataset.palette||'gold')===b.dataset.hesPalette))}
 function setPalette(v){const p=v==='blue'?'blue':'gold';document.documentElement.dataset.palette=p;S.palette=p;save();syncThemeButtons()}
 function drawNav(){
