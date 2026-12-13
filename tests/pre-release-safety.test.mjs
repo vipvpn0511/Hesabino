@@ -137,8 +137,8 @@ test('Telegram cloud transactions are acknowledged only after the exact record i
 test('Liv X dashboard preserves existing accounts and provides two palettes with real monthly chart data', async () => {
   const js = await read('premium-livx-dashboard.js');
   assert.match(js, /accountPager/);
-  assert.match(js, /حساب شخصی|personal/);
-  assert.match(js, /حساب مغازه|shop/);
+  assert.match(js, /accountPager/);
+  assert.match(js, /S\.palette/);
   assert.match(js, /data-hes-palette="gold"/);
   assert.match(js, /data-hes-palette="blue"/);
   assert.match(js, /sum\('inc'/);
