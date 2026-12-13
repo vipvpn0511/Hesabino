@@ -73,7 +73,7 @@ html[data-palette="blue"] .hes-bottom-nav button.active{background:rgba(52,120,2
 @media(max-width:370px){.hes-bottom-nav .hes-nav-track{gap:3px;padding:6px}.hes-bottom-nav button{font-size:9px;padding:7px 1px}.hes-bottom-nav button .nicon{width:24px;height:24px}.hes-bottom-nav button .nicon svg{width:21px;height:21px}.hes-balance-card .bal{font-size:27px!important}}
 `;
 const st=document.createElement('style');st.textContent=css+`
-.sheet.hes-bank-fullscreen{position:fixed;inset:0;left:0;right:0;bottom:auto;width:100%;max-width:none;height:100vh;height:100dvh;max-height:100dvh;margin:0;border-radius:0;padding:calc(18px + env(safe-area-inset-top,0px)) 16px calc(22px + env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain;transform:translateY(105%)}
+.sheet.hes-bank-fullscreen{position:fixed;inset:0;left:0;right:0;bottom:auto;z-index:19;width:100%;max-width:none;height:100vh;height:100dvh;max-height:100dvh;margin:0;border-radius:0;padding:calc(18px + env(safe-area-inset-top,0px)) 16px calc(112px + env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain;transform:translateY(105%)}
 .sheet.hes-bank-fullscreen.o{transform:translateY(0)}
 .sheet.hes-bank-fullscreen:before{display:none}
 .sheet.hes-bank-fullscreen .hes-bank-close{position:sticky;top:0;z-index:3;float:left;width:38px;height:38px;border:1px solid var(--gl);border-radius:13px;background:var(--g);color:var(--tx);font-size:20px;line-height:1}
@@ -238,6 +238,8 @@ function openBankSection(key){
 }
 
 function route(name){
+ /* Close the previous sheet before changing primary destinations. */
+ $('#sh')?.classList.remove('o','hes-bank-fullscreen');$('#ov')?.classList.remove('o');
  active=name;drawNav();
  if(name==='home'){goHome();return}
  if(name==='bank'){openBankSection('accounts');return}
@@ -252,10 +254,9 @@ document.addEventListener('click',e=>{
  const n=e.target.closest('[data-hes-nav]');if(n){e.preventDefault();route(n.dataset.hesNav);return}
  const a=e.target.closest('[data-hes-action]');if(a){const k=a.dataset.hesAction;$('#ov')?.classList.remove('o');$('#sh')?.classList.remove('o');
  const map={bank:'bank',chq:'chq',sms:'sms',ins:'ins',safe:'safe',tg:'tg',more:'more'};
- if(k==='backup'){if(typeof bkp==='function')bkp();return}
+ if(k==='backup'){if(typeof window.hesabinoOpenBackup==='function')window.hesabinoOpenBackup();else if(typeof window.backupOnlyHTML==='function'){const sh=$('#sh'),ov=$('#ov');sh.innerHTML='<h2>پشتیبان‌گیری و بازیابی</h2>'+window.backupOnlyHTML();sh.classList.add('o');ov.classList.add('o')}return}
  if(k==='privacy'){if(typeof setSheet==='function')setSheet();return}
  if(k==='safe'){if(typeof window.hesSafeOpen==='function')window.hesSafeOpen();else if(!clickStashed('[data-v="safe"]'))toast('گاو صندوق در حال بارگذاری است');return}
- if(k==='backup'){if(typeof bkp==='function')bkp();else if(typeof window.backupOnlyHTML==='function')open('<h2>پشتیبان‌گیری و بازیابی</h2>'+window.backupOnlyHTML());return}
  if(map[k]){if(!clickStashed('[data-v="'+map[k]+'"]')){if(k==='ins'&&typeof listSheet==='function')listSheet('ins');else if(k==='bank'&&typeof listSheet==='function')listSheet('bank')}return}
  }
  const p=e.target.closest('[data-hes-palette]');if(p){setPalette(p.dataset.hesPalette);return}
