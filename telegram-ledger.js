@@ -101,7 +101,7 @@ function panel(){
  (paired?'<button class="btn s" data-hes-tg="sync">همگام‌سازی همین حالا</button><button class="btn s" data-hes-tg="unlink">قطع اتصال این دستگاه</button>':'<button class="btn s" data-hes-tg="pair">اتصال حسابینو</button>')+
  '</div>'+
  '<small style="display:block;color:var(--mu);margin-top:8px">وضعیت: '+(c.lastCloudError?'<span style="color:var(--rd)">'+esc(c.lastCloudError)+'</span>':c.lastCloudSync?'متصل · آخرین همگام‌سازی '+esc(c.lastCloudSync):paired?'اتصال برقرار است؛ در انتظار همگام‌سازی':'هنوز جفت‌سازی نشده')+'</small>'+
- '<small style="display:block;color:var(--mu);margin-top:5px">گزارش روزانه ابری طبق زمان‌بندی Worker ساعت ۲۲:۰۰ تهران ارسال می‌شود. حسابینو برای دریافت تراکنش‌ها باید گاهی باز باشد.</small></section>';
+ '<small style="display:block;color:var(--mu);margin-top:5px">گزارش روزانه ابری طبق زمان‌بندی Worker ساعت ۲۱:۰۰ تهران ارسال می‌شود. حسابینو برای دریافت تراکنش‌ها باید گاهی باز باشد.</small></section>';
 }
 window.tgHTML=panel;
 document.addEventListener('click',async e=>{
