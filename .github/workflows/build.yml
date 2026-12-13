@@ -86,6 +86,7 @@ jobs:
           node --check telegram-ledger.js
           node --check offline-banking.js
           node --check tools/gen-icons.js
+          node --input-type=module --check < cloud/telegram-worker/src/index.js
           python3 - <<'PY'
           import re, pathlib
           html = pathlib.Path('index.html').read_text(encoding='utf-8')
