@@ -91,23 +91,6 @@ if(typeof window.settingsTilesHTML==='function'){
  '<div class="set g"><span>🧠 تحلیلگر مالی محلی</span><button class="btn s" data-pb-open="analyst">پرسش</button></div>';};
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pb-open]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();if(b.dataset.pbOpen==='budget')render();else analyst()},true);
-/* Add budget threshold alerts to the app's existing notification center. */
-try{
- const original=window.alerts;
- if(typeof original==='function'&&!original.__hesBudgetWrapped){
-  const wrapped=function(){
-   const list=original.apply(this,arguments)||[];
-   try{ensure();const m=currentMonth();S.budgets.filter(x=>x.month===m).forEach(x=>{
-    const spentNow=spent(m,x.cat),limit=+x.limit||0;if(!limit)return;
-    const pct=spentNow/limit*100;if(pct<80)return;
-    const over=spentNow>limit,dayKey=D();
-    list.push({c:over?'var(--rd)':'var(--or)',t:over?'سقف بودجه «'+esc(x.cat)+'» رد شد':'مصرف بودجه «'+esc(x.cat)+'» به ۸۰٪ رسید',s:money(spentNow)+' از '+money(limit)+' · '+Math.round(pct)+'٪',b:'گزارش',at:'data-pb-open="budget"'});
-   })}catch(_){}
-   return list;
-  };
-  wrapped.__hesBudgetWrapped=true;window.alerts=wrapped;
- }
-}catch(_){}
 window.hesabinoBudgetReport=reportScreen;
 window.hesabinoBudgetCenter=render;
 })();
