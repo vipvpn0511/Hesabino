@@ -117,7 +117,7 @@ test('Telegram daily report schedule and configured background runner are aligne
   ]);
   assert.doesNotThrow(() => JSON.parse(config));
   assert.match(worker, /if\(hh!==21\|\|mm>4\)return/);
-  assert.match(bridge, /۲۱:۰۰/);
+  assert.match(bridge, /زمان‌بندی سرور/);
   assert.doesNotMatch(config, /BackgroundRunner/);
 });
 
