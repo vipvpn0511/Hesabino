@@ -8,7 +8,7 @@ test('premium transaction module is included in web, offline cache, and Android 
   assert.match(html, /premium-transactions\.js/);
   assert.match(html, /data-v="ptx"/);
   assert.match(sw, /premium-transactions\.js/);
-  assert.match(sw, /hesabino-v96-bank-hub-motion/);
+  assert.match(sw, /hesabino-v97-bank-fullscreen-ledger-time/);
   assert.match(html, /premium-livx-dashboard\.js/);
   assert.match(sw, /premium-livx-dashboard\.js/);
   assert.match(workflow, /cp premium-livx-dashboard\.js www\/premium-livx-dashboard\.js/);
@@ -155,7 +155,7 @@ test('premium dashboard uses fixed five-item vector navigation and safe horizont
  assert.match(js, /<svg viewBox="0 0 24 24"/);
  assert.match(js, /Stable horizontal swipe between primary sections/);
  assert.match(js, /Math\.abs\(dy\)>48/);
- assert.match(sw, /hesabino-v96-bank-hub-motion/);
+ assert.match(sw, /hesabino-v97-bank-fullscreen-ledger-time/);
 });
 
 
@@ -167,5 +167,22 @@ test('bank tab opens bank accounts, checks and installments inside a single sect
  assert.match(js, /listSheet\('ins'\)/);
  assert.match(js, /chqSheet\(\)/);
  assert.match(js, /prefers-reduced-motion:reduce/);
- assert.match(sw, /hesabino-v96-bank-hub-motion/);
+ assert.match(sw, /hesabino-v97-bank-fullscreen-ledger-time/);
+});
+
+test('bank opens as a true full-screen workspace with a working close control', async () => {
+ const js = await read('premium-livx-dashboard.js');
+ assert.match(js, /hes-bank-fullscreen/);
+ assert.match(js, /data-hes-bank-close/);
+ assert.match(js, /position:fixed;inset:0/);
+ assert.match(js, /height:100dvh/);
+ assert.match(js, /data-hes-bank-section/);
+});
+test('accounting ledger uses the available screen width and requires exact time for new and edited transactions', async () => {
+ const [js, html, sw] = await Promise.all([read('premium-transactions.js'), read('index.html'), read('sw.js')]);
+ assert.match(js, /ptx-ledger-mode/);
+ assert.match(html, /برای ثبت دقیق، ساعت و دقیقه و ثانیه را وارد کنید/);
+ assert.match(html, /id="ftime" type="time" step="1"/);
+ assert.match(js, /toLocaleTimeString\('fa-IR'.*second:'2-digit'/);
+ assert.match(sw, /hesabino-v97-bank-fullscreen-ledger-time/);
 });

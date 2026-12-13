@@ -72,7 +72,18 @@ html[data-palette="blue"] .hes-bottom-nav button.active{background:rgba(52,120,2
 .hes-market-note{font-size:9px;color:var(--mu);margin-top:4px}
 @media(max-width:370px){.hes-bottom-nav .hes-nav-track{gap:3px;padding:6px}.hes-bottom-nav button{font-size:9px;padding:7px 1px}.hes-bottom-nav button .nicon{width:24px;height:24px}.hes-bottom-nav button .nicon svg{width:21px;height:21px}.hes-balance-card .bal{font-size:27px!important}}
 `;
-const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+const st=document.createElement('style');st.textContent=css+`
+.sheet.hes-bank-fullscreen{position:fixed;inset:0;left:0;right:0;bottom:auto;width:100%;max-width:none;height:100vh;height:100dvh;max-height:100dvh;margin:0;border-radius:0;padding:calc(18px + env(safe-area-inset-top,0px)) 16px calc(22px + env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain;transform:translateY(105%)}
+.sheet.hes-bank-fullscreen.o{transform:translateY(0)}
+.sheet.hes-bank-fullscreen:before{display:none}
+.sheet.hes-bank-fullscreen .hes-bank-close{position:sticky;top:0;z-index:3;float:left;width:38px;height:38px;border:1px solid var(--gl);border-radius:13px;background:var(--g);color:var(--tx);font-size:20px;line-height:1}
+.sheet.hes-bank-fullscreen h2{padding-top:4px;margin:5px 48px 16px 0}
+.sheet.hes-bank-fullscreen .hes-bank-tabs{position:sticky;top:0;z-index:2;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.app.ptx-ledger-mode{width:100%;max-width:none;padding:8px 14px calc(120px + env(safe-area-inset-bottom,0px))}
+.ptx-ledger-mode .ptx-page{width:100%;max-width:1120px;padding-top:12px}
+.ptx-ledger-mode .ptx-columns{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:390px){.ptx-ledger-mode .ptx-page{padding-left:0;padding-right:0}.ptx-ledger-mode .ptx-columns{gap:7px}.ptx-ledger-mode .ptx-column{padding:7px}.ptx-ledger-mode .ptx-card{padding:8px!important}}
+`;document.head.appendChild(st);
 let baseRender=render,active='home',nav;
 function getOriginal(selector){return $(selector)}
 function incomeExpenseChart(){const ms=typeof months==='function'?months().slice(0,6).reverse():[],vals=ms.map(o=>({label:o.s,inc:sum('inc',o.m),exp:sum('exp',o.m)})),max=Math.max(1,...vals.flatMap(v=>[v.inc,v.exp]));return '<div class="ch g"><div class="row"><h3>درآمد و هزینه</h3><div class="lg"><span><i style="background:var(--gr)"></i>درآمد</span><span><i style="background:var(--rd)"></i>هزینه</span></div></div><div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;align-items:end;height:128px;margin-top:16px">'+vals.map(v=>'<div style="display:flex;align-items:end;justify-content:center;gap:3px;height:100%;border-bottom:1px solid var(--gl)"><i title="درآمد '+money(v.inc)+'" style="width:9px;height:'+Math.max(3,Math.round(v.inc/max*92))+'px;border-radius:5px 5px 2px 2px;background:var(--gr)"></i><i title="هزینه '+money(v.exp)+'" style="width:9px;height:'+Math.max(3,Math.round(v.exp/max*92))+'px;border-radius:5px 5px 2px 2px;background:var(--rd)"></i></div>').join('')+'</div><div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin-top:6px;text-align:center;color:var(--mu);font-size:9px">'+vals.map(v=>'<span>'+esc(v.label)+'</span>').join('')+'</div></div>'}
@@ -148,7 +159,12 @@ function openBankSection(key){
  if(key==='checks'){if(typeof chqSheet==='function')chqSheet();else return}
  else if(key==='installments'){if(typeof listSheet==='function')listSheet('ins');else return}
  else {if(typeof bankSheet==='function')bankSheet();else return;key='accounts'}
+ const sh=$('#sh');if(!sh)return;
+ sh.classList.add('hes-bank-fullscreen');
  decorateBankSection(key);
+ if(!sh.querySelector('[data-hes-bank-close]')){
+  const closeBtn=document.createElement('button');closeBtn.type='button';closeBtn.className='hes-bank-close';closeBtn.dataset.hesBankClose='1';closeBtn.setAttribute('aria-label','بستن صفحه بانک');closeBtn.textContent='×';sh.prepend(closeBtn);
+ }
 }
 
 function route(name){
@@ -161,6 +177,7 @@ function route(name){
  if(name==='tools'){sheet('ابزارها',[{action:'tg',icon:'➤',label:'تلگرام'},{action:'more',icon:'⋯',label:'بیشتر امکانات'}]);return}
 }
 document.addEventListener('click',e=>{
+ const bankClose=e.target.closest('[data-hes-bank-close]');if(bankClose){e.preventDefault();$('#sh')?.classList.remove('hes-bank-fullscreen','o');$('#ov')?.classList.remove('o');return}
  const bs=e.target.closest('[data-hes-bank-section]');if(bs){e.preventDefault();openBankSection(bs.dataset.hesBankSection);return}
  const n=e.target.closest('[data-hes-nav]');if(n){e.preventDefault();route(n.dataset.hesNav);return}
  const a=e.target.closest('[data-hes-action]');if(a){const k=a.dataset.hesAction;$('#ov')?.classList.remove('o');$('#sh')?.classList.remove('o');
