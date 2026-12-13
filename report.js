@@ -14,7 +14,7 @@ addEventListener('checkReport', async (resolve, reject) => {
     const r = CapacitorKV.get('cfg');
     const c = r && r.value ? JSON.parse(r.value) : null;
     if (!c || !c.on || !c.token || !c.chat) return resolve();
-    const now = lt(c.off), m = /^(\d{1,2}):(\d{2})$/.exec(c.time || '22:00') || [0, 22, 0];
+    const now = lt(c.off), m = /^(\d{1,2}):(\d{2})$/.exec(c.time || '21:00') || [0, 21, 0];
     const sent = CapacitorKV.get('sent');
     // فقط وقتی گزارشِ امروز آماده است (برنامه امروز باز شده) و هنوز نرفته
     if (c.date !== now.date || now.min < (+m[1]) * 60 + (+m[2]) || (sent && sent.value === now.date)) return resolve();
