@@ -4,7 +4,7 @@
 if(typeof S==='undefined'||typeof save!=='function'||typeof open!=='function')return;
 const $=q=>document.querySelector(q),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>Math.round(Number(n)||0).toLocaleString('fa-IR')+' تومان',clone=o=>JSON.parse(JSON.stringify(o));
-const keys=['tx','ba','tf','vc','vp','vs','vx','ck','cc','goals','archives','audit'];
+const keys=['tx','ba','tf','vc','vp','vs','vx','ck','cc','goals','archives','audit','budgets'];
 const ensure=()=>{S.tx=Array.isArray(S.tx)?S.tx:[];['ba','tf','vc','vp','vs','vx','ck','cc','goals','archives','audit'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=[]})};
 const today=()=>D(),month=()=>mk(D()),monthLabel=m=>(months().find(x=>x.m===m)||{}).l||m;
 function radar(){
