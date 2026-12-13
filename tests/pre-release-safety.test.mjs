@@ -150,10 +150,10 @@ test('Liv X dashboard preserves existing accounts and provides two palettes with
 
 
 test('premium dashboard uses fixed five-item vector navigation and safe horizontal section swipes', async () => {
- const js = await read('premium-livx-dashboard.js');
+ const [js, sw] = await Promise.all([read('premium-livx-dashboard.js'), read('sw.js')]);
  assert.match(js, /grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
  assert.match(js, /<svg viewBox="0 0 24 24"/);
  assert.match(js, /Stable horizontal swipe between primary sections/);
  assert.match(js, /Math\.abs\(dy\)>48/);
- assert.match(js, /hesabino-v95-vibrant-swipe-nav/);
+ assert.match(sw, /hesabino-v95-vibrant-swipe-nav/);
 });
