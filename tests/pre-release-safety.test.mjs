@@ -155,7 +155,7 @@ test('premium dashboard uses fixed five-item vector navigation and safe horizont
  assert.match(js, /<svg viewBox="0 0 24 24"/);
  assert.match(js, /Stable horizontal swipe between primary sections/);
  assert.match(js, /Math\.abs\(dy\)>48/);
- assert.match(sw, /hesabino-v95-vibrant-swipe-nav/);
+ assert.match(sw, /hesabino-v96-bank-hub-motion/);
 });
 
 
