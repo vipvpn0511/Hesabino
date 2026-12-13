@@ -62,3 +62,44 @@ test('premium transactions remain local-first and do not call remote APIs', asyn
   const js = await read('premium-transactions.js');
   assert.doesNotMatch(js, /fetch\s*\(|XMLHttpRequest|WebSocket|api\.telegram\.org/i);
 });
+import { runInNewContext } from 'node:vm';
+
+test('transaction ledger renders real income, expenses, transfers and honest legacy time labels', async () => {
+  const js = await read('premium-transactions.js');
+  const today = new Date().toISOString().slice(0, 10);
+  const app = { innerHTML: '' };
+  const handlers = {};
+  const doc = {
+    addEventListener: (name, fn) => { handlers[name] = fn; },
+    querySelectorAll: () => [],
+    getElementById: (id) => id === 'app' ? app : null,
+    createElement: () => ({ style: {}, textContent: '' }),
+    head: { appendChild: () => {} }
+  };
+  const context = {
+    document: doc,
+    window: {},
+    S: { tx: [
+      { id: 1, k: 'inc', t: 'فروش تعمیرات', a: 1250000, d: today },
+      { id: 2, k: 'exp', t: 'خرید قطعه', a: 350000, d: today }
+    ], tf: [{ id: 3, f: 'a', t: 'b', a: 100000, d: today }] },
+    save: () => true,
+    open: () => {},
+    render: () => {},
+    D: () => today,
+    mk: (d) => d.slice(0, 7),
+    jf: (d) => d,
+    ACCS: () => [],
+    TFS: function(){ return context.S.tf; },
+    toast: () => {},
+    confirm: () => true
+  };
+  runInNewContext(js, context);
+  context.window.HesabinoTransactions.open();
+  assert.match(app.innerHTML, /فروش تعمیرات/);
+  assert.match(app.innerHTML, /خرید قطعه/);
+  assert.match(app.innerHTML, /انتقال بین حساب‌ها/);
+  assert.match(app.innerHTML, /ساعت دقیق برای این رکورد ثبت نشده/);
+  assert.match(app.innerHTML, /۱٬۲۵۰٬۰۰۰/);
+  assert.match(app.innerHTML, /۳۵۰٬۰۰۰/);
+});
