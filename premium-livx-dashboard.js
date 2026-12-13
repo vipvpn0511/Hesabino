@@ -83,7 +83,6 @@ const st=document.createElement('style');st.textContent=css+`
 .ptx-ledger-mode .ptx-page{width:100%;max-width:1120px;padding-top:12px}
 .ptx-ledger-mode .ptx-columns{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:390px){.ptx-ledger-mode .ptx-page{padding-left:0;padding-right:0}.ptx-ledger-mode .ptx-columns{gap:7px}.ptx-ledger-mode .ptx-column{padding:7px}.ptx-ledger-mode .ptx-card{padding:8px!important}}
-`
 /* Premium home balance cards and refined financial charts */
 .hes-balance-card{padding:10px!important;border-radius:28px!important;background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.018))!important;border:1px solid var(--gl)!important;box-shadow:0 18px 42px rgba(0,0,0,.17),inset 0 1px 0 rgba(255,255,255,.12)!important}
 .hes-balance-card .accountPager{display:flex;gap:12px;width:100%;margin:0;padding:0 0 4px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
@@ -139,7 +138,7 @@ const st=document.createElement('style');st.textContent=css+`
 .hes-chart .sum .rg{width:82px;height:82px;filter:drop-shadow(0 5px 10px rgba(55,135,220,.13))}
 @media(max-width:380px){.hes-balance-card{padding:7px!important}.hes-balance-card .heroSlide .hero{padding:18px 14px 15px!important;min-height:310px}.hes-balance-card .heroSlide .bal{font-size:27px!important}.hes-chart-foot>div{padding:8px}.hes-chart-foot b{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.hes-balance-card .pagerHint i{transition:none}}
-;document.head.appendChild(st);
+`;document.head.appendChild(st);
 let baseRender=render,active='home',nav;
 function getOriginal(selector){return $(selector)}
 function incomeExpenseChart(){
