@@ -41,9 +41,10 @@ function addApproved(p){
   S.tx.push(x);
  }
  c.cloudDone.push(id);c.cloudDone=c.cloudDone.slice(-500);
- save();
- const stored=localStorage.getItem('hesabino-v1');
- if(!stored)throw new Error('ذخیره محلی حسابینو تأیید نشد.');
+ if(save()===false)throw new Error('ذخیره محلی حسابینو ناموفق بود؛ تراکنش ابری تأیید نمی‌شود.');
+ let stored;try{stored=JSON.parse(localStorage.getItem('hesabino-v1')||'{}')}catch(_){stored={}}
+ const persisted=p.vpn?(kind==='inc'?(stored.vs||[]):(stored.vx||[])).some(x=>String(x.telegramCloudId||'')===id):(stored.tx||[]).some(x=>String(x.telegramCloudId||'')===id);
+ if(!persisted)throw new Error('ثبت تراکنش در حافظه دستگاه تأیید نشد؛ تراکنش ابری در صف باقی می‌ماند.');
  return true;
 }
 async function pushSnapshot(){
