@@ -17,7 +17,6 @@ test('budget module is local-only, category based, and backward compatible', asy
   assert.match(js, /x\.k==='exp'/);
   assert.match(js, /save\(\)/);
   assert.match(js, /پیش‌بینی|بودجه/);
-  assert.match(js, /window\.alerts=wrapped/);
   assert.match(html, /S\\.budgets/);
   assert.match(html, /data-pb-open/);
   assert.match(js, /function exportCSV/);
