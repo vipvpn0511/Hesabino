@@ -254,6 +254,8 @@ document.addEventListener('click',e=>{
  const map={bank:'bank',chq:'chq',sms:'sms',ins:'ins',safe:'safe',tg:'tg',more:'more'};
  if(k==='backup'){if(typeof bkp==='function')bkp();return}
  if(k==='privacy'){if(typeof setSheet==='function')setSheet();return}
+ if(k==='safe'){if(typeof window.hesSafeOpen==='function')window.hesSafeOpen();else if(!clickStashed('[data-v="safe"]'))toast('گاو صندوق در حال بارگذاری است');return}
+ if(k==='backup'){if(typeof bkp==='function')bkp();else if(typeof window.backupOnlyHTML==='function')open('<h2>پشتیبان‌گیری و بازیابی</h2>'+window.backupOnlyHTML());return}
  if(map[k]){if(!clickStashed('[data-v="'+map[k]+'"]')){if(k==='ins'&&typeof listSheet==='function')listSheet('ins');else if(k==='bank'&&typeof listSheet==='function')listSheet('bank')}return}
  }
  const p=e.target.closest('[data-hes-palette]');if(p){setPalette(p.dataset.hesPalette);return}
