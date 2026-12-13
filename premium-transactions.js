@@ -74,8 +74,8 @@ function render(){
  '<section class="ptx-transfer-section"><h3>انتقال‌های بین حساب‌ها</h3>'+(transferRows||'<p class="ptx-empty">انتقالی در این بازه ثبت نشده است.</p>')+'<small>انتقال بین حساب‌های خودت درآمد یا هزینه محسوب نمی‌شود و در جمع بالا دوباره‌شماری نشده است.</small></section>'+
  '<p class="ptx-footnote">برای تراکنش‌های قدیمی که زمان دقیق در اطلاعات قبلی ذخیره نشده، ساعت ساختگی نمایش داده نمی‌شود. ساعت جدید از زمان واردشده در فرم ثبت خوانده می‌شود.</p></section>';
 }
-function home(){isOpen=false;document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));const h=document.querySelector('nav [data-a="home"]');if(h)h.classList.add('on');if(typeof render==='function')render()}
-function openPage(){isOpen=true;document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));const h=document.querySelector('nav [data-v="ptx"]');if(h)h.classList.add('on');range='month';sort='new';query='';render()}
+function home(){isOpen=false;document.querySelector('.app')?.classList.remove('ptx-ledger-mode');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));const h=document.querySelector('nav [data-a="home"]');if(h)h.classList.add('on');if(typeof render==='function')render()}
+function openPage(){isOpen=true;document.querySelector('.app')?.classList.add('ptx-ledger-mode');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));const h=document.querySelector('nav [data-v="ptx"]');if(h)h.classList.add('on');range='month';sort='new';query='';render()}
 document.addEventListener('click',function(e){
  const homeButton=e.target.closest('nav [data-a="home"]');if(homeButton){isOpen=false;document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));homeButton.classList.add('on');return}
  const b=e.target.closest('[data-v="ptx"]');if(!b)return;
