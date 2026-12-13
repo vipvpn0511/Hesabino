@@ -23,6 +23,23 @@ const css=`
 @keyframes hesCardIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){#sh.o,#sh .item.g,#sh .tile.g,#app .hes-balance-card,#app .hes-market-strip,#app .hes-ai-card{animation:none!important}#sh button,#app button,.hes-bottom-nav button .nicon svg{transition:none!important}}
 
+/* Animated premium header, deposit bell and market freshness */
+#app>header{position:relative;overflow:hidden;padding:8px 4px 14px}
+#app>header:before{content:"";position:absolute;inset:-45% auto auto 18%;width:180px;height:110px;border-radius:50%;background:radial-gradient(ellipse,rgba(64,139,255,.22),transparent 70%);filter:blur(8px);pointer-events:none;animation:hesHeaderGlow 6s ease-in-out infinite alternate}
+#app>header .brand .logo{animation:hesLogoFloat 4s ease-in-out infinite;filter:drop-shadow(0 5px 12px rgba(48,116,226,.24))}
+#app>header .brand h1{background:linear-gradient(90deg,var(--tx),var(--pr),var(--tx));background-size:200% auto;background-clip:text;-webkit-background-clip:text;color:transparent;animation:hesTitleShine 7s linear infinite}
+#app>header .ib[data-v="bell"].hes-bell-ring{animation:hesBellRing .85s ease-in-out 2;transform-origin:50% 12%;color:var(--pr);box-shadow:0 0 0 5px rgba(240,196,94,.12),0 0 22px rgba(240,196,94,.28)}
+.hes-market{position:relative}
+.hes-market-card{cursor:default}
+.hes-market-card .hes-market-note{font-size:9px;line-height:1.6;color:var(--mu);margin-top:3px}
+.hes-market-refresh{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px 2px;margin-top:4px;border-top:1px solid var(--gl);font-size:9px;color:var(--mu)}
+.hes-market-refresh button{border:1px solid var(--gl);border-radius:10px;padding:5px 9px;color:var(--pr);font:700 10px Vazirmatn,Tahoma,sans-serif;background:rgba(120,145,185,.08)}
+.hes-market-refresh button.loading{opacity:.6;pointer-events:none}
+@keyframes hesHeaderGlow{from{transform:translate3d(-12px,0,0) scale(.9);opacity:.45}to{transform:translate3d(24px,8px,0) scale(1.25);opacity:.9}}
+@keyframes hesLogoFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-3px) rotate(-2deg)}}
+@keyframes hesTitleShine{to{background-position:200% center}}
+@keyframes hesBellRing{0%,100%{transform:rotate(0)}15%,45%,75%{transform:rotate(17deg)}30%,60%,90%{transform:rotate(-17deg)}}
+@media(prefers-reduced-motion:reduce){#app>header:before,#app>header .brand .logo,#app>header .brand h1,#app>header .ib[data-v="bell"].hes-bell-ring{animation:none!important}}
 :root{--hes-gold:#e5bd55;--hes-gold2:#b88b2d;--hes-black:#101114;--hes-black2:#17191e}
 html[data-palette="gold"]{--bg1:#080d19!important;--bg2:#101a2d!important;--g:rgba(19,29,49,.86)!important;--gl:rgba(126,165,235,.18)!important;--tx:#f4f7ff!important;--mu:#a2b1cb!important;--pr:#f0c45e!important;--gr:#54dfb0!important;--rd:#ff788f!important;--hero1:#102044!important;--hero2:#234b89!important;--surface:#14213a!important;--line:rgba(130,170,235,.16)!important;--sh:0 16px 38px rgba(0,0,0,.32)!important}
 html[data-palette="blue"]{--bg1:#eaf2ff!important;--bg2:#f7faff!important;--g:rgba(255,255,255,.9)!important;--gl:rgba(66,125,225,.2)!important;--tx:#142644!important;--mu:#62799d!important;--pr:#2766ef!important;--gr:#0baf83!important;--rd:#e64d78!important;--hero1:#123b83!important;--hero2:#347df4!important;--surface:#fff!important;--line:rgba(39,102,239,.12)!important;--sh:0 14px 32px rgba(33,91,190,.11)!important}
@@ -176,7 +193,7 @@ function setupHome(){
  const p=S.px||{},usd=p.usd?money(p.usd)+' تومان':'برای دریافت قیمت لمس کنید',gold=p.gold?money(p.gold)+' تومان':'قیمت در دسترس نیست';
  app.innerHTML=headMarkup+
  '<section class="hes-balance-card g">'+accountMarkup+'</section>'+
- '<section class="hes-market">'+marketCard('قیمت دلار',usd,p.t?'به‌روزرسانی '+String(p.t):'نرخ زنده در صورت اتصال منبع')+marketCard('قیمت طلا',gold,p.gold_t?'به‌روزرسانی '+String(p.gold_t):'نرخ زنده در صورت اتصال منبع')+'</section>'+
+ '<section class="hes-market">'+marketCard('قیمت دلار',usd,p.t?'به‌روزرسانی '+String(p.t):'نرخ مرجع در انتظار دریافت')+marketCard('قیمت طلا · هر گرم ۱۸ عیار',gold,p.gold_t?'به‌روزرسانی '+String(p.gold_t):'نرخ مرجع در انتظار دریافت')+'<div class="hes-market-refresh"><span id="hes-market-status">'+(p.freshness==='stale'?'داده قدیمی · '+(p.updated||''):(p.updated?'آخرین دریافت: '+p.updated:'منبع: PersianToolbox'))+'</span><button type="button" id="hes-market-reload">به‌روزرسانی ↻</button></div></section>'+
  aiMarkup+
  '<div class="hes-report-head"><h3>گزارش درآمد و هزینه</h3><small style="color:var(--mu)">این ماه</small></div>'+
  '<section class="hes-chart">'+sumMarkup+chartMarkup+'</section>';
@@ -263,7 +280,44 @@ document.addEventListener('click',e=>{
 },true);
 const oldSetSheet=window.setSheet;
 if(typeof oldSetSheet==='function'&&!oldSetSheet.__hesPalette){window.setSheet=function(){oldSetSheet();const sh=$('#sh');if(sh&&!sh.querySelector('[data-hes-palette]')){const box=document.createElement('div');box.innerHTML='<h3 style="font-size:14px;margin:14px 0 7px">رنگ‌بندی حسابینو</h3><div class="hes-theme-row"><button data-hes-palette="gold">مشکی و طلایی</button><button data-hes-palette="blue">آبی و سفید</button></div>';sh.appendChild(box);syncThemeButtons()}};window.setSheet.__hesPalette=true}
-const oldRender=render;render=function(){oldRender();setupHome();drawNav()};
+
+// Market reference feed: PersianToolbox public API. USD and gold values are converted IRR -> toman.
+let hesMarketBusy=false,hesMarketTimer=null;
+async function refreshHesMarket(){
+ if(hesMarketBusy)return;hesMarketBusy=true;
+ const status=document.querySelector('#hes-market-status'),btn=document.querySelector('#hes-market-reload');
+ if(status)status.textContent='در حال دریافت قیمت…';if(btn)btn.classList.add('loading');
+ try{
+  const res=await fetch('https://persiantoolbox.ir/api/market',{method:'GET',cache:'no-store',headers:{Accept:'application/json'}});
+  if(!res.ok)throw new Error('market_http_'+res.status);
+  const body=await res.json(),d=body&&body.data;
+  if(body.ok!==true||!d||!d.currencies||!d.currencies.IRR||!d.gold)throw new Error('market_invalid');
+  const irr=Number(d.currencies.IRR.rate),goldIrr=Number(d.gold.pricePerGram);
+  if(!(irr>0)||!(goldIrr>0))throw new Error('market_rates_invalid');
+  const stamp=Number(d.timestamp)||Date.now(),date=new Date(stamp).toLocaleString('fa-IR',{dateStyle:'short',timeStyle:'short'});
+  S.px=S.px||{};S.px.usd=Math.round(irr/10);S.px.gold=Math.round(goldIrr/10);S.px.t=date;S.px.gold_t=date;S.px.updated=date;S.px.freshness=d.freshness||'unknown';S.px.source='PersianToolbox';S.px.sources=Array.isArray(d.sources)?d.sources:[];
+  try{localStorage.setItem('hesabino-market-last',JSON.stringify({usd:S.px.usd,gold:S.px.gold,t:date,freshness:S.px.freshness,source:S.px.source}))}catch(_){}
+  if(typeof save==='function')save();setupHome();
+  const st=document.querySelector('#hes-market-status');if(st)st.textContent=(d.freshness==='stale'?'هشدار: داده قدیمی · ':'آخرین دریافت: ')+date+' · منبع: PersianToolbox';
+ }catch(err){
+  const st=document.querySelector('#hes-market-status');if(st)st.textContent=(S.px&&S.px.updated?'آخرین داده ذخیره‌شده · ':'دریافت قیمت ناموفق · ')+(S.px&&S.px.updated?S.px.updated:'اتصال را بررسی کنید');
+ }finally{hesMarketBusy=false;const b=document.querySelector('#hes-market-reload');if(b)b.classList.remove('loading')}
+}
+document.addEventListener('click',e=>{if(e.target.closest('#hes-market-reload')){e.preventDefault();refreshHesMarket()}});
+let hesSeenIncomeIds=new Set((S.tx||[]).filter(x=>x.k==='inc').map(x=>String(x.id)));
+function hesDepositAlert(){
+ const fresh=(S.tx||[]).filter(x=>x.k==='inc'&&!hesSeenIncomeIds.has(String(x.id)));
+ (S.tx||[]).filter(x=>x.k==='inc').forEach(x=>hesSeenIncomeIds.add(String(x.id)));
+ if(!fresh.length)return;
+ const bell=document.querySelector('#app header [data-v="bell"]');
+ if(bell){bell.classList.remove('hes-bell-ring');void bell.offsetWidth;bell.classList.add('hes-bell-ring');setTimeout(()=>bell.classList.remove('hes-bell-ring'),1900)}
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(AC){const ctx=new AC(),osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sine';osc.frequency.setValueAtTime(880,ctx.currentTime);osc.frequency.setValueAtTime(1174,ctx.currentTime+.12);gain.gain.setValueAtTime(.0001,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.12,ctx.currentTime+.025);gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.42);osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+.44);osc.onended=()=>ctx.close()}
+ }catch(_){}
+}
+const oldRender=render;render=function(){oldRender();setupHome();drawNav();hesDepositAlert()};
+
 if(!S.palette)S.palette='gold';document.documentElement.dataset.palette=S.palette;
 render();
 })();
