@@ -24,17 +24,16 @@ html[data-palette="gold"] .hero:before,html[data-palette="gold"] .hero:after{dis
 .hes-balance-card .stats{grid-template-columns:1fr 1fr!important}
 .hes-balance-card .st{background:rgba(255,255,255,.055)!important;border-color:var(--gl)!important}
 html[data-palette="blue"] .hes-balance-card .st{background:#f7f9fd!important}
-.hes-market{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:10px 0 13px}
-.hes-market-card{padding:12px 13px;border-radius:17px;background:var(--g);border:1px solid var(--gl);box-shadow:var(--sh);min-width:0}
-.hes-market-card small{display:block;color:var(--mu);font-size:10px}.hes-market-card b{display:block;font-size:14px;margin-top:5px;overflow-wrap:anywhere}
+.hes-market{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:9px 0 13px;padding:8px 11px;border-radius:16px;background:var(--g);border:1px solid var(--gl);box-shadow:var(--sh);backdrop-filter:blur(14px)}
+.hes-market-card{padding:4px 10px;background:transparent;border:0;box-shadow:none;min-width:0}
+.hes-market-card+ .hes-market-card{border-right:1px solid var(--gl)}
+.hes-market-card small{display:block;color:var(--mu);font-size:9px}.hes-market-card b{display:block;font-size:12px;font-weight:700;margin-top:3px;overflow-wrap:anywhere}
 .hes-ai{margin:0 0 13px!important;border-radius:18px!important}
 .hes-ai .aiCompact{margin:0!important;border-radius:18px!important;background:var(--g)!important;border-color:var(--gl)!important}
 html[data-palette="gold"] .hes-ai .spark{background:rgba(229,189,85,.14)!important;color:var(--hes-gold)!important}
 .hes-report-head{display:flex;align-items:center;justify-content:space-between;margin:17px 3px 8px}
 .hes-report-head h3{margin:0;font-size:14px}
-.hes-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}
-.hes-actions button{padding:12px;border-radius:15px;font-weight:700;background:var(--g);border:1px solid var(--gl);color:var(--tx)}
-.hes-actions [data-k="inc"]{color:var(--gr)}.hes-actions [data-k="exp"]{color:var(--rd)}
+
 .hes-chart{margin-top:0!important;border-radius:19px!important}
 .hes-bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:0 10px calc(10px + env(safe-area-inset-bottom,0px));pointer-events:none}
 .hes-bottom-nav .hes-nav-track{pointer-events:auto;display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;max-width:560px;margin:auto;padding:7px;border-radius:22px;background:color-mix(in srgb,var(--g) 94%,transparent);border:1px solid var(--gl);box-shadow:0 10px 30px rgba(0,0,0,.16);backdrop-filter:blur(16px)}
@@ -61,6 +60,8 @@ function setupHome(){
  const app=$('#app');if(!app)return;
  const header=app.querySelector('header'),pager=app.querySelector('.accountPager'),hero=app.querySelector('.hero'),dollar=app.querySelector('.hesDollarTile'),ai=app.querySelector('.aiCompact')?.closest('.aiCompact')?.parentElement||app.querySelector('.aiCompact')?.closest('section'),sum=app.querySelector('.sum'),chart=app.querySelector('.ch'),tiles=app.querySelector('.tiles');
  const aiNode=ai||[...app.querySelectorAll('section,button')].find(x=>x.textContent.includes('دستیار هوشمند حسابینو'));
+ const aiButton=app.querySelector('.aiCompact');
+ const aiExpanded=app.querySelector('.aiExpanded');
  const accounts=pager||hero;
  const originalTiles=tiles?[...tiles.querySelectorAll('button')]:[];
  let stash=$('#hes-action-stash');if(!stash){stash=document.createElement('div');stash.id='hes-action-stash';stash.hidden=true;app.appendChild(stash)}
@@ -76,7 +77,6 @@ function setupHome(){
  '<section class="hes-market">'+marketCard('قیمت دلار',usd,p.t?'به‌روزرسانی '+String(p.t):'نرخ زنده در صورت اتصال منبع')+marketCard('قیمت طلا',gold,p.gold_t?'به‌روزرسانی '+String(p.gold_t):'نرخ زنده در صورت اتصال منبع')+'</section>'+
  aiMarkup+
  '<div class="hes-report-head"><h3>گزارش درآمد و هزینه</h3><small style="color:var(--mu)">این ماه</small></div>'+
- '<div class="hes-actions"><button data-a="add" data-k="inc">＋ ثبت درآمد</button><button data-a="add" data-k="exp">− ثبت هزینه</button></div>'+
  '<section class="hes-chart">'+sumMarkup+chartMarkup+'</section>';
  app.querySelectorAll('.hes-balance-card .heroSlide').forEach(x=>x.style.scrollSnapAlign='center');
 }
@@ -92,8 +92,7 @@ function drawNav(){
  '<button data-hes-nav="accounting"><span class="nicon">▤</span>حساب‌کتاب</button>'+
  '<button class="nav-home active" data-hes-nav="home"><span class="nicon">⌂</span>خانه</button>'+
  '<button data-hes-nav="settings"><span class="nicon">⚙</span>تنظیمات</button>'+
- '<button data-hes-nav="security"><span class="nicon">◇</span>امنیت</button>'+
- '<button data-hes-nav="tools"><span class="nicon">⋯</span>ابزارها</button></div>';document.body.appendChild(nav)}
+ '<button data-hes-nav="security"><span class="nicon">◇</span>امنیت</button></div>';document.body.appendChild(nav)}
  nav.querySelectorAll('[data-hes-nav]').forEach(b=>b.classList.toggle('active',b.dataset.hesNav===active));
 }
 function goHome(){active='home';drawNav();render()}
