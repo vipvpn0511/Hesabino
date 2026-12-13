@@ -112,10 +112,12 @@ document.addEventListener('click',e=>{
   const raw=localStorage.getItem('hesabino-auto-backup-v1');
   const o=raw&&JSON.parse(raw);
   if(!o||!Array.isArray(o.tx))throw new Error('invalid');
+  if(!confirm('بازیابی نسخه خودکار، اطلاعات فعلی را جایگزین می‌کند. نسخه اضطراری ذخیره و ادامه داده شود؟'))return;
+  const emergency={...S};delete emergency.pin;delete emergency.bio;delete emergency.bioId;delete emergency.tg;localStorage.setItem('hesabino-pre-restore-v1',JSON.stringify(emergency));
   const keep={pin:S.pin,bio:S.bio,bioId:S.bioId,tg:S.tg,sfh:S.sfh,px:S.px};
   S=o;Object.keys(keep).forEach(k=>{if(keep[k]!==undefined)S[k]=keep[k]});
   S.vc=S.vc||[];S.vp=S.vp||[];S.vs=S.vs||[];S.vx=S.vx||[];S.tf=S.tf||[];S.ba=S.ba||[];
-  save();if(typeof render==='function')render();if(typeof close==='function')close();
+  if(save()===false)throw new Error('save failed');if(typeof render==='function')render();if(typeof close==='function')close();
   if(typeof toast==='function')toast('آخرین نسخه خودکار بازیابی شد');
  }catch(_){if(typeof toast==='function')toast('نسخه پشتیبان خودکار معتبری پیدا نشد')}
 });
