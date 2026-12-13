@@ -142,7 +142,7 @@ jobs:
           fi
 
       - name: Decode keystore
-        if: steps.sign.outputs.has_sign == 'true' && github.ref != 'refs/heads/pre-release-hardening'
+        if: steps.sign.outputs.has_sign == 'true' && startsWith(github.ref, 'refs/tags/v')
         shell: bash
         run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > android/app/hesabino-release.jks
 
@@ -153,10 +153,12 @@ jobs:
           python3 - <<'EOF'
           p = 'android/app/build.gradle'
           s = open(p, encoding='utf-8').read()
-          if 'signingConfigs' not in s:
+          if 'signingConfigs {' not in s:
               s = s.replace('android {', 'android {\n    signingConfigs {\n        release {\n            storeFile file("hesabino-release.jks")\n            storePassword System.getenv("KEYSTORE_PASSWORD")\n            keyAlias System.getenv("KEY_ALIAS")\n            keyPassword System.getenv("KEY_PASSWORD")\n        }\n    }\n', 1)
-          if 'signingConfig signingConfigs.release' not in s:
-              s = s.replace('release {', 'release {\n        signingConfig signingConfigs.release', 1)
+          import re
+          s, count = re.subn(r'(buildTypes\s*\{\s*(?:debug\s*\{.*?\}\s*)?release\s*\{)', r'\1\n            signingConfig signingConfigs.release', s, count=1, flags=re.S)
+          if count != 1:
+              raise SystemExit('Could not locate buildTypes.release block for signing')
           open(p, 'w', encoding='utf-8').write(s)
           EOF
 
