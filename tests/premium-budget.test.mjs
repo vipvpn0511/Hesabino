@@ -12,6 +12,7 @@ test('Premium budget module is loaded and cached offline', async () => {
 
 test('budget module is local-only, category based, and backward compatible', async () => {
   const js = await read('premium-budget.js');
+  const html = await read('index.html');
   assert.match(js, /S\.budgets=Array\.isArray\(S\.budgets\)\?S\.budgets:\[\]/);
   assert.match(js, /x\.k==='exp'/);
   assert.match(js, /save\(\)/);
