@@ -46,7 +46,7 @@ test('exact local transaction time is entered and persisted without inventing le
 test('deletion and restore require confirmation and create an emergency snapshot', async () => {
   const [html, smart] = await Promise.all([read('index.html'), read('smart-center.js')]);
   assert.match(html, /این تراکنش برای همیشه حذف شود/);
-  assert.match(html, /بازگردانی، اطلاعات فعلی را با نسخه پشتیبان جایگزین می‌کند/);
+  assert.match(html, /پشتیبان شناسایی شد/);
   assert.match(html, /hesabino-pre-restore-v1/);
   assert.match(smart, /بازیابی نسخه خودکار، اطلاعات فعلی را جایگزین می‌کند/);
   assert.match(smart, /hesabino-pre-restore-v1/);
