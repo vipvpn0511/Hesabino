@@ -320,4 +320,7 @@ const oldRender=render;render=function(){oldRender();setupHome();drawNav();hesDe
 
 if(!S.palette)S.palette='gold';document.documentElement.dataset.palette=S.palette;
 render();
+refreshHesMarket();
+hesMarketTimer=setInterval(()=>{if(!document.hidden)refreshHesMarket()},300000);
+window.addEventListener('online',refreshHesMarket);
 })();
