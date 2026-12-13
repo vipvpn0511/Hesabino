@@ -8,7 +8,7 @@ test('premium transaction module is included in web, offline cache, and Android 
   assert.match(html, /premium-transactions\.js/);
   assert.match(html, /data-v="ptx"/);
   assert.match(sw, /premium-transactions\.js/);
-  assert.match(sw, /hesabino-v95-vibrant-swipe-nav/);
+  assert.match(sw, /hesabino-v96-bank-hub-motion/);
   assert.match(html, /premium-livx-dashboard\.js/);
   assert.match(sw, /premium-livx-dashboard\.js/);
   assert.match(workflow, /cp premium-livx-dashboard\.js www\/premium-livx-dashboard\.js/);
@@ -155,5 +155,17 @@ test('premium dashboard uses fixed five-item vector navigation and safe horizont
  assert.match(js, /<svg viewBox="0 0 24 24"/);
  assert.match(js, /Stable horizontal swipe between primary sections/);
  assert.match(js, /Math\.abs\(dy\)>48/);
- assert.match(sw, /hesabino-v95-vibrant-swipe-nav/);
+ assert.match(sw, /hesabino-v96-bank-hub-motion/);
+});
+
+
+test('bank tab opens bank accounts, checks and installments inside a single section with reduced-motion-safe animation', async () => {
+ const js = await read('premium-livx-dashboard.js');
+ const sw = await read('sw.js');
+ assert.match(js, /openBankSection\('accounts'\)/);
+ assert.match(js, /data-hes-bank-section/);
+ assert.match(js, /listSheet\('ins'\)/);
+ assert.match(js, /chqSheet\(\)/);
+ assert.match(js, /prefers-reduced-motion:reduce/);
+ assert.match(sw, /hesabino-v96-bank-hub-motion/);
 });
