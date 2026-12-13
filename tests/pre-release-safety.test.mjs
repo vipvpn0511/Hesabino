@@ -157,3 +157,15 @@ test('premium dashboard uses fixed five-item vector navigation and safe horizont
  assert.match(js, /Math\.abs\(dy\)>48/);
  assert.match(sw, /hesabino-v95-vibrant-swipe-nav/);
 });
+
+
+test('bank tab opens bank accounts, checks and installments inside a single section with reduced-motion-safe animation', async () => {
+ const js = await read('premium-livx-dashboard.js');
+ const sw = await read('sw.js');
+ assert.match(js, /openBankSection\('accounts'\)/);
+ assert.match(js, /data-hes-bank-section/);
+ assert.match(js, /listSheet\('ins'\)/);
+ assert.match(js, /chqSheet\(\)/);
+ assert.match(js, /prefers-reduced-motion:reduce/);
+ assert.match(sw, /hesabino-v96-bank-hub-motion/);
+});
