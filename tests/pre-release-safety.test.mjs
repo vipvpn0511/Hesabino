@@ -8,7 +8,7 @@ test('premium transaction module is included in web, offline cache, and Android 
   assert.match(html, /premium-transactions\.js/);
   assert.match(html, /data-v="ptx"/);
   assert.match(sw, /premium-transactions\.js/);
-  assert.match(sw, /hesabino-v97-bank-fullscreen-ledger-time/);
+  assert.match(sw, /hesabino-v98-luxury-home-cards-charts/);
   assert.match(html, /premium-livx-dashboard\.js/);
   assert.match(sw, /premium-livx-dashboard\.js/);
   assert.match(workflow, /cp premium-livx-dashboard\.js www\/premium-livx-dashboard\.js/);
@@ -155,7 +155,7 @@ test('premium dashboard uses fixed five-item vector navigation and safe horizont
  assert.match(js, /<svg viewBox="0 0 24 24"/);
  assert.match(js, /Stable horizontal swipe between primary sections/);
  assert.match(js, /Math\.abs\(dy\)>48/);
- assert.match(sw, /hesabino-v97-bank-fullscreen-ledger-time/);
+ assert.match(sw, /hesabino-v98-luxury-home-cards-charts/);
 });
 
 
@@ -167,7 +167,7 @@ test('bank tab opens bank accounts, checks and installments inside a single sect
  assert.match(js, /listSheet\('ins'\)/);
  assert.match(js, /chqSheet\(\)/);
  assert.match(js, /prefers-reduced-motion:reduce/);
- assert.match(sw, /hesabino-v97-bank-fullscreen-ledger-time/);
+ assert.match(sw, /hesabino-v98-luxury-home-cards-charts/);
 });
 
 test('bank opens as a true full-screen workspace with a working close control', async () => {
@@ -184,5 +184,16 @@ test('accounting ledger uses the available screen width and requires exact time 
  assert.match(html, /برای ثبت دقیق، ساعت و دقیقه و ثانیه را وارد کنید/);
  assert.match(html, /id="ftime" type="time" step="1"/);
  assert.match(js, /toLocaleTimeString\('fa-IR'.*second:'2-digit'/);
- assert.match(sw, /hesabino-v97-bank-fullscreen-ledger-time/);
+ assert.match(sw, /hesabino-v98-luxury-home-cards-charts/);
+});
+
+test('home dashboard uses refined personal/shop cards and premium financial charts', async () => {
+ const [js, home, sw] = await Promise.all([read('premium-livx-dashboard.js'), read('home-redesign.js'), read('sw.js')]);
+ assert.match(js, /hes-premium-chart/);
+ assert.match(js, /hes-chart-svg/);
+ assert.match(js, /hes-chart-foot/);
+ assert.match(js, /hes-balance-card \.heroSlide \.hero/);
+ assert.match(home, /accountPager/);
+ assert.match(home, /heroSlide shop/);
+ assert.match(sw, /hesabino-v98-luxury-home-cards-charts/);
 });
