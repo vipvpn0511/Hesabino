@@ -142,7 +142,7 @@ jobs:
           fi
 
       - name: Decode keystore
-        if: steps.sign.outputs.has_sign == 'true'
+        if: steps.sign.outputs.has_sign == 'true' && github.ref != 'refs/heads/pre-release-hardening'
         shell: bash
         run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > android/app/hesabino-release.jks
 
