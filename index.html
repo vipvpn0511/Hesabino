@@ -68,7 +68,7 @@ nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;p
 .ov{position:fixed;inset:0;background:rgba(5,15,40,.45);opacity:0;pointer-events:none;transition:opacity .2s;z-index:5}
 .ov.o{opacity:1;pointer-events:auto}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:6;max-width:480px;margin:auto;max-height:85vh;overflow:auto;border-radius:28px 28px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom,0px));background:var(--bg2);border:1px solid var(--gl);transform:translateY(105%);transition:transform .25s ease}
-.sheet.o{transform:none}
+.sheet.o{transform:none}.sheet.hes-vault-fullscreen{inset:0!important;top:0!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;max-width:none!important;max-height:none!important;height:100dvh!important;overflow-y:auto!important;overscroll-behavior:contain;border-radius:0!important;padding:calc(18px + env(safe-area-inset-top,0px)) 16px calc(28px + env(safe-area-inset-bottom,0px))!important;transform:translateY(105%);z-index:12!important}.sheet.hes-vault-fullscreen.o{transform:translateY(0)!important}
 .sheet h2{margin:0 0 14px;font-size:18px}
 .tabs{display:flex;gap:6px;margin-bottom:12px;overflow:auto}
 .tabs button{flex:1;white-space:nowrap;padding:10px 8px;border-radius:14px;background:var(--g);border:1px solid var(--gl);font-size:13px}
@@ -369,6 +369,17 @@ T('sav','صندوق اضطراری',3000000,D(-6)),
 T('inc','حقوق ماه قبل',18300000,D(-34)),T('exp','هزینه‌های ماه قبل',11000000,D(-33))]}}
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.tx)S={hide:false,theme:'',tx:[]};
+function exportS(){return JSON.parse(JSON.stringify(S))}
+function normalizeHesabinoBackup(input){
+ let o=input;for(let i=0;i<4&&o&&typeof o==='object'&&!Array.isArray(o.tx);i++){if(o.data&&typeof o.data==='object')o=o.data;else if(o.state&&typeof o.state==='object')o=o.state;else if(o.payload&&typeof o.payload==='object')o=o.payload;else if(o.backup&&typeof o.backup==='object')o=o.backup;else break}
+ if(!o||typeof o!=='object')throw Error('invalid');
+ const arr=(...ks)=>{for(const k of ks)if(Array.isArray(o[k]))return o[k];return null};
+ const row=(x,forced)=>{if(!x||typeof x!=='object')return null;let n=Number(x.a??x.amount??x.value??x.price??x.sum??0);if(!Number.isFinite(n))return null;let t=String(x.k??x.type??x.kind??forced??'').toLowerCase();let k=/inc|income|deposit|واریز|درآمد/.test(t)?'inc':/exp|expense|withdraw|برداشت|هزینه/.test(t)?'exp':/ins|install|قسط/.test(t)?'ins':/debt|طلب|بدهی/.test(t)?'debt':/sav|saving|پس.?انداز/.test(t)?'sav':'exp';let d=String(x.d??x.date??x.createdAt??'').slice(0,10).replaceAll('/','-');if(!/^\d{4}-\d{2}-\d{2}$/.test(d))d=D();return {...x,id:x.id??Date.now()+Math.floor(Math.random()*1e6),k,t:String(x.t??x.title??x.name??x.description??'تراکنش قدیمی'),a:Math.abs(n),d}};
+ let rows=arr('tx','transactions','ledger','records','entries');if(!rows){let inc=arr('income','incomes')||[],exp=arr('expense','expenses')||[];if(inc.length||exp.length)rows=[...inc.map(x=>row(x,'inc')),...exp.map(x=>row(x,'exp'))]}
+ if(!rows)throw Error('no_transactions');let tx=rows.map(x=>row(x)).filter(Boolean);if(!tx.length&&rows.length)throw Error('empty_transactions');
+ let out={...o,tx};for(const [k,ks] of Object.entries({ba:['accounts','bankAccounts'],ck:['checks'],vc:['customers'],vp:['plans'],vs:['sales'],vx:['vpnExpenses']})){if(!Array.isArray(out[k]))for(const x of ks)if(Array.isArray(o[x])){out[k]=o[x];break}}return out
+}
+
 let lastSavedRaw=null;try{const raw=localStorage.getItem(KEY);if(raw){JSON.parse(raw);lastSavedRaw=raw}}catch(_){}
 const save=()=>{try{const next=JSON.stringify(S);localStorage.setItem(KEY,next);lastSavedRaw=next}catch(e){try{const prior=lastSavedRaw&&JSON.parse(lastSavedRaw);Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,prior&&typeof prior==='object'?prior:{hide:false,theme:'',tx:[]})}catch(_){}console.error('Hesabino storage write failed',e);try{toast('ذخیره اطلاعات ناموفق بود؛ فضای دستگاه را بررسی کنید')}catch(_){}return false}try{const at=+(localStorage.getItem('hesabino-auto-backup-at')||0);if(!at||Date.now()-at>86400000){const snap={...S};delete snap.pin;delete snap.bio;delete snap.bioId;delete snap.tg;localStorage.setItem('hesabino-auto-backup-v1',JSON.stringify(snap));localStorage.setItem('hesabino-auto-backup-at',String(Date.now()))}}catch(e){console.warn('Hesabino auto-backup unavailable',e)}if(window.hesPlan)window.hesPlan();if(window.hesSyncFinanceWidget)window.hesSyncFinanceWidget();return true}
 let cur=mk(D());
@@ -454,8 +465,8 @@ return `<div class="item g">${x.bk&&BK[x.bk]?bb(x.bk):`<div class="ic" style="ba
 <div class="a"><b style="color:${x.k==='col'?(x.s<0?'var(--rd)':'var(--gr)'):k.c}">${mask(fa(x.a))}</b>${tag}</div>
 ${ro?'':`${x.k==='ins'?`<button class="btn s" data-a="pay" data-i="${x.id}">پرداخت شد</button>`:''}${x.sid?'':`<button class="x" style="color:var(--pr)" data-a="edit" data-i="${x.id}" aria-label="ویرایش">✎</button>`}<button class="x" data-a="del" data-i="${x.id}" aria-label="حذف">✕</button>`}</div>`}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function open(h){$('#sh').innerHTML=h;$('#sh').classList.add('o');$('#ov').classList.add('o')}
-function close(){$('#sh').classList.remove('o');$('#ov').classList.remove('o')}
+function open(h){$('#sh').innerHTML=h;$('#sh').classList.remove('hes-vault-fullscreen');$('#sh').classList.add('o');$('#ov').classList.add('o')}function openVault(h){open('<div class="row" style="justify-content:space-between;margin-bottom:12px"><b>گاوصندوق حسابینو</b><button class="btn s" data-sf="close">بستن ✕</button></div>'+h);$('#sh').classList.add('hes-vault-fullscreen')}
+function close(){$('#sh').classList.remove('o','hes-vault-fullscreen');$('#ov').classList.remove('o')}
 function addSheet(k,x){x=x||{};if(k==='ins'&&!x.id)return insSheet();if(k==='debt')return debtForm(x.id?x:null);const tabs=['inc','exp','ins','debt','sav','col'];
 open(`<h2>${x.id?'ویرایش':'ثبت جدید'}</h2>${x.id?'':`<div class="tabs">${tabs.map(t=>`<button class="${t===k?'on':''}" data-a="add" data-k="${t}">${K[t].n}</button>`).join('')}</div>`}
 <input class="f" id="ft" value="${esc(x.t||'')}" placeholder="${K[k].p}" maxlength="60" aria-label="عنوان">${k==='col'?`<input class="f" id="fw" value="${esc(x.w||'')}" placeholder="نوع گوشی و تعمیر، مثلاً سامسونگ A52 - تعویض LCD"><input class="f" id="fp" inputmode="numeric" value="${x.ph||''}" placeholder="شماره همکار (اختیاری، برای واتساپ)">`:''}
@@ -549,8 +560,8 @@ else if(a==='recv'){const x=S.vs.find(x=>x.id===i);S.tx.push({...T('inc','باق
 else if(a==='del'){const t=b.dataset.t;S[t]=S[t].filter(x=>x.id!==i);if(t==='vs'||t==='vx')S.tx=S.tx.filter(x=>x.sid!==i);done()}
 else if(a==='copy'){const t=$('#bk');t.select();try{navigator.clipboard.writeText(t.value)}catch(_){}b.textContent='کپی شد'}
 else if(a==='dl'){try{const u=URL.createObjectURL(new Blob([JSON.stringify(exportS())],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download='hesabino-backup.json';l.click()}catch(_){}}
-else if(a==='restore'){try{const o=JSON.parse($('#rs').value);if(!Array.isArray(o.tx))throw 0;if(!confirm('بازگردانی، اطلاعات فعلی را با نسخه پشتیبان جایگزین می‌کند. نسخه اضطراری ذخیره و ادامه داده شود؟'))return;const emergency={...S};delete emergency.pin;delete emergency.bio;delete emergency.bioId;delete emergency.tg;localStorage.setItem('hesabino-pre-restore-v1',JSON.stringify(emergency));const kp={pin:S.pin,bio:S.bio,bioId:S.bioId,tg:S.tg,sfh:S.sfh,px:S.px};S=o;for(const k in kp)if(kp[k]!==undefined)S[k]=kp[k];S.vc=S.vc||[];S.vp=S.vp||[];S.vs=S.vs||[];S.vx=S.vx||[];if(save()===false)throw 0;done()}catch(_){bad('rs')}}
-else if(a==='pin'){S.pin=val('pin');if(!S.pin)S.bio=false;save();b.textContent='ذخیره شد'}});
+else if(a==='restore'){try{const o=normalizeHesabinoBackup(JSON.parse($('#rs').value));if(!confirm('پشتیبان شناسایی شد: '+o.tx.length+' تراکنش. نسخه اضطراری ذخیره و اطلاعات جایگزین شود؟'))return;localStorage.setItem('hesabino-pre-restore-v1',JSON.stringify(exportS()));const sec={pin:S.pin,bio:S.bio,bioId:S.bioId,tg:S.tg,sfh:S.sfh,px:S.px};S={...o};Object.keys(sec).forEach(k=>{if(sec[k]!==undefined)S[k]=sec[k]});['ba','ck','vc','vp','vs','vx','archives'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=[]});if(!S.sf)S.sf={items:[],mr:0};if(!save())throw Error('save');render();toast('بازیابی انجام شد · '+S.tx.length+' تراکنش')}catch(err){console.error(err);toast('فایل پشتیبان معتبر نیست یا ذخیره نشد');if($('#rs'))$('#rs').style.borderColor='var(--rd')}}
+else if(a==='pick'){const f=$('#bf');if(f)f.click()}else if(a==='pin'){S.pin=val('pin');if(!S.pin)S.bio=false;save();b.textContent='ذخیره شد'}});
 
 render();
 </script>
@@ -612,7 +623,7 @@ else if(a==='pick')$('#bf').click();
 else if(a==='copy'||a==='dl'){S.lb=Date.now();save()}
 else if(a==='isave'){const nm=Math.min(120,+dig($('#in').value)||0),am=+dig($('#fa').value),d=jv();if(!d)return $('#jd').style.outline='2px solid var(--rd)';if(!am||!nm)return[['fa',am],['in',nm]].forEach(([q,v])=>v||bad(q));const bk=$('#ib').value,lt=$('#il').value;
 for(let i=0;i<nm;i++){const x=T('ins',`${bk} - ${lt} (قسط ${(i+1).toLocaleString('fa-IR')} از ${nm.toLocaleString('fa-IR')})`,am,endOf(d,i));x.bk=bk;S.tx.push(x)}save();close();render();toast(nm.toLocaleString('fa-IR')+' قسط ثبت شد')}});
-document.addEventListener('change',e=>{if(e.target.id==='bf'){const f=e.target.files[0];if(f)f.text().then(t=>{$('#rs').value=t;document.querySelector('[data-v=restore]').click()})}});
+document.addEventListener('change',e=>{if(e.target.id==='bf'){const f=e.target.files?.[0];if(f)f.text().then(t=>{if($('#rs'))$('#rs').value=t;toast('فایل بارگذاری شد؛ اکنون بازگردانی را بزنید')}).catch(()=>toast('خواندن فایل ناموفق بود'))}});
 render();
 </script>
 <script>
@@ -848,19 +859,19 @@ const Q=q=>document.querySelector(q),money=n=>fa(Math.round(n));
 let tries=0,until=0;
 
 function gate(){
-if(!S.sfh)return open(`<h2>🗄️ گاو صندوق</h2><p class="empty" style="padding:0 0 10px">یک رمز عددی (حداقل ۴ رقم) برای گاو صندوق تعیین کنید.</p><input class="f" id="sf1" type="password" inputmode="numeric" placeholder="رمز جدید" autocomplete="off"><input class="f" id="sf2" type="password" inputmode="numeric" placeholder="تکرار رمز" autocomplete="off" style="margin-top:8px"><button class="btn" data-sf="set" style="width:100%;margin-top:10px">ذخیره‌ی رمز</button>`);
-open(`<h2>🗄️ گاو صندوق</h2><input class="f" id="sf1" type="password" inputmode="numeric" placeholder="رمز گاو صندوق" autocomplete="off" style="text-align:center;font-size:20px;letter-spacing:6px"><button class="btn" data-sf="go" style="width:100%;margin-top:10px">باز کردن</button><button class="link" data-sf="fg" style="margin-top:10px">رمز را فراموش کردم</button>`);
+if(!S.sfh)return openVault(`<h2>🗄️ گاو صندوق</h2><p class="empty" style="padding:0 0 10px">یک رمز عددی (حداقل ۴ رقم) برای گاو صندوق تعیین کنید.</p><input class="f" id="sf1" type="password" inputmode="numeric" placeholder="رمز جدید" autocomplete="off"><input class="f" id="sf2" type="password" inputmode="numeric" placeholder="تکرار رمز" autocomplete="off" style="margin-top:8px"><button class="btn" data-sf="set" style="width:100%;margin-top:10px">ذخیره‌ی رمز</button>`);
+openVault(`<h2>🗄️ گاو صندوق</h2><input class="f" id="sf1" type="password" inputmode="numeric" placeholder="رمز گاو صندوق" autocomplete="off" style="text-align:center;font-size:20px;letter-spacing:6px"><button class="btn" data-sf="go" style="width:100%;margin-top:10px">باز کردن</button><button class="link" data-sf="fg" style="margin-top:10px">رمز را فراموش کردم</button>`);
 setTimeout(()=>{const i=Q('#sf1');i&&i.focus()},350)}
 
 function inside(){const I=sf().items,tot=I.reduce((s,i)=>s+val(i),0),miss=I.some(i=>!rate(i.t));
-open(`<h2>🗄️ گاو صندوق</h2><div class="item g"><div class="m"><b>ارزش کل</b></div><b style="color:var(--gr)">${money(tot)} تومان</b></div>${miss?'<p class="empty" style="padding:0 0 8px;font-size:12px">برای بعضی اقلام قیمت پیدا نشد؛ قیمت‌ها را از صفحه‌ی اصلی بروز کنید یا نرخ منات را بنویسید.</p>':''}
+openVault(`<h2>🗄️ گاو صندوق</h2><div class="item g"><div class="m"><b>ارزش کل</b></div><b style="color:var(--gr)">${money(tot)} تومان</b></div>${miss?'<p class="empty" style="padding:0 0 8px;font-size:12px">برای بعضی اقلام قیمت پیدا نشد؛ قیمت‌ها را از صفحه‌ی اصلی بروز کنید یا نرخ منات را بنویسید.</p>':''}
 ${I.length?I.map(i=>{const T=TY[i.t]||TY.other;return `<div class="item g"><span style="font-size:22px">${T[0]}</span><div class="m"><b>${esc(i.t==='other'&&i.n?i.n:T[1])}</b><small>${i.t==='other'?T[2]:(rate(i.t)?'هر '+T[2]+': '+money(rate(i.t))+' · ارزش: '+money(val(i)):T[2])}</small></div><input class="f sfq" inputmode="decimal" data-id="${i.id}" value="${String(i.q)}" style="width:92px;text-align:center"><button class="btn s" data-sf="del" data-id="${i.id}">✕</button></div>`}).join(''):'<div class="empty">گاو صندوق خالی است.</div>'}
 <div class="item g" style="display:block"><b>➕ افزودن</b><div class="row" style="gap:6px;margin:8px 0"><select class="f" id="sty">${Object.keys(TY).map(k=>`<option value="${k}">${TY[k][0]} ${TY[k][1]}</option>`).join('')}</select><input class="f" id="sqt" inputmode="decimal" placeholder="مقدار" style="width:110px"></div><input class="f" id="snm" placeholder="توضیح برای «سایر» (اختیاری)" style="margin-bottom:6px"><input class="f" id="smr" inputmode="decimal" placeholder="نرخ هر منات به تومان" value="${sf().mr||''}" style="margin-bottom:6px"><button class="btn" data-sf="add" style="width:100%">افزودن</button></div>`);
 const ty=Q('#sty'),sh=()=>{Q('#snm').style.display=ty.value==='other'?'':'none';Q('#smr').style.display=ty.value==='manat'?'':'none'};ty.onchange=sh;sh()}
 
 document.addEventListener('click',async e=>{
 if(e.target.closest('[data-v="safe"]')){if(S.sfh&&Date.now()<until)return toast('چند لحظه صبر کنید');return gate()}
-const b=e.target.closest('[data-sf]');if(!b)return;const a=b.dataset.sf;
+const b=e.target.closest('[data-sf]');if(!b)return;const a=b.dataset.sf;if(a==='close'){close();return}
 if(a==='set'){const p=(Q('#sf1')||{}).value||'',p2=(Q('#sf2')||{}).value||'';if(!/^\d{4,}$/.test(dg(p)))return toast('رمز باید حداقل ۴ رقم عدد باشد');if(p!==p2)return toast('دو رمز یکی نیست');S.sfh=await mkh(dg(p));save();render();toast('رمز ذخیره شد');inside()}
 else if(a==='go'){if(await chk(dg((Q('#sf1')||{}).value||''))){tries=0;inside()}else{tries++;toast('رمز اشتباه است');const i=Q('#sf1');if(i)i.value='';if(tries>=5){until=Date.now()+3e4;tries=0;toast('۵ بار اشتباه؛ ۳۰ ثانیه صبر کنید');open('<h2>🗄️ گاو صندوق</h2><div class="empty">قفل موقت؛ بعداً دوباره امتحان کنید.</div>')}}}
 else if(a==='fg'){if(S.pin){b.dataset.sf='fgp';b.textContent='تأیید با رمز قفل برنامه';const i=document.createElement('input');i.type='password';i.className='f';i.id='sfp';i.placeholder='رمز قفل برنامه';i.style.marginTop='8px';b.before(i)}else{b.dataset.sf='fgw';b.textContent='تأیید: محتویات پاک شود و رمز تازه ساخته شود'}}
