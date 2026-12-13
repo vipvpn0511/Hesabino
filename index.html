@@ -635,6 +635,7 @@ function alerts(){const A=[],t=D(),t3=D(3);
 S.tx.filter(x=>x.k==='ins'&&x.d<=t3).sort((a,b)=>a.d<b.d?-1:1).forEach(x=>{const d=dlf(x.d);A.push({c:d<0?'var(--rd)':'var(--or)',t:d===1?`فردا موعد پرداخت قسط «${esc(x.t)}» است — ${fa(x.a)} تومان`:d===0?`امروز موعد پرداخت قسط «${esc(x.t)}» است — ${fa(x.a)} تومان`:`${esc(x.t)} — ${fa(x.a)} تومان`,s:duet(d),b:'اقساط',at:'data-a="list" data-k="ins"'})});
 S.tx.filter(x=>x.k==='debt'&&dr(x)>0&&x.due&&x.due<=t3).sort((a,b)=>a.due<b.due?-1:1).forEach(x=>{const d=dlf(x.due);A.push({c:d<0?'var(--rd)':'var(--or)',t:`${x.s<0?'پرداخت بدهی به':'دریافت طلب از'} ${esc(x.t)} — ${fa(dr(x))} تومان`,s:duet(d),b:'مشاهده',at:`data-v="dg" data-n="${esc(x.t)}"`})});
 const ex=sum('exp',cur);if(S.bud&&ex>=S.bud*.8)A.push({c:'var(--or)',t:ex>=S.bud?'بودجه‌ی این ماه تمام شد':'هزینه‌ها به ۸۰٪ بودجه رسید',s:`${fa(ex)} از ${fa(S.bud)} تومان`,b:'گزارش',at:'data-a="rep"'});
+ (S.budgets||[]).filter(x=>x.month===cur&&Number(x.limit)>0).forEach(x=>{const used=S.tx.filter(z=>z.k==='exp'&&mk(z.d)===cur&&(z.cat||'سایر هزینه‌ها')===x.cat).reduce((n,z)=>n+(Number(z.a)||0),0),pct=used/Number(x.limit)*100;if(pct>=80)A.push({c:used>x.limit?'var(--rd)':'var(--or)',t:used>x.limit?`سقف بودجه «${esc(x.cat)}» رد شد`:`مصرف بودجه «${esc(x.cat)}» به ۸۰٪ رسید`,s:`${fa(used)} از ${fa(x.limit)} تومان · ${Math.round(pct)}٪`,b:'گزارش',at:'data-pb-open="budget"'})});
 if(!S.tx.some(x=>x.d===t&&(x.k==='inc'||x.k==='exp')))A.push({c:'var(--pr)',t:'امروز هنوز درآمد یا خرجی ثبت نکرده‌اید',s:'حساب روزانه را کامل کنید',b:'حساب روزانه',at:'data-v="day"'});
 if(S.tx.length>3&&(!S.lb||Date.now()-S.lb>6048e5))A.push({c:'var(--pr)',t:'پشتیبان‌گیری لازم است',s:S.lb?'بیش از یک هفته از آخرین پشتیبان گذشته':'هنوز پشتیبان نگرفته‌اید',b:'پشتیبان',at:'data-v="bkp"'});
 CK().filter(x=>x.st==='open'&&x.due<=t3).sort((a,b)=>a.due<b.due?-1:1).forEach(x=>{const d=dlf(x.due);A.push({c:d<0?'var(--rd)':'var(--or)',t:`چک ${x.dir>0?'دریافتی از':'پرداختی به'} ${esc(x.n)} — ${fa(x.a)} تومان`,s:duet(d),b:'چک‌ها',at:'data-v="chq"'})});
@@ -987,6 +988,7 @@ try{
 <script src="./finance-upgrades.js?v=3"></script>
 <script src="./telegram-ledger.js?v=11"></script>
 <script src="./finance-intelligence.js?v=2"></script>
+<script src="./premium-budget.js?v=1"></script>
 
 </body>
 </html>
