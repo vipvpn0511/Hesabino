@@ -596,7 +596,7 @@ const rp=document.querySelector('#sh .reportPager');if(rp){rp.querySelectorAll('
 }
 const lbT=()=>S.lb?'آخرین پشتیبان: '+jf(new Date(S.lb).toLocaleDateString('sv'),{day:'numeric',month:'long'}):'هنوز پشتیبان نگرفته‌اید';
 function backupHTML(){return '<div class="item g" style="display:block"><b>تنظیمات و ابزارها</b><p class="empty">هر بخش تنظیمات مستقل خودش را دارد.</p>'+(typeof settingsTilesHTML==='function'?settingsTilesHTML():'')+'</div>'}
-V.tool=backupHTML;const bkp=()=>{BKM=true;open('<h2>پشتیبان‌گیری و بازیابی</h2>'+(window.backupOnlyHTML?window.backupOnlyHTML():backupHTML()))},_v=vpn;vpn=function(){return BKM?bkp():_v()};
+V.tool=backupHTML;const bkp=()=>{BKM=true;open('<h2>پشتیبان‌گیری و بازیابی</h2>'+(window.backupOnlyHTML?window.backupOnlyHTML():backupHTML()))};window.hesabinoOpenBackup=bkp;const _v=vpn;vpn=function(){return BKM?bkp():_v()};
 function bnr(){return S.tx.length>3&&(!S.lb||Date.now()-S.lb>6048e5)?`<div class="item g" style="margin-bottom:12px"><div class="m"><b>پشتیبان نگرفته‌اید</b><small>داده‌ها فقط روی همین دستگاه‌اند</small></div><button class="btn s" data-v="bkp">پشتیبان بگیر</button></div>`:''}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b&&['open','tab'].includes(b.dataset.v))BKM=false},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;const a=b.dataset.v,n=b.dataset.n;
