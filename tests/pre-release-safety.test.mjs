@@ -229,3 +229,14 @@ test('vault opens as a full-screen workspace and legacy backup formats can be no
  assert.match(html, /data-v="pick"/);
  assert.match(html, /فایل بارگذاری شد؛ اکنون بازگردانی را بزنید/);
 });
+
+test('dashboard includes deposit bell feedback and market API with source timestamp', async () => {
+ const js = await read('premium-livx-dashboard.js');
+ assert.match(js, /hes-bell-ring/);
+ assert.match(js, /hesDepositAlert/);
+ assert.match(js, /AudioContext/);
+ assert.match(js, /https:\/\/persiantoolbox\.ir\/api\/market/);
+ assert.match(js, /data\.timestamp/);
+ assert.match(js, /data\.freshness/);
+ assert.match(js, /pricePerGram/);
+});
