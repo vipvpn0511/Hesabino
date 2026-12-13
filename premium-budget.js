@@ -46,7 +46,7 @@ function reportScreen(){
 }
 function exportCSV(){
  const r=reportRows(),rows=[['ماه',r.m],['دسته هزینه','سقف بودجه','هزینه ثبت‌شده','مانده','درصد مصرف'],...r.rows.map(x=>[x.cat,x.limit,x.spent,x.left,x.pct+'%']),['جمع کل',r.totalLimit,r.totalSpent,r.totalLimit-r.totalSpent,'']];
- const csv='\\uFEFF'+rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\\r\\n');
+ const csv='\uFEFF'+rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='hesabino-budget-'+r.m+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('گزارش CSV آماده شد');
 }
 function printReport(){
