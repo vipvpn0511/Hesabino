@@ -83,10 +83,81 @@ const st=document.createElement('style');st.textContent=css+`
 .ptx-ledger-mode .ptx-page{width:100%;max-width:1120px;padding-top:12px}
 .ptx-ledger-mode .ptx-columns{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:390px){.ptx-ledger-mode .ptx-page{padding-left:0;padding-right:0}.ptx-ledger-mode .ptx-columns{gap:7px}.ptx-ledger-mode .ptx-column{padding:7px}.ptx-ledger-mode .ptx-card{padding:8px!important}}
-`;document.head.appendChild(st);
+`
+/* Premium home balance cards and refined financial charts */
+.hes-balance-card{padding:10px!important;border-radius:28px!important;background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.018))!important;border:1px solid var(--gl)!important;box-shadow:0 18px 42px rgba(0,0,0,.17),inset 0 1px 0 rgba(255,255,255,.12)!important}
+.hes-balance-card .accountPager{display:flex;gap:12px;width:100%;margin:0;padding:0 0 4px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.hes-balance-card .accountPager::-webkit-scrollbar{display:none}
+.hes-balance-card .accountPager>.heroSlide{flex:0 0 100%;min-width:0;scroll-snap-align:center}
+.hes-balance-card .heroSlide .hero{position:relative;isolation:isolate;min-height:320px;height:100%;padding:21px 19px 17px!important;border-radius:23px!important;overflow:hidden;background:linear-gradient(138deg,#101d39 0%,#173b70 58%,#2866b4 100%)!important;border:1px solid rgba(151,190,255,.26)!important;box-shadow:0 15px 34px rgba(3,14,35,.30),inset 0 1px 0 rgba(255,255,255,.17)!important}
+.hes-balance-card .heroSlide .hero:after{content:"";position:absolute;z-index:-1;width:230px;height:230px;left:-88px;top:-105px;border-radius:50%;border:1px solid rgba(255,255,255,.12);box-shadow:0 0 0 22px rgba(255,255,255,.025),0 0 0 48px rgba(255,255,255,.018);pointer-events:none}
+.hes-balance-card .heroSlide.shop .hero{background:linear-gradient(138deg,#102b32 0%,#125c5b 56%,#168e80 100%)!important;border-color:rgba(113,225,202,.27)!important;box-shadow:0 15px 34px rgba(3,37,39,.27),inset 0 1px 0 rgba(255,255,255,.17)!important}
+.hes-balance-card .heroSlide .hero>.row{margin-bottom:13px;align-items:center}
+.hes-balance-card .heroSlide .hero>.row b{font-size:15px!important;letter-spacing:-.2px}
+.hes-balance-card .heroSlide .hero>.row small{font-size:9px!important;opacity:.72!important}
+.hes-balance-card .heroSlide .bal{font-size:clamp(27px,7vw,35px)!important;font-weight:850!important;letter-spacing:-.8px;margin:12px 0 4px!important;line-height:1.35}
+.hes-balance-card .heroSlide .bal small{font-size:12px!important;font-weight:600;opacity:.76}
+.hes-balance-card .heroSlide .sub{font-size:10px!important;opacity:.72!important}
+.hes-balance-card .heroSlide .stats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;margin-top:17px!important}
+.hes-balance-card .heroSlide .st{min-width:0;padding:10px 11px!important;border-radius:15px!important;background:rgba(5,14,31,.22)!important;border:1px solid rgba(255,255,255,.14)!important;backdrop-filter:blur(10px)}
+.hes-balance-card .heroSlide .st span{font-size:10px!important}
+.hes-balance-card .heroSlide .st b{font-size:clamp(11px,3vw,14px)!important;margin-top:6px!important;overflow-wrap:anywhere}
+.hes-balance-card .heroSlide .st i{font-size:9px!important}
+.hes-balance-card .heroSlide .homeBankPicks{gap:6px!important;margin-top:12px!important}
+.hes-balance-card .heroSlide .homeBankPick{padding:5px 8px!important;border-radius:11px!important;font-size:10px!important;background:rgba(255,255,255,.10)!important}
+.hes-balance-card .heroSlide .selectedBankBalance{border-radius:14px!important;background:rgba(2,10,24,.23)!important;padding:9px 11px!important}
+.hes-balance-card .heroSlide .selectedBankBalance b{font-size:15px!important}
+.hes-balance-card .pagerHint{margin:2px 0 0!important}
+.hes-balance-card .pagerHint i{transition:width .25s ease,opacity .25s ease}
+.hes-balance-card .pagerHint i:first-child{width:17px;background:var(--pr)}
+.hes-chart{padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+.hes-premium-chart{position:relative;overflow:hidden;padding:17px 15px 14px;border-radius:23px;border:1px solid var(--gl);background:linear-gradient(145deg,rgba(255,255,255,.085),rgba(255,255,255,.025));box-shadow:0 14px 34px rgba(0,0,0,.13),inset 0 1px 0 rgba(255,255,255,.10);backdrop-filter:blur(18px) saturate(1.25);-webkit-backdrop-filter:blur(18px) saturate(1.25)}
+.hes-chart-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hes-chart-kicker{display:block;color:var(--mu);font-size:9px;margin-bottom:4px;letter-spacing:.2px}
+.hes-chart-head h3{margin:0;color:var(--tx);font-size:15px;font-weight:800}
+.hes-chart-period{padding:6px 9px;border-radius:10px;background:rgba(116,151,210,.12);border:1px solid var(--gl);color:var(--mu);font-size:9px;white-space:nowrap}
+.hes-chart-legend{display:flex;gap:14px;margin-top:12px;color:var(--mu);font-size:10px}
+.hes-chart-legend span{display:flex;align-items:center;gap:6px}
+.hes-chart-legend i{width:8px;height:8px;border-radius:3px;display:inline-block}
+.hes-legend-inc{background:linear-gradient(135deg,#55e2b2,#149b83);box-shadow:0 0 10px rgba(46,205,163,.25)}
+.hes-legend-exp{background:linear-gradient(135deg,#ff9aae,#d94b70);box-shadow:0 0 10px rgba(231,93,128,.22)}
+.hes-chart-svg{display:block;width:100%;height:auto;margin:9px 0 0;overflow:visible}
+.hes-chart-foot{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:7px}
+.hes-chart-foot>div{padding:10px 11px;border-radius:14px;background:rgba(110,145,200,.08);border:1px solid var(--gl);min-width:0}
+.hes-chart-foot>div+div{border-right:0}
+.hes-chart-foot small{display:block;color:var(--mu);font-size:9px}
+.hes-chart-foot b{display:block;font-size:12px;margin-top:5px;overflow-wrap:anywhere}
+.hes-chart-foot b small{display:inline;font-size:8px}
+.hes-chart-foot .income{color:#51d9ae}.hes-chart-foot .expense{color:#f07c96}
+.hes-report-head{margin:17px 4px 10px!important}
+.hes-chart .sum{padding:15px!important;border-radius:21px!important;border:1px solid var(--gl)!important;background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.025))!important;box-shadow:0 12px 28px rgba(0,0,0,.11)!important}
+.hes-chart .sum h3{font-size:14px!important}
+.hes-chart .sum h3 small{font-size:9px;color:var(--mu);font-weight:500}
+.hes-chart .sum .sm{gap:12px!important;align-items:center}
+.hes-chart .sum .r{padding:7px 0!important}
+.hes-chart .sum .r b{font-size:12px!important}
+.hes-chart .sum .rg{width:82px;height:82px;filter:drop-shadow(0 5px 10px rgba(55,135,220,.13))}
+@media(max-width:380px){.hes-balance-card{padding:7px!important}.hes-balance-card .heroSlide .hero{padding:18px 14px 15px!important;min-height:310px}.hes-balance-card .heroSlide .bal{font-size:27px!important}.hes-chart-foot>div{padding:8px}.hes-chart-foot b{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.hes-balance-card .pagerHint i{transition:none}}
+;document.head.appendChild(st);
 let baseRender=render,active='home',nav;
 function getOriginal(selector){return $(selector)}
-function incomeExpenseChart(){const ms=typeof months==='function'?months().slice(0,6).reverse():[],vals=ms.map(o=>({label:o.s,inc:sum('inc',o.m),exp:sum('exp',o.m)})),max=Math.max(1,...vals.flatMap(v=>[v.inc,v.exp]));return '<div class="ch g"><div class="row"><h3>درآمد و هزینه</h3><div class="lg"><span><i style="background:var(--gr)"></i>درآمد</span><span><i style="background:var(--rd)"></i>هزینه</span></div></div><div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;align-items:end;height:128px;margin-top:16px">'+vals.map(v=>'<div style="display:flex;align-items:end;justify-content:center;gap:3px;height:100%;border-bottom:1px solid var(--gl)"><i title="درآمد '+money(v.inc)+'" style="width:9px;height:'+Math.max(3,Math.round(v.inc/max*92))+'px;border-radius:5px 5px 2px 2px;background:var(--gr)"></i><i title="هزینه '+money(v.exp)+'" style="width:9px;height:'+Math.max(3,Math.round(v.exp/max*92))+'px;border-radius:5px 5px 2px 2px;background:var(--rd)"></i></div>').join('')+'</div><div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin-top:6px;text-align:center;color:var(--mu);font-size:9px">'+vals.map(v=>'<span>'+esc(v.label)+'</span>').join('')+'</div></div>'}
+function incomeExpenseChart(){
+ const ms=typeof months==='function'?months().slice(0,6).reverse():[];
+ const vals=ms.map(o=>({label:o.s,inc:sum('inc',o.m),exp:sum('exp',o.m)}));
+ const max=Math.max(1,...vals.flatMap(v=>[v.inc,v.exp]));
+ const plotTop=22,base=137,plotH=105,step=360/Math.max(1,vals.length);
+ let bars='';
+ vals.forEach((v,i)=>{
+  const cx=step*i+step/2,ih=v.inc/max*plotH,eh=v.exp/max*plotH;
+  bars+=`<line x1="${cx.toFixed(1)}" x2="${cx.toFixed(1)}" y1="${plotTop}" y2="${base}" stroke="var(--gl)" stroke-dasharray="2 5" opacity=".55"/>`;
+  bars+=`<rect x="${(cx-14).toFixed(1)}" y="${(base-ih).toFixed(1)}" width="11" height="${Math.max(2,ih).toFixed(1)}" rx="5.5" fill="url(#hesIncGrad)"><title>درآمد: ${money(v.inc)} تومان</title></rect>`;
+  bars+=`<rect x="${(cx+3).toFixed(1)}" y="${(base-eh).toFixed(1)}" width="11" height="${Math.max(2,eh).toFixed(1)}" rx="5.5" fill="url(#hesExpGrad)"><title>هزینه: ${money(v.exp)} تومان</title></rect>`;
+  bars+=`<text x="${cx.toFixed(1)}" y="158" text-anchor="middle" font-size="10" font-weight="600" style="fill:var(--mu)">${esc(v.label)}</text>`;
+ });
+ const totalInc=vals.reduce((a,v)=>a+v.inc,0),totalExp=vals.reduce((a,v)=>a+v.exp,0);
+ return '<section class="hes-premium-chart"><div class="hes-chart-head"><div><span class="hes-chart-kicker">تحلیل جریان مالی</span><h3>درآمد و هزینه</h3></div><span class="hes-chart-period">۶ ماه اخیر</span></div><div class="hes-chart-legend"><span><i class="hes-legend-inc"></i>درآمد</span><span><i class="hes-legend-exp"></i>هزینه</span></div><svg class="hes-chart-svg" viewBox="0 0 360 170" role="img" aria-label="نمودار مقایسه درآمد و هزینه شش ماه اخیر"><defs><linearGradient id="hesIncGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#55e2b2"/><stop offset="100%" stop-color="#149b83"/></linearGradient><linearGradient id="hesExpGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff9aae"/><stop offset="100%" stop-color="#d94b70"/></linearGradient></defs>'+[22,60,98,137].map(y=>'<line x1="8" x2="352" y1="'+y+'" y2="'+y+'" stroke="var(--gl)" stroke-width="1" opacity=".65"/>').join('')+bars+'</svg><div class="hes-chart-foot"><div><small>مجموع درآمد</small><b class="income">'+money(totalInc)+' <small>تومان</small></b></div><div><small>مجموع هزینه</small><b class="expense">'+money(totalExp)+' <small>تومان</small></b></div></div></section>';
+}
 function marketCard(label,value,sub){return '<div class="hes-market-card"><small>'+label+'</small><b>'+value+'</b><div class="hes-market-note">'+sub+'</div></div>'}
 function setupHome(){
  const app=$('#app');if(!app)return;
