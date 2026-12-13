@@ -596,7 +596,7 @@ const rp=document.querySelector('#sh .reportPager');if(rp){rp.querySelectorAll('
 }
 const lbT=()=>S.lb?'آخرین پشتیبان: '+jf(new Date(S.lb).toLocaleDateString('sv'),{day:'numeric',month:'long'}):'هنوز پشتیبان نگرفته‌اید';
 function backupHTML(){return '<div class="item g" style="display:block"><b>تنظیمات و ابزارها</b><p class="empty">هر بخش تنظیمات مستقل خودش را دارد.</p>'+(typeof settingsTilesHTML==='function'?settingsTilesHTML():'')+'</div>'}
-V.tool=backupHTML;const bkp=()=>{BKM=true;open('<h2>پشتیبان‌گیری و قفل</h2>'+backupHTML())},_v=vpn;vpn=function(){return BKM?bkp():_v()};
+V.tool=backupHTML;const bkp=()=>{BKM=true;open('<h2>پشتیبان‌گیری و بازیابی</h2>'+(window.backupOnlyHTML?window.backupOnlyHTML():backupHTML()))},_v=vpn;vpn=function(){return BKM?bkp():_v()};
 function bnr(){return S.tx.length>3&&(!S.lb||Date.now()-S.lb>6048e5)?`<div class="item g" style="margin-bottom:12px"><div class="m"><b>پشتیبان نگرفته‌اید</b><small>داده‌ها فقط روی همین دستگاه‌اند</small></div><button class="btn s" data-v="bkp">پشتیبان بگیر</button></div>`:''}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b&&['open','tab'].includes(b.dataset.v))BKM=false},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;const a=b.dataset.v,n=b.dataset.n;
@@ -872,6 +872,7 @@ if(ty==='manat'){const m=num(Q('#smr').value);if(m>0)sf().mr=m;else if(!sf().mr)
 const ex=sf().items.find(x=>x.t===ty&&ty!=='other');if(ex)ex.q=+ex.q+q;else sf().items.push({id:Date.now(),t:ty,q,n:ty==='other'?(Q('#snm').value||'').trim().slice(0,30):''});save();inside()}});
 document.addEventListener('change',e=>{const i=e.target.closest('.sfq');if(!i)return;const x=sf().items.find(y=>String(y.id)===i.dataset.id),q=num(i.value);if(x&&q>=0){x.q=q;save();inside()}else toast('مقدار درست نیست')});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='sf1'){const g=Q('[data-sf="go"]');g&&g.click()}});
+window.hesSafeOpen=()=>{if(S.sfh&&Date.now()<until)return toast('چند لحظه صبر کنید');gate()};
 if(typeof render==='function')try{render()}catch(_){}
 })();
 </script>
