@@ -8,7 +8,11 @@ test('premium transaction module is included in web, offline cache, and Android 
   assert.match(html, /premium-transactions\.js/);
   assert.match(html, /data-v="ptx"/);
   assert.match(sw, /premium-transactions\.js/);
-  assert.match(sw, /hesabino-v93-livx-minimal/);\n  assert.match(html, /premium-livx-dashboard\\.js/);\n  assert.match(sw, /premium-livx-dashboard\\.js/);\n  assert.match(workflow, /cp premium-livx-dashboard\\.js www\\/premium-livx-dashboard\\.js/);\n  assert.match(workflow, /node --check premium-livx-dashboard\\.js/);
+  assert.match(sw, /hesabino-v93-livx-minimal/);
+  assert.match(html, /premium-livx-dashboard\.js/);
+  assert.match(sw, /premium-livx-dashboard\.js/);
+  assert.match(workflow, /cp premium-livx-dashboard\.js www\/premium-livx-dashboard\.js/);
+  assert.match(workflow, /node --check premium-livx-dashboard\.js/);
   assert.match(workflow, /cp premium-transactions\.js www\/premium-transactions\.js/);
   assert.match(workflow, /node --check premium-transactions\.js/);
   assert.match(gradle, /applicationIdSuffix ".test"/);
