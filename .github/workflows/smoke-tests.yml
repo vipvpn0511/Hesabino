@@ -5,7 +5,7 @@ concurrency:
 
 on:
   push:
-    branches: [main, premium-ultimate, pre-release-hardening]
+    branches: [main, premium-ultimate, pre-release-hardening, premium-livx-dashboard]
   pull_request:
     branches: [main]
 
