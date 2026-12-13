@@ -116,6 +116,6 @@ test('Telegram daily report schedule and configured background runner are aligne
     read('capacitor.config.json')
   ]);
   assert.match(worker, /if\(hh!==21\|\|mm>4\)return/);
-  assert.match(bridge, /زمان‌بندی Worker/);
+  assert.match(bridge, /۲۱:۰۰/);
   assert.doesNotMatch(config, /BackgroundRunner/);
 });
