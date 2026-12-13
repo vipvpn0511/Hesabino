@@ -1,6 +1,6 @@
-name: Hesabino smoke tests
+name: Hesabino smoke tests # Liv X UI verification pass 2
 concurrency:
-  group: hesabino-smoke-${{ github.ref }}
+  group: hesabino-smoke-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
 on:

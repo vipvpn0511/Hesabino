@@ -8,7 +8,11 @@ test('premium transaction module is included in web, offline cache, and Android 
   assert.match(html, /premium-transactions\.js/);
   assert.match(html, /data-v="ptx"/);
   assert.match(sw, /premium-transactions\.js/);
-  assert.match(sw, /hesabino-v92-premium-transactions/);
+  assert.match(sw, /hesabino-v93-livx-minimal/);
+  assert.match(html, /premium-livx-dashboard\.js/);
+  assert.match(sw, /premium-livx-dashboard\.js/);
+  assert.match(workflow, /cp premium-livx-dashboard\.js www\/premium-livx-dashboard\.js/);
+  assert.match(workflow, /node --check premium-livx-dashboard\.js/);
   assert.match(workflow, /cp premium-transactions\.js www\/premium-transactions\.js/);
   assert.match(workflow, /node --check premium-transactions\.js/);
   assert.match(gradle, /applicationIdSuffix ".test"/);
@@ -128,4 +132,18 @@ test('Telegram cloud transactions are acknowledged only after the exact record i
   assert.match(bridge, /const persisted=p\.vpn/);
   assert.match(bridge, /telegramCloudId/);
   assert.match(bridge, /تراکنش ابری در صف باقی می‌ماند/);
+});
+
+test('Liv X dashboard preserves existing accounts and provides two palettes with real monthly chart data', async () => {
+  const js = await read('premium-livx-dashboard.js');
+  assert.match(js, /accountPager/);
+  assert.match(js, /accountPager/);
+  assert.match(js, /S\.palette/);
+  assert.match(js, /data-hes-palette="gold"/);
+  assert.match(js, /data-hes-palette="blue"/);
+  assert.match(js, /sum\('inc'/);
+  assert.match(js, /sum\('exp'/);
+  assert.match(js, /hes-bottom-nav/);
+  assert.match(js, /data-hes-nav="bank"/);
+  assert.match(js, /data-hes-nav="accounting"/);
 });
