@@ -8,7 +8,7 @@ test('premium transaction module is included in web, offline cache, and Android 
   assert.match(html, /premium-transactions\.js/);
   assert.match(html, /data-v="ptx"/);
   assert.match(sw, /premium-transactions\.js/);
-  assert.match(sw, /hesabino-v94-clean-market-nav/);
+  assert.match(sw, /hesabino-v95-vibrant-swipe-nav/);
   assert.match(html, /premium-livx-dashboard\.js/);
   assert.match(sw, /premium-livx-dashboard\.js/);
   assert.match(workflow, /cp premium-livx-dashboard\.js www\/premium-livx-dashboard\.js/);
@@ -146,4 +146,14 @@ test('Liv X dashboard preserves existing accounts and provides two palettes with
   assert.match(js, /hes-bottom-nav/);
   assert.match(js, /data-hes-nav="bank"/);
   assert.match(js, /data-hes-nav="accounting"/);
+});
+
+
+test('premium dashboard uses fixed five-item vector navigation and safe horizontal section swipes', async () => {
+ const [js, sw] = await Promise.all([read('premium-livx-dashboard.js'), read('sw.js')]);
+ assert.match(js, /grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
+ assert.match(js, /<svg viewBox="0 0 24 24"/);
+ assert.match(js, /Stable horizontal swipe between primary sections/);
+ assert.match(js, /Math\.abs\(dy\)>48/);
+ assert.match(sw, /hesabino-v95-vibrant-swipe-nav/);
 });
