@@ -1,0 +1,64 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+const read = (path) => readFile(new URL('../' + path, import.meta.url), 'utf8');
+
+test('premium transaction module is included in web, offline cache, and Android sync', async () => {
+  const [html, sw, workflow] = await Promise.all([read('index.html'), read('sw.js'), read('.github/workflows/build.yml')]);
+  assert.match(html, /premium-transactions\.js/);
+  assert.match(html, /data-v="ptx"/);
+  assert.match(sw, /premium-transactions\.js/);
+  assert.match(sw, /hesabino-v92-premium-transactions/);
+  assert.match(workflow, /cp premium-transactions\.js www\/premium-transactions\.js/);
+  assert.match(workflow, /node --check premium-transactions\.js/);
+});
+
+test('transaction ledger separates real income, expenses, and internal transfers', async () => {
+  const js = await read('premium-transactions.js');
+  assert.match(js, /x\.k==='inc'/);
+  assert.match(js, /x\.k==='exp'/);
+  assert.match(js, /TFS\(\)/);
+  assert.match(js, /انتقال بین حساب‌ها/);
+  assert.match(js, /جمع درآمد/);
+  assert.match(js, /جمع هزینه/);
+  assert.match(js, /مانده این بازه/);
+  assert.match(js, /۷ روز اخیر/);
+  assert.match(js, /امسال/);
+  assert.match(js, /قدیمی‌ترین اول/);
+});
+
+test('exact local transaction time is entered and persisted without inventing legacy times', async () => {
+  const [html, js] = await Promise.all([read('index.html'), read('premium-transactions.js')]);
+  assert.match(html, /id="ftime" type="time" step="1"/);
+  assert.match(html, /nx\.at=local\.toISOString\(\)/);
+  assert.match(js, /ساعت دقیق برای این رکورد ثبت نشده/);
+  assert.match(js, /toLocaleTimeString\('fa-IR'/);
+});
+
+test('deletion and restore require confirmation and create an emergency snapshot', async () => {
+  const [html, smart] = await Promise.all([read('index.html'), read('smart-center.js')]);
+  assert.match(html, /این تراکنش برای همیشه حذف شود/);
+  assert.match(html, /بازگردانی، اطلاعات فعلی را با نسخه پشتیبان جایگزین می‌کند/);
+  assert.match(html, /hesabino-pre-restore-v1/);
+  assert.match(smart, /بازیابی نسخه خودکار، اطلاعات فعلی را جایگزین می‌کند/);
+  assert.match(smart, /hesabino-pre-restore-v1/);
+});
+
+test('failed primary storage writes are reported and roll back in-memory state', async () => {
+  const html = await read('index.html');
+  assert.match(html, /Hesabino storage write failed/);
+  assert.match(html, /return false/);
+  assert.match(html, /Object\.assign\(S,prior\)/);
+  assert.match(html, /if\(save\(\)===false\)return/);
+});
+
+test('similar sample-like real transactions are never bulk-deleted automatically', async () => {
+  const html = await read('index.html');
+  assert.doesNotMatch(html, /S\.tx=S\.tx\.filter\(x=>h\.indexOf\(x\)<0\)/);
+  assert.match(html, /حذف خودکار تراکنش‌های مشابه نمونه/);
+});
+
+test('premium transactions remain local-first and do not call remote APIs', async () => {
+  const js = await read('premium-transactions.js');
+  assert.doesNotMatch(js, /fetch\s*\(|XMLHttpRequest|WebSocket|api\.telegram\.org/i);
+});
