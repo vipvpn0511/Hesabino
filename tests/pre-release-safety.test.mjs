@@ -8,7 +8,7 @@ test('premium transaction module is included in web, offline cache, and Android 
   assert.match(html, /premium-transactions\.js/);
   assert.match(html, /data-v="ptx"/);
   assert.match(sw, /premium-transactions\.js/);
-  assert.match(sw, /hesabino-v100-navigation-backup-vault/);
+  assert.match(sw, /hesabino-v102-vault-legacy-restore/);
   assert.match(html, /premium-livx-dashboard\.js/);
   assert.match(sw, /premium-livx-dashboard\.js/);
   assert.match(workflow, /cp premium-livx-dashboard\.js www\/premium-livx-dashboard\.js/);
@@ -155,7 +155,7 @@ test('premium dashboard uses fixed five-item vector navigation and safe horizont
  assert.match(js, /<svg viewBox="0 0 24 24"/);
  assert.match(js, /Stable horizontal swipe between primary sections/);
  assert.match(js, /Math\.abs\(dy\)>48/);
- assert.match(sw, /hesabino-v100-navigation-backup-vault/);
+ assert.match(sw, /hesabino-v102-vault-legacy-restore/);
 });
 
 
@@ -167,7 +167,7 @@ test('bank tab opens bank accounts, checks and installments inside a single sect
  assert.match(js, /listSheet\('ins'\)/);
  assert.match(js, /chqSheet\(\)/);
  assert.match(js, /prefers-reduced-motion:reduce/);
- assert.match(sw, /hesabino-v100-navigation-backup-vault/);
+ assert.match(sw, /hesabino-v102-vault-legacy-restore/);
 });
 
 test('bank opens as a true full-screen workspace with a working close control', async () => {
@@ -184,7 +184,7 @@ test('accounting ledger uses the available screen width and requires exact time 
  assert.match(html, /برای ثبت دقیق، ساعت و دقیقه و ثانیه را وارد کنید/);
  assert.match(html, /id="ftime" type="time" step="1"/);
  assert.match(js, /toLocaleTimeString\('fa-IR'.*second:'2-digit'/);
- assert.match(sw, /hesabino-v100-navigation-backup-vault/);
+ assert.match(sw, /hesabino-v102-vault-legacy-restore/);
 });
 
 test('home dashboard uses refined personal/shop cards and premium financial charts', async () => {
@@ -195,7 +195,7 @@ test('home dashboard uses refined personal/shop cards and premium financial char
  assert.match(js, /hes-balance-card \.heroSlide \.hero/);
  assert.match(home, /accountPager/);
  assert.match(home, /حساب مغازه/);
- assert.match(sw, /hesabino-v100-navigation-backup-vault/);
+ assert.match(sw, /hesabino-v102-vault-legacy-restore/);
 });
 
 
@@ -214,4 +214,18 @@ test('backup shortcut opens the actual export and restore panel instead of setti
  assert.match(html, /data-v="pick"/);
  assert.match(html, /data-v="restore"/);
  assert.match(html, /hesabino-pre-restore-v1/);
+});
+
+
+test('vault opens as a full-screen workspace and legacy backup formats can be normalized safely', async () => {
+ const html = await read('index.html');
+ assert.match(html, /openVault\(/);
+ assert.match(html, /hes-vault-fullscreen/);
+ assert.match(html, /data-sf="close"/);
+ assert.match(html, /normalizeHesabinoBackup/);
+ assert.match(html, /transactions/);
+ assert.match(html, /bankAccounts/);
+ assert.match(html, /hesabino-pre-restore-v1/);
+ assert.match(html, /data-v="pick"/);
+ assert.match(html, /فایل بارگذاری شد؛ اکنون بازگردانی را بزنید/);
 });
