@@ -118,6 +118,7 @@ document.addEventListener('click',async e=>{
  }catch(err){c.lastCloudError=String(err&&err.message||err);save();if(typeof toast==='function')toast(c.lastCloudError);console.warn(TAG,err)}
  finally{b.disabled=false}
 },true);
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='hes-tg-in'){const c=cfg();c.incoming=!!e.target.checked;save();if(c.incoming){start();syncNow(true)}else clearTimeout(timer);if(typeof toast==='function')toast(c.incoming?'دریافت تراکنش‌های تأییدشده فعال شد.':'دریافت خودکار متوقف شد.')}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){start();syncNow(true)}});
 window.addEventListener('online',()=>{start();syncNow(true)});
 start();
