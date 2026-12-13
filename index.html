@@ -338,7 +338,7 @@ button{transition:background-color .14s ease,border-color .14s ease,transform .1
 <div class="app" id="app"></div>
 <nav><div class="nb g">
 <button class="on" data-a="home"><span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg></span>خانه</button>
-<button data-a="list" data-k="ins"><span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg></span>اقساط</button>
+<button data-v="ptx"><span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16M8 3v18"/></svg></span>تراکنش‌ها</button>
 <button class="fab" data-a="add" data-k="exp" aria-label="ثبت جدید">+</button>
 <button data-a="rep"><span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></span>گزارش‌ها</button>
 <button data-a="set"><span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 7m-2 0a2 2 0 104 0 2 2 0 10-4 0M9 17m-2 0a2 2 0 104 0 2 2 0 10-4 0"/></svg></span>تنظیمات</button>
@@ -369,7 +369,7 @@ T('sav','صندوق اضطراری',3000000,D(-6)),
 T('inc','حقوق ماه قبل',18300000,D(-34)),T('exp','هزینه‌های ماه قبل',11000000,D(-33))]}}
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.tx)S={hide:false,theme:'',tx:[]};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}try{const at=+(localStorage.getItem('hesabino-auto-backup-at')||0);if(!at||Date.now()-at>86400000){const snap={...S};delete snap.pin;delete snap.bio;delete snap.bioId;delete snap.tg;localStorage.setItem('hesabino-auto-backup-v1',JSON.stringify(snap));localStorage.setItem('hesabino-auto-backup-at',String(Date.now()))}}catch(e){}if(window.hesPlan)window.hesPlan();if(window.hesSyncFinanceWidget)window.hesSyncFinanceWidget()};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){try{const raw=localStorage.getItem(KEY),prior=raw&&JSON.parse(raw);if(prior&&typeof prior==='object'){Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,prior)}}catch(_){}console.error('Hesabino storage write failed',e);try{toast('ذخیره اطلاعات ناموفق بود؛ فضای دستگاه را بررسی کنید')}catch(_){}return false}try{const at=+(localStorage.getItem('hesabino-auto-backup-at')||0);if(!at||Date.now()-at>86400000){const snap={...S};delete snap.pin;delete snap.bio;delete snap.bioId;delete snap.tg;localStorage.setItem('hesabino-auto-backup-v1',JSON.stringify(snap));localStorage.setItem('hesabino-auto-backup-at',String(Date.now()))}}catch(e){console.warn('Hesabino auto-backup unavailable',e)}if(window.hesPlan)window.hesPlan();if(window.hesSyncFinanceWidget)window.hesSyncFinanceWidget();return true}
 let cur=mk(D());
 const $=q=>document.querySelector(q);
 const sum=(k,m)=>S.tx.filter(x=>x.k===k&&(!m||mk(x.d)===m)).reduce((a,x)=>a+x.a,0);
@@ -459,7 +459,7 @@ function addSheet(k,x){x=x||{};if(k==='ins'&&!x.id)return insSheet();if(k==='deb
 open(`<h2>${x.id?'ویرایش':'ثبت جدید'}</h2>${x.id?'':`<div class="tabs">${tabs.map(t=>`<button class="${t===k?'on':''}" data-a="add" data-k="${t}">${K[t].n}</button>`).join('')}</div>`}
 <input class="f" id="ft" value="${esc(x.t||'')}" placeholder="${K[k].p}" maxlength="60" aria-label="عنوان">${k==='col'?`<input class="f" id="fw" value="${esc(x.w||'')}" placeholder="نوع گوشی و تعمیر، مثلاً سامسونگ A52 - تعویض LCD"><input class="f" id="fp" inputmode="numeric" value="${x.ph||''}" placeholder="شماره همکار (اختیاری، برای واتساپ)">`:''}
 <input class="f" id="fa" inputmode="numeric" placeholder="مبلغ (تومان)" aria-label="مبلغ" value="${x.a||''}">${(k==='inc'||k==='exp')&&typeof accSel==='function'?accSel(x):''}${k==='exp'?catsel():''}${k==='col'?'<select class="f" id="fs"><option value="1">همکار به من بدهکار است</option><option value="-1">من به همکار بدهکارم</option></select>':''}
-${jsel(x.d||D(),k==='ins'?'تاریخ سررسید':'تاریخ')}
+${(k==='inc'||k==='exp')?`<label style="display:block;color:var(--mu);font-size:11px;margin:6px 2px">ساعت دقیق واریز / برداشت</label><input class="f" id="ftime" type="time" step="1" value="${x.at?new Date(x.at).toTimeString().slice(0,8):x.id?'':new Date().toTimeString().slice(0,8)}" aria-label="ساعت دقیق تراکنش">`:''}${jsel(x.d||D(),k==='ins'?'تاریخ سررسید':'تاریخ')}
 <button class="btn" data-a="save" data-k="${k}" data-i="${x.id||''}">ذخیره ${K[k].n}</button>`)}
 let LK='all';function listSheet(k){LK=k;if(k==='col')return colSheet();if(k==='debt')return debtSheet();if(k==='day')return daySheet();if(k==='bank')return bankSheet();const l=S.tx.filter(x=>k==='all'||x.k===k).sort((a,b)=>k==='ins'?(a.d<b.d?-1:1):(a.d<b.d?1:-1));
 open(`<h2>${k==='all'?'همه تراکنش‌ها':k==='col'?'حساب همکار':K[k].n+'‌ها'}</h2>${k==='all'?'<input class="f" placeholder="جستجو در تراکنش‌ها" oninput="const q=this.value;document.querySelectorAll(\'#ls .item\').forEach(e=>e.style.display=e.textContent.includes(q)?\'\':\'none\')">':''}<div id="ls">${l.length?l.map(x=>item(x)).join(''):'<div class="empty">هنوز چیزی ثبت نشده.</div>'}</div>
@@ -487,12 +487,12 @@ else if(a==='hide'){S.hide=!S.hide;save();render()}
 else if(a==='dark'){const d=document.documentElement.dataset.theme==='dark'||(!S.theme&&matchMedia('(prefers-color-scheme:dark)').matches);S.theme=d?'light':'dark';theme();save()}
 else if(a==='save'){const t=$('#ft').value.trim(),n=+dig($('#fa').value),[jy,jm,jd]=['#jy','#jm','#jd'].map(q=>+$(q).value),g=j2g(jy,jm,jd),d=g[0]+'-'+String(g[1]).padStart(2,'0')+'-'+String(g[2]).padStart(2,'0'),ok=jp(d).join()===[jy,jm,jd].join();
 if(!ok){$('#jd').style.outline='2px solid var(--rd)';return}if(!t||!n){$('#ft').style.borderColor=t?'':'var(--rd)';$('#fa').style.borderColor=n?'':'var(--rd)';return}
-const ed=i&&S.tx.find(z=>z.id==i),nx=ed||T(k,t,n,d);if(ed){ed.t=t;ed.a=n;ed.d=d}if(k==='col'){nx.s=+$('#fs').value;nx.w=$('#fw').value.trim();nx.ph=dig($('#fp').value)}if(k==='exp')nx.cat=$('#fc').value;if($('#fk')){nx.acc=$('#fk').value;if(!ed)S.la=nx.acc}if(!ed)S.tx.push(nx);toast(ed?'ذخیره شد':'ثبت شد');cur=mk(d);save();close();render()}
-else if(a==='del'){S.tx=S.tx.filter(x=>x.id!=i);save();render();listSheet(LK)}
+const ed=i&&S.tx.find(z=>z.id==i),nx=ed||T(k,t,n,d);if(ed){ed.t=t;ed.a=n;ed.d=d}if(k==='col'){nx.s=+$('#fs').value;nx.w=$('#fw').value.trim();nx.ph=dig($('#fp').value)}if(k==='exp')nx.cat=$('#fc').value;if($('#fk')){nx.acc=$('#fk').value;if(!ed)S.la=nx.acc}if(k==='inc'||k==='exp'){const tm=$('#ftime')?$('#ftime').value:'';if(!tm&&!ed){toast('ساعت دقیق تراکنش را وارد کنید');return}if(tm){const local=new Date(d+'T'+tm);if(Number.isNaN(local.getTime())){toast('ساعت واردشده معتبر نیست');return}nx.at=local.toISOString()}}if(!ed)S.tx.push(nx);cur=mk(d);if(save()===false)return;toast(ed?'ذخیره شد':'ثبت شد');close();render()}
+else if(a==='del'){if(!S.tx.some(x=>x.id==i))return;if(!confirm('این تراکنش برای همیشه حذف شود؟'))return;S.tx=S.tx.filter(x=>x.id!=i);if(save()===false)return;render();listSheet(LK)}
 else if(a==='pay'){const x=S.tx.find(x=>x.id==i);if(x){x.k='exp';x.d=D();x.t='قسط: '+x.t;save();render();listSheet('ins')}}
 else if(a==='bud'){S.bud=+dig($('#bd').value)||0;save();render();toast('بودجه ذخیره شد')}
 else if(a==='edit'){const x=S.tx.find(z=>z.id==i);if(x){addSheet(x.k,x);if(x.k==='col')$('#fs').value=x.s;if(x.cat)$('#fc').value=x.cat}}
-else if(a==='clear'){S.tx=[];save();render();close()}});
+else if(a==='clear'){if(!confirm('تمام تراکنش‌های دفتر اصلی حذف شوند؟ قبل از ادامه نسخه پشتیبان بگیرید.'))return;S.tx=[];if(save()===false)return;render();close()}});
 theme();render();
 </script>
 <script>
@@ -548,7 +548,7 @@ else if(a==='recv'){const x=S.vs.find(x=>x.id===i);S.tx.push({...T('inc','باق
 else if(a==='del'){const t=b.dataset.t;S[t]=S[t].filter(x=>x.id!==i);if(t==='vs'||t==='vx')S.tx=S.tx.filter(x=>x.sid!==i);done()}
 else if(a==='copy'){const t=$('#bk');t.select();try{navigator.clipboard.writeText(t.value)}catch(_){}b.textContent='کپی شد'}
 else if(a==='dl'){try{const u=URL.createObjectURL(new Blob([JSON.stringify(exportS())],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download='hesabino-backup.json';l.click()}catch(_){}}
-else if(a==='restore'){try{const o=JSON.parse($('#rs').value);if(!Array.isArray(o.tx))throw 0;const kp={pin:S.pin,bio:S.bio,bioId:S.bioId,tg:S.tg,sfh:S.sfh,px:S.px};S=o;for(const k in kp)if(kp[k]!==undefined)S[k]=kp[k];S.vc=S.vc||[];S.vp=S.vp||[];S.vs=S.vs||[];S.vx=S.vx||[];done()}catch(_){bad('rs')}}
+else if(a==='restore'){try{const o=JSON.parse($('#rs').value);if(!Array.isArray(o.tx))throw 0;if(!confirm('بازگردانی، اطلاعات فعلی را با نسخه پشتیبان جایگزین می‌کند. نسخه اضطراری ذخیره و ادامه داده شود؟'))return;localStorage.setItem('hesabino-pre-restore-v1',JSON.stringify(S));const kp={pin:S.pin,bio:S.bio,bioId:S.bioId,tg:S.tg,sfh:S.sfh,px:S.px};S=o;for(const k in kp)if(kp[k]!==undefined)S[k]=kp[k];S.vc=S.vc||[];S.vp=S.vp||[];S.vs=S.vs||[];S.vx=S.vx||[];if(save()===false)throw 0;done()}catch(_){bad('rs')}}
 else if(a==='pin'){S.pin=val('pin');if(!S.pin)S.bio=false;save();b.textContent='ذخیره شد'}});
 
 render();
@@ -785,7 +785,7 @@ window.smsHTML=()=>{
  }).join('');
  return '<div class="item g" style="display:block"><b>🏦 دریافت و ثبت خودکار پیامک بانکی</b><p class="empty" style="padding:4px 0 8px;font-size:12px">پیامک‌های ناشناس یا ناموفق اینجا می‌مانند. حساب، مبلغ، نوع و تاریخ را بررسی و سپس ثبت کنید.</p><p class="empty" style="padding:4px 0 8px;font-size:12px">در صف بررسی: '+fa(q.length)+' · حساب‌های موجود: '+fa(ACCS().length)+'</p><button class="btn s" data-v="smsperm">بررسی و فعال‌سازی مجوز پیامک</button><button class="btn s" style="margin-top:8px;background:linear-gradient(135deg,#087e68,#16a085)" data-v="blunotifyperm">فعال‌سازی دریافت اعلان‌های بلو</button><small style="display:block;color:var(--mu);margin-top:7px">برای بلو، دسترسی اعلان‌ها را در تنظیمات اندروید فقط برای حسابینو فعال کنید.</small><small style="display:block;color:var(--mu);margin-top:8px">اطلاعات فقط پس از تأیید شما در تراکنش‌ها ثبت می‌شود. از ساخت خودکار حساب ناشناس جلوگیری شده است.</small></div>'+
  (q.length?cards:'<div class="item g" style="display:block"><p class="empty">پیامکی در صف بررسی وجود ندارد.</p></div>')+
- (n?'<div class="item g" style="display:block"><b>🧹 داده‌ی نمونه</b><p class="empty" style="padding:4px 0 8px;font-size:12px">'+fa(n)+' تراکنش نمونه پیدا شد؛ پیش از حذف، واقعی بودن آن‌ها را بررسی کنید.</p><button class="btn s" data-v="smpl">پاک کردن داده‌ی نمونه</button></div>':'');
+ (n?'<div class="item g" style="display:block"><b>🧹 بررسی تراکنش‌های مشابه نمونه</b><p class="empty" style="padding:4px 0 8px;font-size:12px">'+fa(n)+' تراکنش با نام و مبلغ مشابه الگوهای قدیمی پیدا شد. حذف خودکار برای جلوگیری از حذف اشتباه غیرفعال است؛ موارد را دستی بررسی کنید.</p></div>':'');
 };
 window.backupOnlyHTML=()=>'<div class="item g" style="display:block"><b>پشتیبان‌گیری</b><p class="empty" style="padding:4px 0 8px;font-size:12px">'+lbT()+'</p><div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn s" data-v="bsh">ارسال یا ذخیره در برنامه‌ها</button><button class="btn s" data-v="dl">ذخیره فایل</button><button class="btn s" data-v="copy">کپی متن</button></div><textarea class="f" id="bk" readonly rows="2" style="margin-top:8px">'+esc(JSON.stringify(exportS()))+'</textarea></div><div class="item g" style="display:block"><b>بازگردانی</b><div class="row" style="gap:6px;margin:8px 0"><button class="btn s" data-v="pick">انتخاب فایل پشتیبان</button><button class="btn s" data-v="restore">بازگردانی از متن</button></div><input type="file" id="bf" accept=".json,application/json" hidden><textarea class="f" id="rs" rows="2" placeholder="یا متن پشتیبان را اینجا بچسبانید"></textarea></div>';
 window.lockOnlyHTML=()=>'<div class="item g" style="display:block"><b>قفل برنامه '+(S.pin?'(فعال)':'(غیرفعال)')+'</b><input class="f" id="pin" type="password" maxlength="32" placeholder="رمز عبور (عدد یا حرف)؛ خالی یعنی بدون قفل" style="margin-top:8px"><div class="row" style="gap:6px"><button class="btn s" data-v="pin">ذخیره رمز</button><button class="btn s" data-v="bio">'+(S.bio?'غیرفعال کردن اثر انگشت':'فعال‌سازی اثر انگشت')+'</button></div><p class="empty" style="padding:6px 0 0;font-size:11px">قفل ساده است و فقط جلوی دید دیگران را می‌گیرد.</p></div>';
@@ -826,7 +826,7 @@ document.addEventListener('click',async e=>{
    const p=await M.requestPermissions();if(p.sms==='granted'){const q=await M.getPending();(q.messages||[]).forEach(m=>window.hesSms(m.body,m.sender,m.id));toast('مجوز فعال شد؛ پیامک‌های ذخیره‌شده هم پردازش شدند')}else toast('مجوز دریافت پیامک داده نشد');return;
   }
   if(a==='bfsave'||a==='bfnow'){const c=bf();c.dir=(q('#bfd')||{}).value||'Hesabino';c.on=!!(q('#bfo')||{}).checked;save();if(a==='bfsave')return toast('ذخیره شد');b.textContent='در حال ذخیره…';const p=await folderBackup();b.textContent=txt;toast('ذخیره شد در '+p)}
-  else if(a==='smpl'){const h=seedHits();if(!b.dataset.c){b.dataset.c=1;b.textContent='مطمئنی؟ دوباره بزن';return}S.tx=S.tx.filter(x=>h.indexOf(x)<0);save();render();toast(fa(h.length)+' تراکنش نمونه پاک شد');b.closest('.item').remove()}
+  else if(a==='smpl'){toast('حذف خودکار تراکنش‌های مشابه نمونه برای حفظ اطلاعات واقعی غیرفعال است')}
  }catch(err){b.textContent=txt;toast('خطا: '+(err&&err.message||'ناموفق'))}
 });
 })();
@@ -989,6 +989,7 @@ try{
 <script src="./telegram-ledger.js?v=11"></script>
 <script src="./finance-intelligence.js?v=2"></script>
 <script src="./premium-budget.js?v=1"></script>
+<script src="./premium-transactions.js?v=1"></script>
 
 </body>
 </html>
