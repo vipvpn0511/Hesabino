@@ -67,14 +67,14 @@ function setupHome(){
  originalTiles.forEach(b=>{if(!stash.querySelector('[data-v="'+(b.dataset.v||'')+'"][data-a="'+(b.dataset.a||'')+'"]'))stash.appendChild(b.cloneNode(true))});
  const accountMarkup=accounts?accounts.outerHTML:'';
  const headMarkup=header?header.outerHTML:'';
- const aiMarkup=aiNode?aiNode.outerHTML:'';
+ const aiMarkup=aiButton?'<section class="hes-ai">'+aiButton.outerHTML+(aiExpanded?aiExpanded.outerHTML:'')+'</section>':'';
  const sumMarkup=sum?sum.outerHTML:'';
  const chartMarkup=incomeExpenseChart();
  const p=S.px||{},usd=p.usd?money(p.usd)+' تومان':'برای دریافت قیمت لمس کنید',gold=p.gold?money(p.gold)+' تومان':'قیمت در دسترس نیست';
  app.innerHTML=headMarkup+
  '<section class="hes-balance-card g">'+accountMarkup+'</section>'+
  '<section class="hes-market">'+marketCard('قیمت دلار',usd,p.t?'به‌روزرسانی '+String(p.t):'نرخ زنده در صورت اتصال منبع')+marketCard('قیمت طلا',gold,p.gold_t?'به‌روزرسانی '+String(p.gold_t):'نرخ زنده در صورت اتصال منبع')+'</section>'+
- '<section class="hes-ai">'+aiMarkup+'</section>'+
+ aiMarkup+
  '<div class="hes-report-head"><h3>گزارش درآمد و هزینه</h3><small style="color:var(--mu)">این ماه</small></div>'+
  '<div class="hes-actions"><button data-a="add" data-k="inc">＋ ثبت درآمد</button><button data-a="add" data-k="exp">− ثبت هزینه</button></div>'+
  '<section class="hes-chart">'+sumMarkup+chartMarkup+'</section>';
