@@ -77,6 +77,7 @@ function render(){
 function home(){isOpen=false;document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));const h=document.querySelector('nav [data-a="home"]');if(h)h.classList.add('on');if(typeof render==='function')render()}
 function openPage(){isOpen=true;document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));const h=document.querySelector('nav [data-v="ptx"]');if(h)h.classList.add('on');range='month';sort='new';query='';render()}
 document.addEventListener('click',function(e){
+ const homeButton=e.target.closest('nav [data-a="home"]');if(homeButton){isOpen=false;document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));homeButton.classList.add('on');return}
  const b=e.target.closest('[data-v="ptx"]');if(!b)return;
  e.preventDefault();e.stopImmediatePropagation();openPage();
 },true);
