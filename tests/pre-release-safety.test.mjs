@@ -72,6 +72,7 @@ test('transaction ledger renders real income, expenses, transfers and honest leg
   const doc = {
     addEventListener: (name, fn) => { handlers[name] = fn; },
     querySelectorAll: () => [],
+    querySelector: () => null,
     getElementById: (id) => id === 'app' ? app : null,
     createElement: () => ({ style: {}, textContent: '' }),
     head: { appendChild: () => {} }
