@@ -41,9 +41,10 @@ function addApproved(p){
   S.tx.push(x);
  }
  c.cloudDone.push(id);c.cloudDone=c.cloudDone.slice(-500);
- save();
- const stored=localStorage.getItem('hesabino-v1');
- if(!stored)throw new Error('ذخیره محلی حسابینو تأیید نشد.');
+ if(save()===false)throw new Error('ذخیره محلی حسابینو ناموفق بود؛ تراکنش ابری تأیید نمی‌شود.');
+ let stored;try{stored=JSON.parse(localStorage.getItem('hesabino-v1')||'{}')}catch(_){stored={}}
+ const persisted=p.vpn?(kind==='inc'?(stored.vs||[]):(stored.vx||[])).some(x=>String(x.telegramCloudId||'')===id):(stored.tx||[]).some(x=>String(x.telegramCloudId||'')===id);
+ if(!persisted)throw new Error('ثبت تراکنش در حافظه دستگاه تأیید نشد؛ تراکنش ابری در صف باقی می‌ماند.');
  return true;
 }
 async function pushSnapshot(){
@@ -101,7 +102,7 @@ function panel(){
  (paired?'<button class="btn s" data-hes-tg="sync">همگام‌سازی همین حالا</button><button class="btn s" data-hes-tg="unlink">قطع اتصال این دستگاه</button>':'<button class="btn s" data-hes-tg="pair">اتصال حسابینو</button>')+
  '</div>'+
  '<small style="display:block;color:var(--mu);margin-top:8px">وضعیت: '+(c.lastCloudError?'<span style="color:var(--rd)">'+esc(c.lastCloudError)+'</span>':c.lastCloudSync?'متصل · آخرین همگام‌سازی '+esc(c.lastCloudSync):paired?'اتصال برقرار است؛ در انتظار همگام‌سازی':'هنوز جفت‌سازی نشده')+'</small>'+
- '<small style="display:block;color:var(--mu);margin-top:5px">گزارش روزانه ابری طبق زمان‌بندی Worker ساعت ۲۲:۰۰ تهران ارسال می‌شود. حسابینو برای دریافت تراکنش‌ها باید گاهی باز باشد.</small></section>';
+ '<small style="display:block;color:var(--mu);margin-top:5px">گزارش روزانه ابری طبق زمان‌بندی سرور ارسال می‌شود. حسابینو برای دریافت تراکنش‌ها باید گاهی باز باشد.</small></section>';
 }
 window.tgHTML=panel;
 document.addEventListener('click',async e=>{

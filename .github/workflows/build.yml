@@ -1,8 +1,11 @@
 name: Build Android (APK / AAB)
+concurrency:
+  group: hesabino-android-${{ github.ref }}
+  cancel-in-progress: true
 
 on:
   push:
-    branches: [main]
+    branches: [main, pre-release-hardening]
     tags: ['v*']
   workflow_dispatch:
 
@@ -25,7 +28,7 @@ jobs:
           echo "::error::No android/ directory found in the repo. Commit the android/ project (npx cap add android) then re-run."
           exit 1
 
-      - name: Set up Java 17
+      - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -66,6 +69,8 @@ jobs:
           cp smart-center.js www/smart-center.js
           cp finance-upgrades.js www/finance-upgrades.js
           cp finance-intelligence.js www/finance-intelligence.js
+          cp premium-budget.js www/premium-budget.js
+          cp premium-transactions.js www/premium-transactions.js
           cp telegram-ledger.js www/telegram-ledger.js
           mkdir -p www/bank-logos
           cp bank-logos/*.svg www/bank-logos/
@@ -79,9 +84,12 @@ jobs:
           node --check smart-center.js
           node --check finance-upgrades.js
           node --check finance-intelligence.js
+          node --check premium-budget.js
+          node --check premium-transactions.js
           node --check telegram-ledger.js
           node --check offline-banking.js
           node --check tools/gen-icons.js
+          node --input-type=module --check < cloud/telegram-worker/src/index.js
           python3 - <<'PY'
           import re, pathlib
           html = pathlib.Path('index.html').read_text(encoding='utf-8')
@@ -138,7 +146,7 @@ jobs:
           fi
 
       - name: Decode keystore
-        if: steps.sign.outputs.has_sign == 'true'
+        if: steps.sign.outputs.has_sign == 'true' && startsWith(github.ref, 'refs/tags/v')
         shell: bash
         run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > android/app/hesabino-release.jks
 
@@ -149,10 +157,12 @@ jobs:
           python3 - <<'EOF'
           p = 'android/app/build.gradle'
           s = open(p, encoding='utf-8').read()
-          if 'signingConfigs' not in s:
+          if 'signingConfigs {' not in s:
               s = s.replace('android {', 'android {\n    signingConfigs {\n        release {\n            storeFile file("hesabino-release.jks")\n            storePassword System.getenv("KEYSTORE_PASSWORD")\n            keyAlias System.getenv("KEY_ALIAS")\n            keyPassword System.getenv("KEY_PASSWORD")\n        }\n    }\n', 1)
-          if 'signingConfig signingConfigs.release' not in s:
-              s = s.replace('release {', 'release {\n        signingConfig signingConfigs.release', 1)
+          import re
+          s, count = re.subn(r'(buildTypes\s*\{\s*(?:debug\s*\{.*?\}\s*)?release\s*\{)', r'\1\n            signingConfig signingConfigs.release', s, count=1, flags=re.S)
+          if count != 1:
+              raise SystemExit('Could not locate buildTypes.release block for signing')
           open(p, 'w', encoding='utf-8').write(s)
           EOF
 

@@ -1,8 +1,11 @@
 name: Hesabino smoke tests
+concurrency:
+  group: hesabino-smoke-${{ github.ref }}
+  cancel-in-progress: true
 
 on:
   push:
-    branches: [main, premium-ultimate]
+    branches: [main, premium-ultimate, pre-release-hardening]
   pull_request:
     branches: [main]
 

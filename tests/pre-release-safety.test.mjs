@@ -1,0 +1,131 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+const read = (path) => readFile(new URL('../' + path, import.meta.url), 'utf8');
+
+test('premium transaction module is included in web, offline cache, and Android sync', async () => {
+  const [html, sw, workflow, gradle] = await Promise.all([read('index.html'), read('sw.js'), read('.github/workflows/build.yml'), read('android/app/build.gradle')]);
+  assert.match(html, /premium-transactions\.js/);
+  assert.match(html, /data-v="ptx"/);
+  assert.match(sw, /premium-transactions\.js/);
+  assert.match(sw, /hesabino-v92-premium-transactions/);
+  assert.match(workflow, /cp premium-transactions\.js www\/premium-transactions\.js/);
+  assert.match(workflow, /node --check premium-transactions\.js/);
+  assert.match(gradle, /applicationIdSuffix ".test"/);
+  assert.match(gradle, /versionNameSuffix "-test"/);
+  assert.match(workflow, /startsWith\(github\.ref, 'refs\/tags\/v'\)/);
+  assert.match(workflow, /Could not locate buildTypes\.release block for signing/);
+});
+
+test('transaction ledger separates real income, expenses, and internal transfers', async () => {
+  const js = await read('premium-transactions.js');
+  assert.match(js, /x\.k==='inc'/);
+  assert.match(js, /x\.k==='exp'/);
+  assert.match(js, /TFS\(\)/);
+  assert.match(js, /انتقال بین حساب‌ها/);
+  assert.match(js, /جمع درآمد/);
+  assert.match(js, /جمع هزینه/);
+  assert.match(js, /مانده این بازه/);
+  assert.match(js, /۷ روز اخیر/);
+  assert.match(js, /امسال/);
+  assert.match(js, /قدیمی‌ترین اول/);
+});
+
+test('exact local transaction time is entered and persisted without inventing legacy times', async () => {
+  const [html, js] = await Promise.all([read('index.html'), read('premium-transactions.js')]);
+  assert.match(html, /id="ftime" type="time" step="1"/);
+  assert.match(html, /nx\.at=local\.toISOString\(\)/);
+  assert.match(js, /ساعت دقیق برای این رکورد ثبت نشده/);
+  assert.match(js, /toLocaleTimeString\('fa-IR'/);
+});
+
+test('deletion and restore require confirmation and create an emergency snapshot', async () => {
+  const [html, smart] = await Promise.all([read('index.html'), read('smart-center.js')]);
+  assert.match(html, /این تراکنش برای همیشه حذف شود/);
+  assert.match(html, /بازگردانی، اطلاعات فعلی را با نسخه پشتیبان جایگزین می‌کند/);
+  assert.match(html, /hesabino-pre-restore-v1/);
+  assert.match(smart, /بازیابی نسخه خودکار، اطلاعات فعلی را جایگزین می‌کند/);
+  assert.match(smart, /hesabino-pre-restore-v1/);
+});
+
+test('failed primary storage writes are reported and roll back in-memory state', async () => {
+  const html = await read('index.html');
+  assert.match(html, /Hesabino storage write failed/);
+  assert.match(html, /return false/);
+  assert.match(html, /Object\.assign\(S,prior/);
+  assert.match(html, /lastSavedRaw/);
+  assert.match(html, /if\(save\(\)===false\)return/);
+});
+
+test('similar sample-like real transactions are never bulk-deleted automatically', async () => {
+  const html = await read('index.html');
+  assert.doesNotMatch(html, /S\.tx=S\.tx\.filter\(x=>h\.indexOf\(x\)<0\)/);
+  assert.match(html, /حذف خودکار تراکنش‌های مشابه نمونه/);
+});
+
+test('premium transactions remain local-first and do not call remote APIs', async () => {
+  const js = await read('premium-transactions.js');
+  assert.doesNotMatch(js, /fetch\s*\(|XMLHttpRequest|WebSocket|api\.telegram\.org/i);
+});
+import { runInNewContext } from 'node:vm';
+
+test('transaction ledger renders real income, expenses, transfers and honest legacy time labels', async () => {
+  const js = await read('premium-transactions.js');
+  const today = new Date().toISOString().slice(0, 10);
+  const app = { innerHTML: '' };
+  const handlers = {};
+  const doc = {
+    addEventListener: (name, fn) => { handlers[name] = fn; },
+    querySelectorAll: () => [],
+    querySelector: () => null,
+    getElementById: (id) => id === 'app' ? app : null,
+    createElement: () => ({ style: {}, textContent: '' }),
+    head: { appendChild: () => {} }
+  };
+  const context = {
+    document: doc,
+    window: {},
+    S: { tx: [
+      { id: 1, k: 'inc', t: 'فروش تعمیرات', a: 1250000, d: today },
+      { id: 2, k: 'exp', t: 'خرید قطعه', a: 350000, d: today }
+    ], tf: [{ id: 3, f: 'a', t: 'b', a: 100000, d: today }] },
+    save: () => true,
+    open: () => {},
+    render: () => {},
+    D: () => today,
+    mk: (d) => d.slice(0, 7),
+    jf: (d) => d,
+    ACCS: () => [],
+    TFS: function(){ return context.S.tf; },
+    toast: () => {},
+    confirm: () => true
+  };
+  runInNewContext(js, context);
+  context.window.HesabinoTransactions.open();
+  assert.match(app.innerHTML, /فروش تعمیرات/);
+  assert.match(app.innerHTML, /خرید قطعه/);
+  assert.match(app.innerHTML, /انتقال بین حساب‌ها/);
+  assert.match(app.innerHTML, /ساعت دقیق برای این رکورد ثبت نشده/);
+  assert.match(app.innerHTML, /۱٬۲۵۰٬۰۰۰/);
+  assert.match(app.innerHTML, /۳۵۰٬۰۰۰/);
+});
+
+test('Telegram daily report schedule and configured background runner are aligned to 21:00', async () => {
+  const [worker, bridge, config] = await Promise.all([
+    read('cloud/telegram-worker/src/index.js'),
+    read('telegram-ledger.js'),
+    read('capacitor.config.json')
+  ]);
+  assert.doesNotThrow(() => JSON.parse(config));
+  assert.match(worker, /if\(hh!==21\|\|mm>4\)return/);
+  assert.match(bridge, /زمان‌بندی سرور/);
+  assert.doesNotMatch(config, /BackgroundRunner/);
+});
+
+test('Telegram cloud transactions are acknowledged only after the exact record is persisted', async () => {
+  const bridge = await read('telegram-ledger.js');
+  assert.match(bridge, /if\(save\(\)===false\)throw new Error/);
+  assert.match(bridge, /const persisted=p\.vpn/);
+  assert.match(bridge, /telegramCloudId/);
+  assert.match(bridge, /تراکنش ابری در صف باقی می‌ماند/);
+});
