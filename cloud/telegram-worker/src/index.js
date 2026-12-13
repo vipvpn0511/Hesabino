@@ -128,7 +128,7 @@ async function setupWebhook(req,env,url){
 async function scheduled(env){
   const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Tehran",hour:"2-digit",minute:"2-digit",year:"numeric",month:"2-digit",day:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
   const get=t=>parts.find(p=>p.type===t)?.value;const hh=Number(get("hour")),mm=Number(get("minute")),date=get("year")+"-"+get("month")+"-"+get("day");
-  if(hh!==22||mm>4)return;
+  if(hh!==21||mm>4)return;
   if(await setting(env.DB,"daily_sent")===date)return;
   const owner=await setting(env.DB,"owner_chat");if(!owner)return;
   await report(env,owner);await setting(env.DB,"daily_sent",date);
