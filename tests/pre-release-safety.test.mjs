@@ -108,3 +108,19 @@ test('transaction ledger renders real income, expenses, transfers and honest leg
   assert.match(app.innerHTML, /۱٬۲۵۰٬۰۰۰/);
   assert.match(app.innerHTML, /۳۵۰٬۰۰۰/);
 });
+
+test('Telegram daily report schedule and configured background runner are aligned to 21:00', async () => {
+  const [worker, bridge, runner, config, workflow] = await Promise.all([
+    read('cloud/telegram-worker/src/index.js'),
+    read('telegram-ledger.js'),
+    read('runners/report.js'),
+    read('capacitor.config.json'),
+    read('.github/workflows/build.yml')
+  ]);
+  assert.match(worker, /if\(hh!==21\|\|mm>4\)return/);
+  assert.match(bridge, /زمان‌بندی Worker/);
+  assert.match(runner, /c\.time \|\| '21:00'/);
+  assert.match(config, /"src": "runners\/report\.js"/);
+  assert.match(workflow, /cp runners\/report\.js www\/runners\/report\.js/);
+  assert.match(workflow, /node --check runners\/report\.js/);
+});
