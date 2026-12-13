@@ -1,4 +1,4 @@
-name: Hesabino smoke tests
+name: Hesabino smoke tests # Liv X UI verification
 concurrency:
   group: hesabino-smoke-${{ github.ref }}
   cancel-in-progress: true
