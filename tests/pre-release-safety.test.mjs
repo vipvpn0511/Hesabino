@@ -194,6 +194,6 @@ test('home dashboard uses refined personal/shop cards and premium financial char
  assert.match(js, /hes-chart-foot/);
  assert.match(js, /hes-balance-card \.heroSlide \.hero/);
  assert.match(home, /accountPager/);
- assert.match(home, /heroSlide shop/);
+ assert.match(home, /حساب مغازه/);
  assert.match(sw, /hesabino-v98-luxury-home-cards-charts/);
 });
