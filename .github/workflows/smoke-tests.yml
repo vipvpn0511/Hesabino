@@ -1,4 +1,7 @@
 name: Hesabino smoke tests
+concurrency:
+  group: hesabino-smoke-${{ github.ref }}
+  cancel-in-progress: true
 
 on:
   push:
