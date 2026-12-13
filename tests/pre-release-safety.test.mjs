@@ -237,6 +237,6 @@ test('dashboard includes deposit bell feedback and market API with source timest
  assert.match(js, /AudioContext/);
  assert.match(js, /https:\/\/persiantoolbox\.ir\/api\/market/);
  assert.match(js, /d\.timestamp/);
- assert.match(js, /data\.freshness/);
+ assert.match(js, /d\.freshness/);
  assert.match(js, /pricePerGram/);
 });
