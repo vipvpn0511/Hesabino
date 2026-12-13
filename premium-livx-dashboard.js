@@ -55,6 +55,7 @@ html[data-palette="blue"] .hes-bottom-nav button.active{background:rgba(52,120,2
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 let baseRender=render,active='home',nav;
 function getOriginal(selector){return $(selector)}
+function incomeExpenseChart(){const ms=typeof months==='function'?months().slice(0,6).reverse():[],vals=ms.map(o=>({label:o.s,inc:sum('inc',o.m),exp:sum('exp',o.m)})),max=Math.max(1,...vals.flatMap(v=>[v.inc,v.exp]));return '<div class="ch g"><div class="row"><h3>درآمد و هزینه</h3><div class="lg"><span><i style="background:var(--gr)"></i>درآمد</span><span><i style="background:var(--rd)"></i>هزینه</span></div></div><div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;align-items:end;height:128px;margin-top:16px">'+vals.map(v=>'<div style="display:flex;align-items:end;justify-content:center;gap:3px;height:100%;border-bottom:1px solid var(--gl)"><i title="درآمد '+money(v.inc)+'" style="width:9px;height:'+Math.max(3,Math.round(v.inc/max*92))+'px;border-radius:5px 5px 2px 2px;background:var(--gr)"></i><i title="هزینه '+money(v.exp)+'" style="width:9px;height:'+Math.max(3,Math.round(v.exp/max*92))+'px;border-radius:5px 5px 2px 2px;background:var(--rd)"></i></div>').join('')+'</div><div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin-top:6px;text-align:center;color:var(--mu);font-size:9px">'+vals.map(v=>'<span>'+esc(v.label)+'</span>').join('')+'</div></div>'}
 function marketCard(label,value,sub){return '<div class="hes-market-card"><small>'+label+'</small><b>'+value+'</b><div class="hes-market-note">'+sub+'</div></div>'}
 function setupHome(){
  const app=$('#app');if(!app)return;
@@ -68,7 +69,7 @@ function setupHome(){
  const headMarkup=header?header.outerHTML:'';
  const aiMarkup=aiNode?aiNode.outerHTML:'';
  const sumMarkup=sum?sum.outerHTML:'';
- const chartMarkup=chart?chart.outerHTML:'';
+ const chartMarkup=incomeExpenseChart();
  const p=S.px||{},usd=p.usd?money(p.usd)+' تومان':'برای دریافت قیمت لمس کنید',gold=p.gold?money(p.gold)+' تومان':'قیمت در دسترس نیست';
  app.innerHTML=headMarkup+
  '<section class="hes-balance-card g">'+accountMarkup+'</section>'+
