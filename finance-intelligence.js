@@ -5,7 +5,7 @@ if(typeof S==='undefined'||typeof save!=='function'||typeof open!=='function')re
 const $=q=>document.querySelector(q),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>Math.round(Number(n)||0).toLocaleString('fa-IR')+' تومان',clone=o=>JSON.parse(JSON.stringify(o));
 const keys=['tx','ba','tf','vc','vp','vs','vx','ck','cc','goals','archives','audit','budgets'];
-const ensure=()=>{S.tx=Array.isArray(S.tx)?S.tx:[];['ba','tf','vc','vp','vs','vx','ck','cc','goals','archives','audit'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=[]})};
+const ensure=()=>{S.tx=Array.isArray(S.tx)?S.tx:[];['ba','tf','vc','vp','vs','vx','ck','cc','goals','archives','audit','budgets'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=[]})};
 const today=()=>D(),month=()=>mk(D()),monthLabel=m=>(months().find(x=>x.m===m)||{}).l||m;
 function radar(){
  ensure();const cur=month(),all=S.tx.filter(x=>x.k==='exp'),recent=all.filter(x=>mk(x.d)===cur),prevKeys=months().slice(1,4).map(x=>x.m),cats={};
