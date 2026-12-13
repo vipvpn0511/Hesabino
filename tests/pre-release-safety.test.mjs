@@ -13,6 +13,8 @@ test('premium transaction module is included in web, offline cache, and Android 
   assert.match(workflow, /node --check premium-transactions\.js/);
   assert.match(gradle, /applicationIdSuffix ".test"/);
   assert.match(gradle, /versionNameSuffix "-test"/);
+  assert.match(workflow, /startsWith\(github\.ref, 'refs\/tags\/v'\)/);
+  assert.match(workflow, /Could not locate buildTypes\.release block for signing/);
 });
 
 test('transaction ledger separates real income, expenses, and internal transfers', async () => {
