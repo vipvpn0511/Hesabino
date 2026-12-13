@@ -52,7 +52,8 @@ test('failed primary storage writes are reported and roll back in-memory state',
   const html = await read('index.html');
   assert.match(html, /Hesabino storage write failed/);
   assert.match(html, /return false/);
-  assert.match(html, /Object\.assign\(S,prior\)/);
+  assert.match(html, /Object\.assign\(S,prior/);
+  assert.match(html, /lastSavedRaw/);
   assert.match(html, /if\(save\(\)===false\)return/);
 });
 
