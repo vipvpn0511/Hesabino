@@ -5,6 +5,24 @@ if(typeof S==='undefined'||typeof save!=='function'||typeof render!=='function')
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const money=n=>Math.round(Number(n)||0).toLocaleString('fa-IR');
 const css=`
+/* Bank hub sections and restrained app-wide motion */
+.hes-bank-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0 0 14px;padding:6px;border-radius:18px;background:rgba(120,145,185,.10);border:1px solid var(--gl)}
+.hes-bank-tabs button{min-width:0;padding:10px 4px;border-radius:13px;color:var(--mu);font:700 11px Vazirmatn,Tahoma,sans-serif;transition:background .22s ease,color .22s ease,transform .22s ease,box-shadow .22s ease}
+.hes-bank-tabs button.active{background:linear-gradient(140deg,rgba(240,196,94,.22),rgba(67,131,238,.18));color:var(--tx);box-shadow:inset 0 0 0 1px var(--gl),0 5px 14px rgba(0,0,0,.12)}
+.hes-bank-tabs button:active{transform:scale(.96)}
+#sh.o{animation:hesSheetIn .28s cubic-bezier(.2,.8,.2,1) both}
+#sh .item.g,#sh .tile.g,#app .hes-balance-card,#app .hes-market-strip,#app .hes-ai-card{animation:hesCardIn .42s cubic-bezier(.2,.75,.25,1) both}
+#sh .item.g:nth-child(2),#sh .tile.g:nth-child(2){animation-delay:.035s}
+#sh .item.g:nth-child(3),#sh .tile.g:nth-child(3){animation-delay:.07s}
+#sh .item.g:nth-child(4),#sh .tile.g:nth-child(4){animation-delay:.105s}
+#sh button,#app button{transition:transform .18s ease,filter .18s ease,box-shadow .2s ease}
+#sh button:active,#app button:active{transform:scale(.975)}
+.hes-bottom-nav button .nicon svg{transition:transform .24s cubic-bezier(.2,.8,.2,1)}
+.hes-bottom-nav button.active .nicon svg{transform:translateY(-2px) scale(1.08)}
+@keyframes hesSheetIn{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes hesCardIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){#sh.o,#sh .item.g,#sh .tile.g,#app .hes-balance-card,#app .hes-market-strip,#app .hes-ai-card{animation:none!important}#sh button,#app button,.hes-bottom-nav button .nicon svg{transition:none!important}}
+
 :root{--hes-gold:#e5bd55;--hes-gold2:#b88b2d;--hes-black:#101114;--hes-black2:#17191e}
 html[data-palette="gold"]{--bg1:#080d19!important;--bg2:#101a2d!important;--g:rgba(19,29,49,.86)!important;--gl:rgba(126,165,235,.18)!important;--tx:#f4f7ff!important;--mu:#a2b1cb!important;--pr:#f0c45e!important;--gr:#54dfb0!important;--rd:#ff788f!important;--hero1:#102044!important;--hero2:#234b89!important;--surface:#14213a!important;--line:rgba(130,170,235,.16)!important;--sh:0 16px 38px rgba(0,0,0,.32)!important}
 html[data-palette="blue"]{--bg1:#eaf2ff!important;--bg2:#f7faff!important;--g:rgba(255,255,255,.9)!important;--gl:rgba(66,125,225,.2)!important;--tx:#142644!important;--mu:#62799d!important;--pr:#2766ef!important;--gr:#0baf83!important;--rd:#e64d78!important;--hero1:#123b83!important;--hero2:#347df4!important;--surface:#fff!important;--line:rgba(39,102,239,.12)!important;--sh:0 14px 32px rgba(33,91,190,.11)!important}
@@ -117,16 +135,33 @@ document.addEventListener('touchend',e=>{
  if(next!==i)route(navOrder[next]);
 },{passive:true});
 
+
+const bankSections=[['accounts','▣','حساب‌ها'],['checks','▤','چک‌ها'],['installments','◷','اقساط']];
+function decorateBankSection(activeKey){
+ const sh=$('#sh');if(!sh)return;
+ sh.querySelector('.hes-bank-tabs')?.remove();
+ const nav=document.createElement('div');nav.className='hes-bank-tabs';nav.setAttribute('role','tablist');nav.setAttribute('aria-label','بخش‌های بانکی');
+ nav.innerHTML=bankSections.map(([k,ico,label])=>'<button type="button" role="tab" aria-selected="'+(k===activeKey)+'" class="'+(k===activeKey?'active':'')+'" data-hes-bank-section="'+k+'"><span aria-hidden="true">'+ico+'</span> '+label+'</button>').join('');
+ const h=sh.querySelector('h2');if(h)h.insertAdjacentElement('afterend',nav);else sh.prepend(nav);
+}
+function openBankSection(key){
+ if(key==='checks'){if(typeof chqSheet==='function')chqSheet();else return}
+ else if(key==='installments'){if(typeof listSheet==='function')listSheet('ins');else return}
+ else {if(typeof bankSheet==='function')bankSheet();else return;key='accounts'}
+ decorateBankSection(key);
+}
+
 function route(name){
  active=name;drawNav();
  if(name==='home'){goHome();return}
- if(name==='bank'){sheet('بانک و امور بانکی',[{action:'bank',icon:'▦',label:'حساب بانکی'},{action:'chq',icon:'▤',label:'چک‌ها'},{action:'sms',icon:'✉',label:'پیامک بانکی'},{action:'ins',icon:'◷',label:'اقساط'}]);return}
+ if(name==='bank'){openBankSection('accounts');return}
  if(name==='accounting'){if(typeof window.HesabinoTransactions!=='undefined'){window.HesabinoTransactions.open();return}const b=document.querySelector('nav [data-v="ptx"]');if(b)b.click();else if(typeof listSheet==='function')listSheet('all');return}
  if(name==='settings'){showSettings();return}
  if(name==='security'){sheet('ابزارهای امنیت',[{action:'safe',icon:'▣',label:'گاو صندوق'},{action:'backup',icon:'⬇',label:'پشتیبان‌گیری'},{action:'privacy',icon:'◉',label:'حریم خصوصی'}]);return}
  if(name==='tools'){sheet('ابزارها',[{action:'tg',icon:'➤',label:'تلگرام'},{action:'more',icon:'⋯',label:'بیشتر امکانات'}]);return}
 }
 document.addEventListener('click',e=>{
+ const bs=e.target.closest('[data-hes-bank-section]');if(bs){e.preventDefault();openBankSection(bs.dataset.hesBankSection);return}
  const n=e.target.closest('[data-hes-nav]');if(n){e.preventDefault();route(n.dataset.hesNav);return}
  const a=e.target.closest('[data-hes-action]');if(a){const k=a.dataset.hesAction;$('#ov')?.classList.remove('o');$('#sh')?.classList.remove('o');
  const map={bank:'bank',chq:'chq',sms:'sms',ins:'ins',safe:'safe',tg:'tg',more:'more'};
