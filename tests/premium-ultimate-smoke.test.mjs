@@ -124,3 +124,16 @@ test('forwarded Tunnelino create and renewal notices create one safe priced orde
  assert.deepEqual(order.usernames,['tunnelino1464571','tunnelino2195657']);
  assert.doesNotMatch(order.description,/18304|password|deep\\.tunnelino/);
 });
+
+test('business tools module is loaded and cached offline', async () => {
+ const html = await read('index.html');
+ const sw = await read('sw.js');
+ const module = await read('premium-business-tools.js');
+ assert.ok(html.includes('premium-business-tools.js'));
+ assert.ok(sw.includes('premium-business-tools.js'));
+ for (const marker of ['سود واقعی مغازه و VPN','مغایرت‌گیری بانکی','فاکتور و رسید مشتری','یادآور پرداخت‌های تکراری']) assert.ok(module.includes(marker), marker);
+ assert.match(module,/window\.hesabinoProfitData=profitData/);
+ assert.match(module,/S\.recon\.push/);
+ assert.match(module,/S\.invoices\.push/);
+ assert.match(module,/S\.recurring\.push/);
+});
