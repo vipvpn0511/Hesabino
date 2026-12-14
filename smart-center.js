@@ -22,7 +22,10 @@ const baseRep=repSheet;
 function vpnReport(m){
  m=m||cur;
  const sales=(S.vs||[]).filter(x=>mk(x.d)===m);
- const allCosts=(S.vx||[]).filter(x=>mk(x.d)===m);\n const isLegacyTelegramSubscription=x=>!!(x&&x.telegram&&/(?:اشتراک|تمدید).*(?:با\\s*موفقیت|موفقیت)|با\\s*موفقیت.*(?:تمدید|ساخته)/i.test(String(x.t||'')));\n const excludedCosts=allCosts.filter(isLegacyTelegramSubscription);\n const costs=allCosts.filter(x=>!isLegacyTelegramSubscription(x));
+ const allCosts=(S.vx||[]).filter(x=>mk(x.d)===m);
+ const isLegacyTelegramSubscription=x=>!!(x&&x.telegram&&/(?:اشتراک|تمدید).*(?:با\s*موفقیت|موفقیت)|با\s*موفقیت.*(?:تمدید|ساخته)/i.test(String(x.t||'')));
+ const excludedCosts=allCosts.filter(isLegacyTelegramSubscription);
+ const costs=allCosts.filter(x=>!isLegacyTelegramSubscription(x));
  const revenue=sales.reduce((n,x)=>n+(+x.sale||0),0);
  const received=sales.reduce((n,x)=>n+(+x.paid||0),0);
  const purchase=sales.reduce((n,x)=>n+(+x.cost||0),0);
