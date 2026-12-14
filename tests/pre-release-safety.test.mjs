@@ -250,8 +250,8 @@ test('six-tab navigation keeps debt and coworkers in Accounting and gives bank i
  const accounting=js.slice(js.indexOf('function accountingHub(){'),js.indexOf('function bankLedgerSheet(){'));
  assert.match(accounting, /\['debt','⚖️','طلب و بدهی‌ها'/);
  assert.match(accounting, /\['coworkers','🤝','همکاران'/);
- assert.match(js, /if\(k==='debt'\)\{hesLegacyAction\('list','debt'\);return\}/);
- assert.match(js, /if\(k==='coworkers'\)\{hesLegacyAction\('list','col'\);return\}/);
+ assert.match(js, /if\(k==='debt'\)\{debtSheet\(\);return\}/);
+ assert.match(js, /if\(k==='coworkers'\)\{colSheet\(\);return\}/);
  assert.match(js, /action:'backup'.*پشتیبان‌گیری و بازیابی/);
 });
 test('TGJU quotes are used for USD and 18k gold, with rial-to-toman conversion and freshness labels', async () => {
