@@ -101,6 +101,7 @@ async function importSync(file){
  if(!confirm('اطلاعات فایل به داده‌های فعلی اضافه می‌شود؛ داده‌های موجود حذف نمی‌شوند. ادامه می‌دهید؟'))return;
  ensure();let added=0,conflicts=0;
  for(const k of syncKeys){if(!Array.isArray(pkg.data[k]))continue;S[k]=Array.isArray(S[k])?S[k]:[];for(const item of pkg.data[k]){const id=item&&item.id;if(id==null){S[k].push({...item,id:'sync-'+Date.now()+'-'+Math.random().toString(36).slice(2,7)});added++;continue}const old=S[k].find(x=>String(x.id)===String(id));if(!old){S[k].push(clone(item));added++}else if(JSON.stringify(old)!==JSON.stringify(item)){conflicts++;}}}
+ if(pkg.meta?.invoiceProfile&&!S.invoiceProfile)S.invoiceProfile=clone(pkg.meta.invoiceProfile);S.invoiceSeq=Math.max(Number(S.invoiceSeq)||1001,Number(pkg.meta?.invoiceSeq)||1001);
  save();render();toast('همگام‌سازی انجام شد؛ '+added+' مورد افزوده شد'+(conflicts?' · '+conflicts+' مورد هم‌ شناسه نیازمند بررسی':''));
  }catch(e){toast('رمز اشتباه است یا فایل همگام‌سازی معتبر نیست')}
 }
