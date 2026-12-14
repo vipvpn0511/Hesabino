@@ -316,7 +316,7 @@ if(typeof oldSetSheet==='function'&&!oldSetSheet.__hesPalette){window.setSheet=f
 let hesMarketBusy=false,hesMarketTimer=null;
 const TGJU_ITEM='https://api.tgju.org/v1/items/';
 function tgjuNumeric(value){
- const raw=String(value??'').replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[٬,،\\s]/g,'').replace(/[^0-9.]/g,'');
+ const raw=String(value??'').replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[٬,،\s]/g,'').replace(/[^0-9.]/g,'');
  const n=Number(raw);return Number.isFinite(n)?n:0;
 }
 async function readTGJU(key){
