@@ -4,7 +4,14 @@
 if(typeof S==='undefined'||typeof save!=='function'||typeof render!=='function')return;
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const money=n=>Math.round(Number(n)||0).toLocaleString('fa-IR');
-const css=`
+const css=`\n.hes-accounting{max-width:980px;margin:0 auto;padding:14px 12px 110px;color:var(--tx)}
+.hes-accounting-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 2px 14px}.hes-accounting-head h2{margin:0;font-size:21px}.hes-accounting-head p{margin:3px 0 0;color:var(--mu);font-size:11px}
+.hes-accounting-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.hes-accounting-link{display:flex;align-items:center;gap:11px;text-align:right;width:100%;padding:13px;border:1px solid var(--gl);border-radius:16px;background:var(--g);color:var(--tx);min-width:0}.hes-accounting-link .ico{width:38px;height:38px;display:grid;place-items:center;flex:none;border-radius:12px;background:rgba(70,130,230,.14);font-size:20px}.hes-accounting-link .copy{min-width:0;flex:1}.hes-accounting-link b{display:block;font-size:13px}.hes-accounting-link small{display:block;color:var(--mu);font-size:10px;margin-top:3px;line-height:1.6}.hes-accounting-link .arr{color:var(--mu);font-size:17px}
+.hes-accounting-section{margin:16px 0 9px;font-size:13px;font-weight:800}.hes-accounting-total{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.hes-accounting-total>div{padding:12px;border:1px solid var(--gl);border-radius:15px;background:var(--g)}.hes-accounting-total small{display:block;color:var(--mu);font-size:10px}.hes-accounting-total b{display:block;font-size:16px;margin-top:4px}
+.hes-accounting-list{border:1px solid var(--gl);border-radius:16px;padding:2px 12px;background:var(--g)}.hes-accounting-list button{display:flex;align-items:center;gap:10px;width:100%;padding:11px 2px;text-align:right;border-bottom:1px solid var(--gl);color:var(--tx)}.hes-accounting-list button:last-child{border-bottom:0}.hes-accounting-list .ico{font-size:18px;width:25px;text-align:center}.hes-accounting-list span:nth-child(2){flex:1;font-size:12px}.hes-accounting-list small{display:block;color:var(--mu);font-size:10px;margin-top:2px}.hes-accounting-back{border:1px solid var(--gl);border-radius:12px;padding:8px 12px;background:var(--g);color:var(--tx);font-size:12px}
+.hes-bank-ledger{padding:12px 12px 100px;max-width:900px;margin:auto}.hes-bank-ledger-row{padding:11px 2px;border-bottom:1px solid var(--gl);display:grid;grid-template-columns:1fr auto;gap:4px 10px}.hes-bank-ledger-row b{font-size:12px}.hes-bank-ledger-row strong{font-size:12px;white-space:nowrap}.hes-bank-ledger-row small{color:var(--mu);font-size:10px}
+@media(max-width:390px){.hes-accounting{padding-left:8px;padding-right:8px}.hes-accounting-actions{gap:7px}.hes-accounting-link{padding:10px;gap:8px}.hes-accounting-link .ico{width:32px;height:32px}.hes-accounting-link b{font-size:12px}}
+@media print{.hes-bottom-nav,nav,.hes-accounting-back{display:none!important}.hes-accounting{padding:0!important}}\n
 /* Bank hub sections and restrained app-wide motion */
 .hes-bank-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0 0 14px;padding:6px;border-radius:18px;background:rgba(120,145,185,.10);border:1px solid var(--gl)}
 .hes-bank-tabs button{min-width:0;padding:10px 4px;border-radius:13px;color:var(--mu);font:700 11px Vazirmatn,Tahoma,sans-serif;transition:background .22s ease,color .22s ease,transform .22s ease,box-shadow .22s ease}
@@ -254,10 +261,64 @@ function openBankSection(key){
  }
 }
 
+
+function accountingHub(){
+ const tx=Array.isArray(S.tx)?S.tx:[];
+ const inc=tx.filter(x=>x.k==='inc'&&x.d===D()).reduce((n,x)=>n+(Number(x.a)||0),0);
+ const exp=tx.filter(x=>x.k==='exp'&&x.d===D()).reduce((n,x)=>n+(Number(x.a)||0),0);
+ const actions=[
+  ['ledger','🧾','ریز تراکنش‌های روزانه','درآمد و هزینه با ساعت دقیق'],
+  ['coworkers','🤝','همکاران','حساب مستقل، سهم و تسویه'],
+  ['debt','⚖️','طلب و بدهی‌ها','سررسید، پرداخت جزئی و مانده'],
+  ['bank-ledger','🏦','ریز تراکنش‌های بانکی','واریز، برداشت و انتقال حساب‌ها'],
+  ['day','🕒','حساب روزانه','مرور کامل دریافت و پرداخت روز'],
+  ['cash','💵','صندوق و بستن روز','موجودی نقدی و ثبت بستن صندوق'],
+  ['due','🔔','سررسید و یادآوری‌ها','اقساط و طلب‌وبدهی‌های موعددار'],
+  ['reports','📊','گزارش و خروجی مالی','گزارش دوره‌ای، Excel و PDF']
+ ];
+ const app=$('#app');if(!app)return;
+ app.innerHTML='<section class="hes-accounting">'+
+ '<div class="hes-accounting-head"><div><h2>حساب‌کتاب</h2><p>'+ (typeof jf==='function'?jf(D(),{weekday:'long',day:'numeric',month:'long'}):D()) +' · نمای مالی امروز</p></div><button class="hes-accounting-back" data-hes-action="home">خانه</button></div>'+
+ '<div class="hes-accounting-total"><div><small>درآمد امروز</small><b style="color:var(--gr)">'+money(inc)+' تومان</b></div><div><small>هزینه امروز</small><b style="color:var(--rd)">'+money(exp)+' تومان</b></div></div>'+
+ '<div class="hes-accounting-section">مدیریت مالی</div><div class="hes-accounting-actions">'+actions.map(x=>'<button class="hes-accounting-link" data-hes-action="'+x[0]+'"><span class="ico">'+x[1]+'</span><span class="copy"><b>'+x[2]+'</b><small>'+x[3]+'</small></span><span class="arr">‹</span></button>').join('')+'</div>'+
+ '<div class="hes-accounting-section">دسترسی سریع</div><div class="hes-accounting-list">'+
+ '<button data-hes-action="bank"><span class="ico">🏛️</span><span>مدیریت حساب‌های بانکی<small>موجودی، حساب‌ها، چک و اقساط</small></span><span>‹</span></button>'+
+ '<button data-hes-action="add-income"><span class="ico">＋</span><span>ثبت درآمد جدید<small>ثبت در دفتر کل فقط یک‌بار</small></span><span>‹</span></button>'+
+ '<button data-hes-action="add-expense"><span class="ico">－</span><span>ثبت هزینه جدید<small>با انتخاب حساب و زمان دقیق</small></span><span>‹</span></button>'+
+ '<button data-hes-action="export-csv"><span class="ico">📥</span><span>دریافت فایل Excel / CSV<small>خروجی قابل بازشدن در اکسل</small></span><span>‹</span></button>'+
+ '<button data-hes-action="print-pdf"><span class="ico">📄</span><span>چاپ یا ذخیره PDF<small>گزارش قابل چاپ و ذخیره</small></span><span>‹</span></button>'+
+ '</div></section>';
+ active='accounting';drawNav();
+}
+function bankLedgerSheet(){
+ const accounts=typeof ACCS==='function'?ACCS():(S.ba||[]);
+ const ids=new Set(accounts.map(a=>String(a.id)));
+ const rows=(S.tx||[]).filter(x=>(x.k==='inc'||x.k==='exp')&&x.acc&&ids.has(String(x.acc))).map(x=>({date:x.d||'',at:x.at||x.timestamp||'',title:x.t||'تراکنش بانکی',amount:Number(x.a)||0,kind:x.k,account:accounts.find(a=>String(a.id)===String(x.acc))?.n||'حساب بانکی'}));
+ const transfers=(typeof TFS==='function'?TFS():(S.tf||[])).map(x=>({date:x.d||'',at:x.at||'',title:'انتقال بین حساب‌ها',amount:Number(x.a)||0,kind:'transfer',account:(accounts.find(a=>String(a.id)===String(x.f))?.n||'مبدأ')+' ← '+(accounts.find(a=>String(a.id)===String(x.t))?.n||'مقصد')}));
+ const all=rows.concat(transfers).sort((a,b)=>String(b.date+' '+b.at).localeCompare(String(a.date+' '+a.at)));
+ const html=all.length?all.map(x=>'<div class="hes-bank-ledger-row"><b>'+esc(x.title)+' · '+esc(x.account)+'</b><strong style="color:'+(x.kind==='inc'?'var(--gr)':x.kind==='exp'?'var(--rd)':'var(--pr)')+'">'+(x.kind==='inc'?'+':x.kind==='exp'?'−':'')+money(x.amount)+' تومان</strong><small>'+esc(typeof jf==='function'?jf(x.date):x.date)+' · '+(x.at?esc(new Date(x.at).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit',second:'2-digit'})):'زمان دقیق ثبت نشده')+'</small><small>'+(x.kind==='inc'?'واریز':x.kind==='exp'?'برداشت':'انتقال داخلی')+'</small></div>').join(''):'<div class="empty">تراکنش بانکی ثبت‌شده‌ای وجود ندارد.</div>';
+ open('<div class="hes-bank-ledger"><h2>ریز تراکنش‌های بانکی</h2><p style="color:var(--mu);font-size:11px">تراکنش‌های متصل به حساب بانکی و انتقال‌های داخلی · جدیدترین اول</p><div class="hes-accounting-list">'+html+'</div><button class="btn" style="margin-top:12px" data-hes-action="bank">مدیریت حساب‌ها و چک‌ها</button></div>');
+}
+function dueSheet(){
+ const today=D(),items=(S.tx||[]).filter(x=>(x.k==='debt'||x.k==='ins')&&x.due&&x.due<=D(30)).sort((a,b)=>String(a.due).localeCompare(String(b.due)));
+ const html=items.length?items.map(x=>'<div class="hes-bank-ledger-row"><b>'+esc(x.t||'بدون عنوان')+' · '+esc(x.k==='ins'?'قسط':'طلب و بدهی')+'</b><strong>'+money(x.a)+' تومان</strong><small>سررسید: '+esc(typeof jf==='function'?jf(x.due):x.due)+'</small><small style="color:'+(x.due<today?'var(--rd)':'var(--mu)')+'">'+(x.due<today?'سررسید گذشته':x.due===today?'سررسید امروز':'سررسید پیش‌رو')+'</small></div>').join(''):'<div class="empty">تا ۳۰ روز آینده سررسید ثبت‌شده‌ای وجود ندارد.</div>';
+ open('<h2>سررسید و یادآوری‌ها</h2><div class="hes-accounting-list">'+html+'</div><button class="btn" style="margin-top:12px" data-hes-action="debt">مدیریت طلب و بدهی</button><button class="btn" style="margin-top:8px;background:var(--pr)" data-hes-action="installments">مدیریت اقساط</button>');
+}
+function exportFinanceCsv(){
+ const rows=[['نوع','شرح','مبلغ تومان','تاریخ','ساعت','حساب']];
+ (S.tx||[]).filter(x=>x.k==='inc'||x.k==='exp').forEach(x=>{const a=(typeof ACCS==='function'?ACCS():S.ba||[]).find(z=>String(z.id)===String(x.acc));rows.push([x.k==='inc'?'درآمد':'هزینه',x.t||'',Number(x.a)||0,x.d||'',x.at?new Date(x.at).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'',a?.n||'']);});
+ const csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
+ const blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='hesabino-finance-'+D()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function printFinanceReport(){
+ const rows=(S.tx||[]).filter(x=>x.k==='inc'||x.k==='exp').sort((a,b)=>String(b.d).localeCompare(String(a.d))).map(x=>'<tr><td>'+esc(x.k==='inc'?'درآمد':'هزینه')+'</td><td>'+esc(x.t||'')+'</td><td>'+money(x.a)+'</td><td>'+esc(typeof jf==='function'?jf(x.d):x.d)+'</td><td>'+esc(x.at?new Date(x.at).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit',second:'2-digit'}):'—')+'</td></tr>').join('');
+ const w=window.open('','_blank');if(!w){if(typeof toast==='function')toast('اجازه بازشدن پنجره چاپ را بده');return;}
+ w.document.write('<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><title>گزارش مالی حسابینو</title><style>body{font-family:Tahoma,sans-serif;padding:24px;color:#17233b}h2{margin-bottom:4px}small{color:#667}table{width:100%;border-collapse:collapse;margin-top:20px}td,th{border-bottom:1px solid #ddd;padding:9px;text-align:right;font-size:12px}</style><h2>گزارش مالی حسابینو</h2><small>تاریخ تهیه: '+esc(typeof jf==='function'?jf(D()):D())+'</small><table><thead><tr><th>نوع</th><th>شرح</th><th>مبلغ تومان</th><th>تاریخ</th><th>ساعت</th></tr></thead><tbody>'+rows+'</tbody></table><script>window.onload=()=>window.print()<\/script></html>');
+ w.document.close();
+}
+
 function moreHub(){
  sheet('همه امکانات حسابینو',[
-  {action:'debt',icon:'↔️',label:'طلب و بدهی'},
-  {action:'coworkers',icon:'🤝',label:'همکاران'},
   {action:'bank',icon:'🏦',label:'حساب‌های بانکی'},
   {action:'checks',icon:'🧾',label:'چک‌ها'},
   {action:'installments',icon:'📅',label:'اقساط'},
@@ -277,7 +338,7 @@ function route(name){
  $('#sh')?.classList.remove('o','hes-bank-fullscreen');$('#ov')?.classList.remove('o');
  active=name;drawNav();
  if(name==='home'){goHome();return}
- if(name==='accounting'){if(typeof window.HesabinoTransactions!=='undefined'){window.HesabinoTransactions.open();return}const b=document.querySelector('nav [data-v="ptx"]');if(b)b.click();else if(typeof listSheet==='function')listSheet('all');return}
+ if(name==='accounting'){accountingHub();return}
  if(name==='reports'){if(typeof repSheet==='function')repSheet();return}
  if(name==='savings'){if(typeof listSheet==='function')listSheet('sav');return}
  if(name==='more'){moreHub();return}
@@ -287,6 +348,15 @@ document.addEventListener('click',e=>{
  const bs=e.target.closest('[data-hes-bank-section]');if(bs){e.preventDefault();openBankSection(bs.dataset.hesBankSection);return}
  const n=e.target.closest('[data-hes-nav]');if(n){e.preventDefault();route(n.dataset.hesNav);return}
  const a=e.target.closest('[data-hes-action]');if(a){const k=a.dataset.hesAction;$('#ov')?.classList.remove('o');$('#sh')?.classList.remove('o');
+ if(k==='home'){goHome();return}
+ if(k==='ledger'){if(typeof window.HesabinoTransactions!=='undefined')window.HesabinoTransactions.open();else if(typeof listSheet==='function')listSheet('all');return}
+ if(k==='bank-ledger'){bankLedgerSheet();return}
+ if(k==='due'){dueSheet();return}
+ if(k==='add-income'){if(typeof addSheet==='function')addSheet('inc');return}
+ if(k==='add-expense'){if(typeof addSheet==='function')addSheet('exp');return}
+ if(k==='export-csv'){exportFinanceCsv();return}
+ if(k==='print-pdf'){printFinanceReport();return}
+ if(k==='installments'){if(typeof listSheet==='function')listSheet('ins');return}
  if(k==='backup'){if(typeof window.hesabinoOpenBackup==='function')window.hesabinoOpenBackup();else if(typeof window.backupOnlyHTML==='function'){const sh=$('#sh'),ov=$('#ov');sh.innerHTML='<h2>پشتیبان‌گیری و بازیابی</h2>'+window.backupOnlyHTML();sh.classList.add('o');ov.classList.add('o')}return}
  if(k==='privacy'){if(typeof setSheet==='function')setSheet();return}
  if(k==='debt'){if(typeof debtSheet==='function')debtSheet();return}
