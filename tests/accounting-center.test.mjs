@@ -93,3 +93,11 @@ test('debt and coworker save handlers persist through the existing transaction s
  assert.match(html,/if\(k==='col'\)\{nx\.s=\+\$\('#fs'\)\.value;nx\.w=/);
  assert.match(html,/if\(!ed\)S\.tx\.push\(nx\)/);
 });
+
+test('all primary accounting save actions are pinned visibly below the sheet title', async () => {
+ const html = await read('index.html');
+ assert.match(html,/function open\(h\)[\s\S]*button\[data-a="save"\][\s\S]*button\[data-v="dsave"\][\s\S]*classList\.add\('hes-pinned-save'\)[\s\S]*heading\.after\(pinned\)/);
+ assert.match(html,/#sh \.hes-pinned-save\{[\s\S]*display:block/);
+ assert.match(html,/function addSheet\(k,x\)[\s\S]*data-a="save" data-k="\$\{k\}"/);
+ assert.match(html,/data-v="dsave"/);
+});

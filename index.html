@@ -333,7 +333,7 @@ button{transition:background-color .14s ease,border-color .14s ease,transform .1
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
 </style>
-</head>
+\n<style id="hes-pinned-save-style">#sh .hes-pinned-save{background:linear-gradient(110deg,#e7bd62,#f3d991)!important;color:#142033!important;border:1px solid rgba(255,255,255,.28)!important;border-radius:14px!important;font-weight:900!important;letter-spacing:0!important}#sh .hes-pinned-save:active{transform:scale(.99)}</style>\n</head>
 <body>
 <div class="app" id="app"></div>
 <nav><div class="nb g">
@@ -465,7 +465,7 @@ return `<div class="item g">${x.bk&&BK[x.bk]?bb(x.bk):`<div class="ic" style="ba
 <div class="a"><b style="color:${x.k==='col'?(x.s<0?'var(--rd)':'var(--gr)'):k.c}">${mask(fa(x.a))}</b>${tag}</div>
 ${ro?'':`${x.k==='ins'?`<button class="btn s" data-a="pay" data-i="${x.id}">پرداخت شد</button>`:''}${x.sid?'':`<button class="x" style="color:var(--pr)" data-a="edit" data-i="${x.id}" aria-label="ویرایش">✎</button>`}<button class="x" data-a="del" data-i="${x.id}" aria-label="حذف">✕</button>`}</div>`}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function open(h){const sh=$('#sh');sh.innerHTML=h;sh.classList.remove('hes-vault-fullscreen');sh.style.maxHeight='calc(100dvh - 90px)';sh.style.overflowY='auto';sh.style.webkitOverflowScrolling='touch';sh.style.boxSizing='border-box';sh.style.paddingBottom='112px';sh.classList.add('o');$('#ov').classList.add('o')}function openVault(h){open('<div class="row" style="justify-content:space-between;margin-bottom:12px"><b>گاوصندوق حسابینو</b><button class="btn s" data-sf="close">بستن ✕</button></div>'+h);$('#sh').classList.add('hes-vault-fullscreen')}
+function open(h){const sh=$('#sh');sh.innerHTML=h;sh.classList.remove('hes-vault-fullscreen');sh.style.maxHeight='calc(100dvh - 90px)';sh.style.overflowY='auto';sh.style.webkitOverflowScrolling='touch';sh.style.boxSizing='border-box';sh.style.paddingBottom='112px';const saveBtn=sh.querySelector('button[data-a="save"],button[data-v="dsave"],button[data-v="isave"],button[data-v="bsave"],button[data-v="btsave"],button[data-v="csave"]');const heading=sh.querySelector('h2');if(saveBtn&&heading){const pinned=saveBtn.cloneNode(true);pinned.removeAttribute('id');pinned.classList.add('hes-pinned-save');pinned.style.cssText='display:block!important;position:sticky;top:0;z-index:30;width:100%;min-height:48px;margin:8px 0 14px;box-shadow:0 6px 18px rgba(0,0,0,.24)';heading.after(pinned);saveBtn.style.display='none'}sh.classList.add('o');$('#ov').classList.add('o')}function openVault(h){open('<div class="row" style="justify-content:space-between;margin-bottom:12px"><b>گاوصندوق حسابینو</b><button class="btn s" data-sf="close">بستن ✕</button></div>'+h);$('#sh').classList.add('hes-vault-fullscreen')}
 function close(){$('#sh').classList.remove('o','hes-vault-fullscreen');$('#ov').classList.remove('o')}
 function addSheet(k,x){x=x||{};if(k==='ins'&&!x.id)return insSheet();if(k==='debt')return debtForm(x.id?x:null);const tabs=['inc','exp','ins','debt','sav','col'];
 open(`<h2>${x.id?'ویرایش':'ثبت جدید'}</h2>${x.id?'':`<div class="tabs">${tabs.map(t=>`<button class="${t===k?'on':''}" data-a="add" data-k="${t}">${K[t].n}</button>`).join('')}</div>`}
