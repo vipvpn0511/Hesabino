@@ -19,7 +19,7 @@ async function setting(db,key,value) {
   await db.prepare("INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(key,String(value)).run();return value;
 }
 function amountOf(s){
-  const re=/(\d[\d,٬.]*)(?:\s*(میلیارد|میلیون|هزار))?(?:\s*(تومان|تومن|ریال))?/g;let m;
+  const re=/(?<![A-Za-z0-9_.-])(\d[\d,٬.]*)(?:\s*(میلیارد|میلیون|هزار))?(?:\s*(تومان|تومن|ریال))?(?![A-Za-z0-9_.-])/g;let m;
   while((m=re.exec(s))){const digits=m[1].replace(/[,.٬]/g,"");if(!digits||digits.length>13)continue;
     let n=Number(digits)*(m[2]==="میلیارد"?1e9:m[2]==="میلیون"?1e6:m[2]==="هزار"?1e3:1);
     if(m[3]==="ریال")n=Math.round(n/10);n=Math.round(n);if(Number.isFinite(n)&&n>0&&n<=5e12)return n;
@@ -30,7 +30,8 @@ function parseSubscription(text){
   const s=norm(raw);
   if(!/(تونلینو|tunnelino|saronet|سارونت|اشتراک|vpn|وی\s*پی\s*ان|فیلترشکن)/i.test(s))return null;
   const usernames=[...raw.matchAll(/(?:نام\s*کاربری|اکانت)\s*:\s*(?:`{1,3}\s*)?([a-zA-Z0-9_.-]{4,64})/gi)].map(m=>m[1]);
-  const unique=[...new Set(usernames)];
+  const emojiUsernames=[...raw.matchAll(/👤\s*:?[ \t]*([a-zA-Z][a-zA-Z0-9_.-]{3,63})/g)].map(m=>m[1]);
+  const unique=[...new Set([...usernames,...emojiUsernames])];
   const success=/(با\s*موفقیت\s*(?:ساخته\s*شد|تمدید\s*شد)|تمدید\s*با\s*موفقیت)/.test(s);
   if(!success)return {error:"برای ثبت فروش، متن تأیید ساخت یا تمدید سرویس را بفرست."};
   const service=/تونلینو|tunnelino/i.test(s)?"tunnelino":/saronet|سارونت/i.test(s)?"saronet":"other";
