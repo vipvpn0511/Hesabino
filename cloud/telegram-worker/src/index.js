@@ -29,7 +29,7 @@ function parseSubscription(text){
   const raw=String(text||"");
   const s=norm(raw);
   if(!/(تونلینو|tunnelino|saronet|سارونت|اشتراک|vpn|وی\s*پی\s*ان|فیلترشکن)/i.test(s))return null;
-  const usernames=[...raw.matchAll(/(?:نام\s*کاربری|اکانت)\s*:\s*`?([a-zA-Z0-9_.-]{4,64})/gi)].map(m=>m[1]);
+  const usernames=[...raw.matchAll(/(?:نام\s*کاربری|اکانت)\s*:\s*(?:`{1,3}\s*)?([a-zA-Z0-9_.-]{4,64})/gi)].map(m=>m[1]);
   const unique=[...new Set(usernames)];
   const success=/(با\s*موفقیت\s*(?:ساخته\s*شد|تمدید\s*شد)|تمدید\s*با\s*موفقیت)/.test(s);
   if(!success)return {error:"برای ثبت فروش، متن تأیید ساخت یا تمدید سرویس را بفرست."};
@@ -37,7 +37,7 @@ function parseSubscription(text){
   const daysMatch=s.match(/(\d{1,3})\s*روز/);
   const durationDays=daysMatch?Number(daysMatch[1]):30;
   const platform=/اندروید|android/i.test(s)?"اندروید":/ios|آیفون|iphone/i.test(s)?"آیفون":"نامشخص";
-  const unitPrice=amountOf(s)||200000;
+  const moneyMatch=s.match(/\\d[\\d,٬.]*\\s*(?:تومان|تومن|ریال)/);\n  const unitPrice=moneyMatch?amountOf(moneyMatch[0]):200000;
   const safeDescription="فروش اشتراک "+(service==="tunnelino"?"تونلینو":service==="saronet"?"سارونت":"VPN")+" · "+durationDays+" روز · "+platform;
   return {kind:"inc",amount:unitPrice*Math.max(1,unique.length),unitPrice,description:safeDescription,vpn:true,vpnSale:true,service,durationDays,platform,usernames:unique,created_at:now()};
 }
@@ -111,7 +111,7 @@ async function onUpdate(req,env){
   const uuid=crypto.randomUUID();p.id=uuid;p.chat_id=chat;p.source_update_id=id;
   await env.DB.prepare("INSERT INTO pending(id,source_update_id,payload,status,created_at) VALUES(?,?,?,'pending',?)").bind(uuid,id,JSON.stringify(p),now()).run();
   const label=p.vpnSale?"فروش اشتراک VPN":p.kind==="inc"?"درآمد":"هزینه";
-  await tg(env,"sendMessage",{chat_id:chat,text:"🧾 پیش‌نمایش ثبت\n\nنوع: "+label+"\nمبلغ: "+fa(p.amount)+" تومان\nشرح: "+p.description+"\nمحل ثبت: "+(p.vpn?"پنل مستقل VPN":"حسابینو") +(p.vpnSale?"\nسرویس: "+(p.service==="tunnelino"?"تونلینو":p.service==="saronet"?"سارونت":"VPN")+"\nمدت: "+p.durationDays+" روز\nپلتفرم: "+p.platform+"\nتعداد اکانت: "+Math.max(1,(p.usernames||[]).length):"")+"\n\nتأیید می‌کنی؟",reply_markup:{inline_keyboard:[[{text:"✅ تأیید و ثبت",callback_data:"txn:approve:"+uuid},{text:"لغو",callback_data:"txn:cancel:"+uuid}]]}});
+  await tg(env,"sendMessage",{chat_id:chat,text:"🧾 پیش‌نمایش ثبت\n\nنوع: "+label+"\nمبلغ: "+fa(p.amount)+" تومان\nشرح: "+p.description+"\nمحل ثبت: "+(p.vpnSale?"پنل فروش VPN و درآمد حسابینو":p.vpn?"پنل مستقل VPN":"حسابینو") +(p.vpnSale?"\nسرویس: "+(p.service==="tunnelino"?"تونلینو":p.service==="saronet"?"سارونت":"VPN")+"\nمدت: "+p.durationDays+" روز\nپلتفرم: "+p.platform+"\nتعداد اکانت: "+Math.max(1,(p.usernames||[]).length):"")+"\n\nتأیید می‌کنی؟",reply_markup:{inline_keyboard:[[{text:"✅ تأیید و ثبت",callback_data:"txn:approve:"+uuid},{text:"لغو",callback_data:"txn:cancel:"+uuid}]]}});
   return new Response("ok");
 }
 async function authorized(req,env){
