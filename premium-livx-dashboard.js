@@ -301,6 +301,7 @@ document.addEventListener('click',e=>{
  if(k==='checks'){openBankSection('checks');return}
  if(k==='installments'){openBankSection('installments');return}
  if(k==='vault'){if(typeof window.hesSafeOpen==='function')window.hesSafeOpen();else if(!clickStashed('[data-v="safe"]'))toast('گاو صندوق در حال بارگذاری است');return}
+ if(k==='safe'){if(typeof window.hesSafeOpen==='function')window.hesSafeOpen();else if(!clickStashed('[data-v="safe"]'))toast('گاو صندوق در حال بارگذاری است');return}
  if(k==='telegram'){if(!clickStashed('[data-v="tg"]'))toast('بخش تلگرام در دسترس نیست');return}
  if(k==='sms'){if(!clickStashed('[data-v="sms"]'))toast('بخش پیامک در دسترس نیست');return}
  if(k==='vpn'){if(!clickStashed('[data-v="open"]'))toast('پنل VPN در دسترس نیست');return}
