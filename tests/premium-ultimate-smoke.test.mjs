@@ -134,4 +134,7 @@ test('business tools module is loaded and cached offline', async () => {
  assert.match(module,/S\.recon\.push/);
  assert.match(module,/S\.invoices\.push/);
  assert.match(module,/S\.recurring\.push/);
+ assert.match(intelligence,/const syncKeys=.*invoices.*recon.*recurring/);
+ assert.ok(html.includes('S.recurring||[]'));
+ assert.ok(html.includes('data-bt="reminders"'));
 });
