@@ -3,6 +3,7 @@
 'use strict';
 if(typeof S==='undefined'||typeof save!=='function')return;
 S.vc=S.vc||[];S.vp=S.vp||[];S.vs=S.vs||[];S.vx=S.vx||[];
+function isLegacyTelegramVpnRenewal(x){return !!(x&&x.telegram&&/(?:اشتراک|تمدید).*(?:با\s*موفقیت|موفقیت)|با\s*موفقیت.*(?:تمدید|ساخته)/i.test(String(x.t||'')));}
 // Remove old mirrored VPN entries from the bank ledger; keep all independent VPN records.
 const before=S.tx.length;
 S.tx=S.tx.filter(function(x){
@@ -111,7 +112,7 @@ document.addEventListener('click',function(e){
     const sales=S.vs.filter(function(x){return (!today||mk(x.d)===today)&&(x.service||'other')===key;});
     const revenue=sales.reduce(function(n,x){return n+(Number(x.sale)||0);},0);
     const purchase=sales.reduce(function(n,x){return n+(Number(x.cost)||0);},0);
-    const extra=S.vx.filter(function(x){return (!today||mk(x.d)===today)&&(x.service||'other')===key;}).reduce(function(n,x){return n+(Number(x.a)||0);},0);
+    const extra=S.vx.filter(function(x){return !isLegacyTelegramVpnRenewal(x)&&(!today||mk(x.d)===today)&&(x.service||'other')===key;}).reduce(function(n,x){return n+(Number(x.a)||0);},0);
     return '<div class="item g" style="display:block"><div class="row"><b>'+serviceLabel(key)+'</b><b style="color:var(--gr)">'+(revenue-purchase-extra).toLocaleString('fa-IR')+' تومان سود</b></div><small style="color:var(--mu)">فروش '+revenue.toLocaleString('fa-IR')+' · خرید '+purchase.toLocaleString('fa-IR')+' · هزینه جانبی '+extra.toLocaleString('fa-IR')+' تومان</small></div>';
    }).join('');
    const box=document.createElement('section');box.setAttribute('data-vpn-service-report','1');
@@ -130,7 +131,7 @@ document.addEventListener('click',function(e){
    const sales=S.vs.filter(function(x){return (!month||mk(x.d)===month)&&(x.service||'other')===key;});
    const revenue=sales.reduce(function(n,x){return n+(Number(x.sale)||0);},0);
    const purchase=sales.reduce(function(n,x){return n+(Number(x.cost)||0);},0);
-   const extra=S.vx.filter(function(x){return (!month||mk(x.d)===month)&&(x.service||'other')===key;}).reduce(function(n,x){return n+(Number(x.a)||0);},0);
+   const extra=S.vx.filter(function(x){return !isLegacyTelegramVpnRenewal(x)&&(!month||mk(x.d)===month)&&(x.service||'other')===key;}).reduce(function(n,x){return n+(Number(x.a)||0);},0);
    return '<div class="item g" style="display:block"><div class="row"><b>'+serviceLabel(key)+'</b><b style="color:var(--gr)">'+(revenue-purchase-extra).toLocaleString('fa-IR')+' تومان سود</b></div><small style="color:var(--mu)">فروش '+revenue.toLocaleString('fa-IR')+' · خرید '+purchase.toLocaleString('fa-IR')+' · هزینه جانبی '+extra.toLocaleString('fa-IR')+' تومان</small></div>';
   }).join('');
   sh.appendChild(box);
