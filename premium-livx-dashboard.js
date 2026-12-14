@@ -357,15 +357,15 @@ document.addEventListener('click',e=>{
  if(k==='ledger'){if(typeof window.HesabinoTransactions!=='undefined')window.HesabinoTransactions.open();else if(typeof listSheet==='function')listSheet('all');return}
  if(k==='bank-ledger'){bankLedgerSheet();return}
  if(k==='due'){dueSheet();return}
- if(k==='add-income'){hesLegacyAction('add','inc');return}
- if(k==='add-expense'){hesLegacyAction('add','exp');return}
+ if(k==='add-income'){addSheet('inc');return}
+ if(k==='add-expense'){addSheet('exp');return}
  if(k==='export-csv'){exportFinanceCsv();return}
  if(k==='print-pdf'){printFinanceReport();return}
  if(k==='installments'){if(typeof listSheet==='function')listSheet('ins');return}
  if(k==='backup'){if(typeof window.hesabinoOpenBackup==='function')window.hesabinoOpenBackup();else if(typeof window.backupOnlyHTML==='function'){const sh=$('#sh'),ov=$('#ov');sh.innerHTML='<h2>پشتیبان‌گیری و بازیابی</h2>'+window.backupOnlyHTML();sh.classList.add('o');ov.classList.add('o')}return}
  if(k==='privacy'){if(typeof setSheet==='function')setSheet();return}
- if(k==='debt'){hesLegacyAction('list','debt');return}
- if(k==='coworkers'){hesLegacyAction('list','col');return}
+ if(k==='debt'){debtSheet();return}
+ if(k==='coworkers'){colSheet();return}
  if(k==='savings'){if(typeof listSheet==='function')listSheet('sav');return}
  if(k==='reports'){if(typeof repSheet==='function')repSheet();return}
  if(k==='market'){refreshHesMarket().then(()=>{if(typeof pxSheet==='function')pxSheet()});return}
