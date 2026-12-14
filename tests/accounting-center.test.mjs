@@ -19,8 +19,8 @@ test('accounting hub keeps debt and coworkers out of More and routes them to exi
  const more = js.slice(js.indexOf('function moreHub(){'),js.indexOf('function route(name){'));
  assert.doesNotMatch(more,/action:'debt'/);
  assert.doesNotMatch(more,/action:'coworkers'/);
- assert.match(js,/if\(k==='debt'\)\{if\(typeof debtSheet==='function'\)debtSheet\(\);return\}/);
- assert.match(js,/if\(k==='coworkers'\)\{if\(typeof colSheet==='function'\)colSheet\(\);return\}/);
+ assert.match(js,/if\(k==='debt'\)\{hesLegacyAction\('list','debt'\);return\}/);
+ assert.match(js,/if\(k==='coworkers'\)\{hesLegacyAction\('list','col'\);return\}/);
 });
 
 test('bank ledger includes account-linked income, expenses, and internal transfers without creating transactions', async () => {
@@ -59,4 +59,24 @@ test('CSV export and printable PDF report are generated from existing records on
  assert.match(csv,/S\.tx/);
  assert.match(pdf,/window\.print\(\)/);
  assert.match(pdf,/گزارش مالی حسابینو/);
+});
+
+test('accounting registration actions invoke the existing save form for income, expenses, coworkers and debts', async () => {
+ const js = await read('premium-livx-dashboard.js');
+ const tx = await read('premium-transactions.js');
+ assert.match(js,/function hesLegacyAction\(action,key,id\)/);
+ assert.match(js,/hesLegacyAction\('add','inc'\)/);
+ assert.match(js,/hesLegacyAction\('add','exp'\)/);
+ assert.match(js,/hesLegacyAction\('list','col'\)/);
+ assert.match(js,/hesLegacyAction\('list','debt'\)/);
+ assert.match(tx,/q\.dataset\.a='add'/);
+ assert.match(tx,/q\.dataset\.k=action==='add-inc'\?'inc':'exp'/);
+ assert.match(tx,/q\.click\(\)/);
+});
+test('bank is a dedicated sixth bottom navigation tab and swipe destination', async () => {
+ const js = await read('premium-livx-dashboard.js');
+ assert.match(js,/data-hes-nav="bank"/);
+ assert.match(js,/route\(name\)[\s\S]*name==='bank'[\s\S]*openBankSection\('accounts'\)/);
+ assert.match(js,/grid-template-columns:repeat\(6,minmax\(0,1fr\)\)/);
+ assert.match(js,/const navOrder=\['home','accounting','reports','savings','bank','more'\]/);
 });
