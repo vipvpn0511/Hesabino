@@ -33,7 +33,8 @@ function parseSubscription(text){
   const emojiUsernames=[...raw.matchAll(/👤\s*:?[ \t]*([a-zA-Z][a-zA-Z0-9_.-]{3,63})/g)].map(m=>m[1]);
   const unique=[...new Set([...usernames,...emojiUsernames])];
   const explicitSuccess=/(با\s*موفقیت\s*(?:ساخته\s*شد|تمدید\s*شد)|تمدید\s*با\s*موفقیت)/.test(s);
-  const structuredReceipt=unique.length>0&&/(?:بسته|اشتراک)\s*:?\s*.{0,50}(?:\d+\s*ماهه|\d+\s*روز)/.test(s)&&/(?:اندروید|android|ios|آیفون|iphone)/i.test(s);\n  const success=explicitSuccess||structuredReceipt;
+  const structuredReceipt=unique.length>0&&/(?:بسته|اشتراک)\s*:?\s*.{0,50}(?:\d+\s*ماهه|\d+\s*روز)/.test(s)&&/(?:اندروید|android|ios|آیفون|iphone)/i.test(s);
+  const success=explicitSuccess||structuredReceipt;
   if(!success)return {error:"برای ثبت فروش، متن تأیید ساخت یا تمدید سرویس را بفرست."};
   const service=/تونلینو|tunnelino/i.test(s)?"tunnelino":/saronet|سارونت/i.test(s)?"saronet":"other";
   const daysMatch=s.match(/(\d{1,3})\s*روز/);
