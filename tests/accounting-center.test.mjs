@@ -19,8 +19,8 @@ test('accounting hub keeps debt and coworkers out of More and routes them to exi
  const more = js.slice(js.indexOf('function moreHub(){'),js.indexOf('function route(name){'));
  assert.doesNotMatch(more,/action:'debt'/);
  assert.doesNotMatch(more,/action:'coworkers'/);
- assert.match(js,/if\(k==='debt'\)\{hesLegacyAction\('list','debt'\);return\}/);
- assert.match(js,/if\(k==='coworkers'\)\{hesLegacyAction\('list','col'\);return\}/);
+ assert.match(js,/if\(k==='debt'\)\{debtSheet\(\);return\}/);
+ assert.match(js,/if\(k==='coworkers'\)\{colSheet\(\);return\}/);
 });
 
 test('bank ledger includes account-linked income, expenses, and internal transfers without creating transactions', async () => {
@@ -64,14 +64,14 @@ test('CSV export and printable PDF report are generated from existing records on
 test('accounting registration actions invoke the existing save form for income, expenses, coworkers and debts', async () => {
  const js = await read('premium-livx-dashboard.js');
  const tx = await read('premium-transactions.js');
- assert.match(js,/function hesLegacyAction\(action,key,id\)/);
- assert.match(js,/hesLegacyAction\('add','inc'\)/);
- assert.match(js,/hesLegacyAction\('add','exp'\)/);
- assert.match(js,/hesLegacyAction\('list','col'\)/);
- assert.match(js,/hesLegacyAction\('list','debt'\)/);
- assert.match(tx,/q\.dataset\.a='add'/);
- assert.match(tx,/q\.dataset\.k=action==='add-inc'\?'inc':'exp'/);
- assert.match(tx,/q\.click\(\)/);
+ assert.match(js,/if\(k==='debt'\)\{debtSheet\(\);return\}/);
+ assert.match(js,/if\(k==='add-income'\)\{addSheet\('inc'\);return\}/);
+ assert.match(js,/if\(k==='add-expense'\)\{addSheet\('exp'\);return\}/);
+ assert.match(js,/if\(k==='coworkers'\)\{colSheet\(\);return\}/);
+ assert.match(js,/if\(k==='debt'\)\{debtSheet\(\);return\}/);
+ assert.match(tx,/addSheet\(action==='add-inc'\?'inc':'exp'\)/);
+ assert.match(tx,/addSheet\(x\.k,x\)/);
+ assert.doesNotMatch(tx,/document\.createElement\('button'\)/);
 });
 test('bank is a dedicated sixth bottom navigation tab and swipe destination', async () => {
  const js = await read('premium-livx-dashboard.js');
@@ -79,4 +79,17 @@ test('bank is a dedicated sixth bottom navigation tab and swipe destination', as
  assert.match(js,/route\(name\)[\s\S]*name==='bank'[\s\S]*openBankSection\('accounts'\)/);
  assert.match(js,/grid-template-columns:repeat\(6,minmax\(0,1fr\)\)/);
  assert.match(js,/const navOrder=\['home','accounting','reports','savings','bank','more'\]/);
+});
+
+test('debt and coworker sheets expose an add button at the top and remain scrollable above bottom navigation', async () => {
+ const html = await read('index.html');
+ assert.match(html,/function open\(h\)[\s\S]*overflowY='auto'[\s\S]*paddingBottom='112px'/);
+ assert.match(html,/function colSheet\(\)[\s\S]*حساب همکار<\/h2><button class="btn"[^>]*data-a="add" data-k="col"/);
+ assert.match(html,/function debtSheet\(\)[\s\S]*بدهی و طلب مشتری‌ها<\/h2><button class="btn"[^>]*data-a="add" data-k="debt"/);
+});
+test('debt and coworker save handlers persist through the existing transaction store', async () => {
+ const html = await read('index.html');
+ assert.match(html,/else if\(a==='dsave'\)[\s\S]*S\.tx\.push\(x\)[\s\S]*save\(\)/);
+ assert.match(html,/if\(k==='col'\)\{nx\.s=\+\$\('#fs'\)\.value;nx\.w=/);
+ assert.match(html,/if\(!ed\)S\.tx\.push\(nx\)/);
 });
