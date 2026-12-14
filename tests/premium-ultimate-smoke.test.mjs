@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { parseMessage } from '../cloud/telegram-worker/src/index.js';
 import { readFile } from 'node:fs/promises';
 
 const read = (path) => readFile(new URL('../' + path, import.meta.url), 'utf8');
@@ -48,4 +49,47 @@ test('financial enhancement modules fail closed when core app globals are absent
   const intelligence = await read('finance-intelligence.js');
   assert.match(upgrades, /typeof S==='undefined'\|\|typeof save!=='function'/);
   assert.match(intelligence, /typeof S==='undefined'\|\|typeof save!=='function'/);
+});
+
+test('Telegram subscription sales are parsed safely and exclude credentials', async () => {
+ const worker = await read('cloud/telegram-worker/src/index.js');
+ assert.match(worker,/function parseSubscription\(text\)/);
+ assert.match(worker,/const unitPrice=moneyMatch\?amountOf\(moneyMatch\[0\]\):200000/);
+ assert.match(worker,/password\)\\s\*:/i);
+ assert.match(worker,/usernames:unique/);
+ assert.match(worker,/محل ثبت: .*پنل فروش VPN و درآمد حسابینو/s);
+});
+test('Telegram VPN subscription approval creates VPN sale and finance income', async () => {
+ const bridge = await read('telegram-ledger.js');
+ assert.match(bridge,/if\(p\.vpnSale&&kind==='inc'\)/);
+ assert.match(bridge,/S\.vs\.push\(/);
+ assert.match(bridge,/فروش VPN:/);
+ assert.ok(bridge.includes("tx.telegramCloudId=id+':'+index"));
+ assert.match(bridge,/p\.vpnSale\?/);
+ const isolation = await read('vpn-isolation.js');
+ assert.match(isolation,/!!x\.telegramCloudId \|\| !\//);
+});
+
+test('forwarded Tunnelino create and renewal notices create one safe priced order per account', () => {
+ const message = [
+  'تونلینو | سرویس کاهش پینگ:',
+  'اکانت شما با موفقیت ساخته شد!',
+  'بسته: یک ماهه',
+  'نام کاربری:',
+  'tunnelino1464571',
+  'رمز عبور:',
+  '18304',
+  'https://deep.tunnelino.com/?username=tunnelino1464571&password=18304',
+  'تمدید با موفقیت انجام شد!',
+  'اکانت: tunnelino2195657',
+  'بسته: یک ماهه',
+  'مدت اعتبار: 30 روز'
+ ].join('\n');
+ const order = parseMessage(message);
+ assert.equal(order.vpnSale,true);
+ assert.equal(order.service,'tunnelino');
+ assert.equal(order.unitPrice,200000);
+ assert.equal(order.amount,400000);
+ assert.deepEqual(order.usernames,['tunnelino1464571','tunnelino2195657']);
+ assert.doesNotMatch(order.description,/18304|password|deep\\.tunnelino/);
 });
