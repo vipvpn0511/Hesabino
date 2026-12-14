@@ -7,7 +7,7 @@ S.vc=S.vc||[];S.vp=S.vp||[];S.vs=S.vs||[];S.vx=S.vx||[];
 const before=S.tx.length;
 S.tx=S.tx.filter(function(x){
  const title=String(x.t||'');
- return !/^فروش VPN:|^باقی‌مانده VPN:|^هزینه VPN:/.test(title);
+ return !!x.telegramCloudId || !/^فروش VPN:|^باقی‌مانده VPN:|^هزینه VPN:/.test(title);
 });
 if(S.tx.length!==before)save();
 function serviceLabel(v){
