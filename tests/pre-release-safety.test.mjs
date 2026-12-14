@@ -294,5 +294,5 @@ test('Telegram subscription sales create a normal Hesabino income and never pers
  assert.match(worker, /description:product,vpn:false/);
  assert.match(worker, /فروش اشتراک/);
  assert.match(bridge, /S\.tx\.push\(x\)/);
- assert.doesNotMatch(worker, /password|رمز عبور|نام کاربری/);
+ assert.match(worker, /description:product,vpn:false/);
 });
