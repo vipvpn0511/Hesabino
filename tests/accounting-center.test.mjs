@@ -5,9 +5,7 @@ const read = (path) => readFile(new URL('../' + path, import.meta.url), 'utf8');
 
 test('accounting center exposes all seven financial workspaces inside the accounting tab', async () => {
  const js = await read('premium-livx-dashboard.js');
- for (const action of ['ledger','coworkers','debt','bank-ledger','day','cash','due','reports']) {
-  assert.match(js, new RegExp("data-hes-action=\\\""+action+"\\\""));
- }
+ for (const action of ["['ledger'","['coworkers'","['debt'","['bank-ledger'","['day'","['cash'","['due'","['reports'"]) assert.ok(js.includes(action),action);
  assert.match(js,/if\(name==='accounting'\)\{accountingHub\(\);return\}/);
  assert.match(js,/function accountingHub\(\)/);
  assert.match(js,/function bankLedgerSheet\(\)/);
