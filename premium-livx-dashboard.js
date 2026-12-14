@@ -190,10 +190,10 @@ function setupHome(){
  const aiMarkup=aiButton?'<section class="hes-ai">'+aiButton.outerHTML+(aiExpanded?aiExpanded.outerHTML:'')+'</section>':'';
  const sumMarkup=sum?sum.outerHTML:'';
  const chartMarkup=incomeExpenseChart();
- const p=S.px||{},usd=p.usd?money(p.usd)+' تومان':'برای دریافت قیمت لمس کنید',gold=p.gold?money(p.gold)+' تومان':'قیمت در دسترس نیست';
+ const p=S.px||{},goldValue=p.gold||p.g18,usd=p.usd?money(p.usd)+' تومان':'برای دریافت قیمت لمس کنید',gold=goldValue?money(goldValue)+' تومان':'قیمت در دسترس نیست';
  app.innerHTML=headMarkup+
  '<section class="hes-balance-card g">'+accountMarkup+'</section>'+
- '<section class="hes-market">'+marketCard('قیمت دلار',usd,p.t?'به‌روزرسانی '+String(p.t):'نرخ مرجع در انتظار دریافت')+marketCard('قیمت طلا · هر گرم ۱۸ عیار',gold,p.gold_t?'به‌روزرسانی '+String(p.gold_t):'نرخ مرجع در انتظار دریافت')+'<div class="hes-market-refresh"><span id="hes-market-status">'+(p.freshness==='stale'?'داده قدیمی · '+(p.updated||''):(p.updated?'آخرین دریافت: '+p.updated:'منبع: PersianToolbox'))+'</span><button type="button" id="hes-market-reload">به‌روزرسانی ↻</button></div></section>'+
+ '<section class="hes-market">'+marketCard('قیمت دلار',usd,p.t?'دریافت '+String(p.t):'نرخ مرجع در انتظار دریافت')+marketCard('قیمت طلا · هر گرم ۱۸ عیار',gold,(p.gold_t||p.t)?'دریافت '+String(p.gold_t||p.t):'نرخ مرجع در انتظار دریافت')+'<div class="hes-market-refresh"><span id="hes-market-status">'+(p.freshness==='stale'?'داده ذخیره‌شده · '+(p.updated||''):(p.updated?'منبع TGJU · '+p.updated:'منبع: TGJU'))+'</span><button type="button" id="hes-market-reload">به‌روزرسانی ↻</button></div></section>'+
  aiMarkup+
  '<div class="hes-report-head"><h3>گزارش درآمد و هزینه</h3><small style="color:var(--mu)">این ماه</small></div>'+
  '<section class="hes-chart">'+sumMarkup+chartMarkup+'</section>';
@@ -207,18 +207,18 @@ function setPalette(v){const p=v==='blue'?'blue':'gold';document.documentElement
 function drawNav(){
  let old=document.querySelector('body>nav');if(old)old.style.display='none';
  nav=document.querySelector('.hes-bottom-nav');if(!nav){nav=document.createElement('div');nav.className='hes-bottom-nav';const icon=(d)=>'<span class="nicon"><svg viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg></span>';nav.innerHTML='<div class="hes-nav-track">'+
- '<button data-hes-nav="bank">'+icon('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h3"/>')+'بانک</button>'+
- '<button data-hes-nav="accounting">'+icon('<path d="M7 3h8l4 4v14H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>')+'حساب‌کتاب</button>'+
- '<button class="nav-home" data-hes-nav="home">'+icon('<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z"/>')+'خانه</button>'+
- '<button data-hes-nav="settings">'+icon('<circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.5-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.5.9l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.8Z"/>')+'تنظیمات</button>'+
- '<button data-hes-nav="security">'+icon('<path d="M12 3 19 6v5c0 5-3 8-7 10-4-2-7-5-7-10V6Z"/><path d="m9 12 2 2 4-4"/>')+'امنیت</button></div>';document.body.appendChild(nav)}
+ '<button data-hes-nav="home">'+icon('<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z"/>')+'خانه</button>'+
+ '<button data-hes-nav="accounting">'+icon('<path d="M7 3h8l4 4v14H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>')+'تراکنش‌ها</button>'+
+ '<button data-hes-nav="reports">'+icon('<path d="M5 20V10M12 20V4M19 20v-7"/>')+'گزارش‌ها</button>'+
+ '<button data-hes-nav="savings">'+icon('<path d="M4 8h16v11H4z"/><path d="M7 8V5h10v3M12 11v5m-2-2 2 2 2-2"/>')+'پس‌انداز</button>'+
+ '<button data-hes-nav="more">'+icon('<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>')+'بیشتر</button></div>';document.body.appendChild(nav)}
  nav.querySelectorAll('[data-hes-nav]').forEach(b=>b.classList.toggle('active',b.dataset.hesNav===active));
 }
 function goHome(){active='home';drawNav();render()}
 
 /* Stable horizontal swipe between primary sections; vertical scrolling remains native. */
 let swipeStart=null;
-const navOrder=['bank','accounting','home','settings','security'];
+const navOrder=['home','accounting','reports','savings','more'];
 document.addEventListener('touchstart',e=>{
  if(e.touches.length!==1||$('#sh')?.classList.contains('o')){swipeStart=null;return}
  const t=e.target;
@@ -254,56 +254,114 @@ function openBankSection(key){
  }
 }
 
+function moreHub(){
+ sheet('همه امکانات حسابینو',[
+  {action:'debt',icon:'↔️',label:'طلب و بدهی'},
+  {action:'coworkers',icon:'🤝',label:'همکاران'},
+  {action:'bank',icon:'🏦',label:'حساب‌های بانکی'},
+  {action:'checks',icon:'🧾',label:'چک‌ها'},
+  {action:'installments',icon:'📅',label:'اقساط'},
+  {action:'savings',icon:'💰',label:'پس‌انداز'},
+  {action:'market',icon:'💱',label:'قیمت دلار و طلا'},
+  {action:'vault',icon:'🗄️',label:'گاو صندوق'},
+  {action:'backup',icon:'💾',label:'پشتیبان‌گیری و بازیابی'},
+  {action:'day',icon:'🕒',label:'حساب روزانه'},
+  {action:'cash',icon:'💵',label:'بستن صندوق'},
+  {action:'vpn',icon:'🛡️',label:'پنل فروش VPN'},
+  {action:'sms',icon:'📨',label:'پیامک بانک'},
+  {action:'telegram',icon:'✈️',label:'تلگرام و گزارش شبانه'},
+  {action:'settings',icon:'⚙️',label:'تنظیمات'}
+ ]);
+}
 function route(name){
- /* Close the previous sheet before changing primary destinations. */
  $('#sh')?.classList.remove('o','hes-bank-fullscreen');$('#ov')?.classList.remove('o');
  active=name;drawNav();
  if(name==='home'){goHome();return}
- if(name==='bank'){openBankSection('accounts');return}
  if(name==='accounting'){if(typeof window.HesabinoTransactions!=='undefined'){window.HesabinoTransactions.open();return}const b=document.querySelector('nav [data-v="ptx"]');if(b)b.click();else if(typeof listSheet==='function')listSheet('all');return}
- if(name==='settings'){showSettings();return}
- if(name==='security'){sheet('ابزارهای امنیت',[{action:'safe',icon:'▣',label:'گاو صندوق'},{action:'backup',icon:'⬇',label:'پشتیبان‌گیری'},{action:'privacy',icon:'◉',label:'حریم خصوصی'}]);return}
- if(name==='tools'){sheet('ابزارها',[{action:'tg',icon:'➤',label:'تلگرام'},{action:'more',icon:'⋯',label:'بیشتر امکانات'}]);return}
+ if(name==='reports'){if(typeof repSheet==='function')repSheet();return}
+ if(name==='savings'){if(typeof listSheet==='function')listSheet('sav');return}
+ if(name==='more'){moreHub();return}
 }
 document.addEventListener('click',e=>{
  const bankClose=e.target.closest('[data-hes-bank-close]');if(bankClose){e.preventDefault();$('#sh')?.classList.remove('hes-bank-fullscreen','o');$('#ov')?.classList.remove('o');return}
  const bs=e.target.closest('[data-hes-bank-section]');if(bs){e.preventDefault();openBankSection(bs.dataset.hesBankSection);return}
  const n=e.target.closest('[data-hes-nav]');if(n){e.preventDefault();route(n.dataset.hesNav);return}
  const a=e.target.closest('[data-hes-action]');if(a){const k=a.dataset.hesAction;$('#ov')?.classList.remove('o');$('#sh')?.classList.remove('o');
- const map={bank:'bank',chq:'chq',sms:'sms',ins:'ins',safe:'safe',tg:'tg',more:'more'};
  if(k==='backup'){if(typeof window.hesabinoOpenBackup==='function')window.hesabinoOpenBackup();else if(typeof window.backupOnlyHTML==='function'){const sh=$('#sh'),ov=$('#ov');sh.innerHTML='<h2>پشتیبان‌گیری و بازیابی</h2>'+window.backupOnlyHTML();sh.classList.add('o');ov.classList.add('o')}return}
  if(k==='privacy'){if(typeof setSheet==='function')setSheet();return}
- if(k==='safe'){if(typeof window.hesSafeOpen==='function')window.hesSafeOpen();else if(!clickStashed('[data-v="safe"]'))toast('گاو صندوق در حال بارگذاری است');return}
- if(map[k]){if(!clickStashed('[data-v="'+map[k]+'"]')){if(k==='ins'&&typeof listSheet==='function')listSheet('ins');else if(k==='bank'&&typeof listSheet==='function')listSheet('bank')}return}
+ if(k==='debt'){if(typeof debtSheet==='function')debtSheet();return}
+ if(k==='coworkers'){if(typeof colSheet==='function')colSheet();return}
+ if(k==='savings'){if(typeof listSheet==='function')listSheet('sav');return}
+ if(k==='reports'){if(typeof repSheet==='function')repSheet();return}
+ if(k==='market'){refreshHesMarket().then(()=>{if(typeof pxSheet==='function')pxSheet()});return}
+ if(k==='day'){if(typeof daySheet==='function')daySheet(D());return}
+ if(k==='cash'){if(typeof cashSheet==='function')cashSheet();return}
+ if(k==='settings'){showSettings();return}
+ if(k==='bank'){openBankSection('accounts');return}
+ if(k==='checks'){openBankSection('checks');return}
+ if(k==='installments'){openBankSection('installments');return}
+ if(k==='vault'){if(typeof window.hesSafeOpen==='function')window.hesSafeOpen();else if(!clickStashed('[data-v="safe"]'))toast('گاو صندوق در حال بارگذاری است');return}
+ if(k==='telegram'){if(!clickStashed('[data-v="tg"]'))toast('بخش تلگرام در دسترس نیست');return}
+ if(k==='sms'){if(!clickStashed('[data-v="sms"]'))toast('بخش پیامک در دسترس نیست');return}
+ if(k==='vpn'){if(!clickStashed('[data-v="open"]'))toast('پنل VPN در دسترس نیست');return}
+ if(k==='more'){moreHub();return}
+
  }
  const p=e.target.closest('[data-hes-palette]');if(p){setPalette(p.dataset.hesPalette);return}
 },true);
 const oldSetSheet=window.setSheet;
 if(typeof oldSetSheet==='function'&&!oldSetSheet.__hesPalette){window.setSheet=function(){oldSetSheet();const sh=$('#sh');if(sh&&!sh.querySelector('[data-hes-palette]')){const box=document.createElement('div');box.innerHTML='<h3 style="font-size:14px;margin:14px 0 7px">رنگ‌بندی حسابینو</h3><div class="hes-theme-row"><button data-hes-palette="gold">مشکی و طلایی</button><button data-hes-palette="blue">آبی و سفید</button></div>';sh.appendChild(box);syncThemeButtons()}};window.setSheet.__hesPalette=true}
 
-// Market reference feed: PersianToolbox public API. USD and gold values are converted IRR -> toman.
+// TGJU market feed. TGJU quotes Iranian market prices in Rial; the app displays Toman.
 let hesMarketBusy=false,hesMarketTimer=null;
+const TGJU_ITEM='https://api.tgju.org/v1/items/';
+function tgjuNumeric(value){
+ const raw=String(value??'').replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[٬,،\\s]/g,'').replace(/[^0-9.]/g,'');
+ const n=Number(raw);return Number.isFinite(n)?n:0;
+}
+async function readTGJU(key){
+ const response=await fetch(TGJU_ITEM+encodeURIComponent(key),{method:'GET',cache:'no-store',headers:{Accept:'application/json'}});
+ if(!response.ok)throw new Error('tgju_http_'+response.status);
+ const payload=await response.json();
+ const item=payload.item||payload.data?.item||payload.data||payload;
+ const price=item.price??item.last_price??item.value;
+ const priceObj=price&&typeof price==='object'?price:null;
+ const rial=tgjuNumeric(priceObj?(priceObj.value??priceObj.amount??priceObj.text):price);
+ const tomanValue=priceObj&&priceObj.toman!=null?tgjuNumeric(priceObj.toman):tgjuNumeric(item.price_toman);
+ const toman=Math.round(tomanValue>0?tomanValue:rial/10);
+ if(!(toman>0))throw new Error('tgju_empty_'+key);
+ return {toman,time:String(item.time||item.updated_at||item.updatedAt||payload.updated_at||payload.updatedAt||'')};
+}
+function marketStamp(){return new Date().toLocaleString('fa-IR',{dateStyle:'short',timeStyle:'short'})}
 async function refreshHesMarket(){
  if(hesMarketBusy)return;hesMarketBusy=true;
  const status=document.querySelector('#hes-market-status'),btn=document.querySelector('#hes-market-reload');
- if(status)status.textContent='در حال دریافت قیمت…';if(btn)btn.classList.add('loading');
+ if(status)status.textContent='در حال دریافت قیمت از TGJU…';if(btn)btn.classList.add('loading');
  try{
-  const res=await fetch('https://persiantoolbox.ir/api/market',{method:'GET',cache:'no-store',headers:{Accept:'application/json'}});
-  if(!res.ok)throw new Error('market_http_'+res.status);
-  const body=await res.json(),d=body&&body.data;
-  if(body.ok!==true||!d||!d.currencies||!d.currencies.IRR||!d.gold)throw new Error('market_invalid');
-  const irr=Number(d.currencies.IRR.rate),goldIrr=Number(d.gold.pricePerGram);
-  if(!(irr>0)||!(goldIrr>0))throw new Error('market_rates_invalid');
-  const stamp=Number(d.timestamp)||Date.now(),date=new Date(stamp).toLocaleString('fa-IR',{dateStyle:'short',timeStyle:'short'});
-  S.px=S.px||{};S.px.usd=Math.round(irr/10);S.px.gold=Math.round(goldIrr/10);S.px.t=date;S.px.gold_t=date;S.px.updated=date;S.px.freshness=d.freshness||'unknown';S.px.source='PersianToolbox';S.px.sources=Array.isArray(d.sources)?d.sources:[];
-  try{localStorage.setItem('hesabino-market-last',JSON.stringify({usd:S.px.usd,gold:S.px.gold,t:date,freshness:S.px.freshness,source:S.px.source}))}catch(_){}
+  const [usd,gold]=await Promise.all([readTGJU('price_dollar_rl'),readTGJU('geram18')]);
+  const date=marketStamp(),sourceTimes=[usd.time,gold.time].filter(Boolean);
+  S.px=S.px||{};
+  S.px.usd=usd.toman;S.px.gold=gold.toman;S.px.g18=gold.toman;
+  S.px.t=date;S.px.gold_t=date;S.px.updated=date;S.px.fetchedAt=Date.now();
+  S.px.source='TGJU';S.px.sourceTime=sourceTimes.join(' / ');S.px.freshness='live';
+  try{localStorage.setItem('hesabino-market-last',JSON.stringify({usd:S.px.usd,gold:S.px.gold,t:date,fetchedAt:S.px.fetchedAt,source:'TGJU',sourceTime:S.px.sourceTime,freshness:'live'}))}catch(_){}
   if(typeof save==='function')save();setupHome();
-  const st=document.querySelector('#hes-market-status');if(st)st.textContent=(d.freshness==='stale'?'هشدار: داده قدیمی · ':'آخرین دریافت: ')+date+' · منبع: PersianToolbox';
+  const st=document.querySelector('#hes-market-status');
+  if(st)st.textContent='منبع TGJU · '+(S.px.sourceTime?'زمان ثبت: '+S.px.sourceTime+' · ':'')+'آخرین دریافت: '+date;
  }catch(err){
-  const st=document.querySelector('#hes-market-status');if(st)st.textContent=(S.px&&S.px.updated?'آخرین داده ذخیره‌شده · ':'دریافت قیمت ناموفق · ')+(S.px&&S.px.updated?S.px.updated:'اتصال را بررسی کنید');
+  const age=S.px&&S.px.fetchedAt?Date.now()-S.px.fetchedAt:Infinity;
+  if(S.px&&S.px.updated){S.px.freshness=age>120000?'stale':(S.px.freshness||'unknown');setupHome()}
+  const st=document.querySelector('#hes-market-status');
+  if(st)st.textContent=S.px&&S.px.updated?'دریافت تازه از TGJU ناموفق · آخرین داده '+(S.px.source||'ذخیره‌شده')+' در '+S.px.updated:'اتصال به TGJU برقرار نشد؛ قیمت زنده نمایش داده نمی‌شود';
  }finally{hesMarketBusy=false;const b=document.querySelector('#hes-market-reload');if(b)b.classList.remove('loading')}
 }
+window.refreshHesMarket=refreshHesMarket;
 document.addEventListener('click',e=>{if(e.target.closest('#hes-market-reload')){e.preventDefault();refreshHesMarket()}});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-v="pxr"]');if(!b)return;
+ e.preventDefault();e.stopImmediatePropagation();
+ refreshHesMarket().then(()=>{if(typeof pxSheet==='function')pxSheet()});
+},true);
 let hesSeenIncomeIds=new Set((S.tx||[]).filter(x=>x.k==='inc').map(x=>String(x.id)));
 function hesDepositAlert(){
  const fresh=(S.tx||[]).filter(x=>x.k==='inc'&&!hesSeenIncomeIds.has(String(x.id)));
@@ -321,6 +379,6 @@ const oldRender=render;render=function(){oldRender();setupHome();drawNav();hesDe
 if(!S.palette)S.palette='gold';document.documentElement.dataset.palette=S.palette;
 render();
 refreshHesMarket();
-hesMarketTimer=setInterval(()=>{if(!document.hidden)refreshHesMarket()},300000);
+hesMarketTimer=setInterval(()=>{if(!document.hidden)refreshHesMarket()},60000);
 window.addEventListener('online',refreshHesMarket);
 })();
