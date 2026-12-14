@@ -151,7 +151,7 @@ test('Liv X dashboard preserves existing accounts and provides two palettes with
 
 test('premium dashboard uses fixed six-item vector navigation and safe horizontal section swipes', async () => {
  const [js, sw] = await Promise.all([read('premium-livx-dashboard.js'), read('sw.js')]);
- assert.match(js, /grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
+ assert.match(js, /grid-template-columns:repeat\(6,minmax\(0,1fr\)\)/);
  assert.match(js, /<svg viewBox="0 0 24 24"/);
  assert.match(js, /Stable horizontal swipe between primary sections/);
  assert.match(js, /Math\.abs\(dy\)>48/);
@@ -250,8 +250,8 @@ test('six-tab navigation keeps debt and coworkers in Accounting and gives bank i
  const accounting=js.slice(js.indexOf('function accountingHub(){'),js.indexOf('function bankLedgerSheet(){'));
  assert.match(accounting, /\['debt','⚖️','طلب و بدهی‌ها'/);
  assert.match(accounting, /\['coworkers','🤝','همکاران'/);
- assert.match(js, /if\(k==='debt'\).*debtSheet\(\)/);
- assert.match(js, /if\(k==='coworkers'\).*colSheet\(\)/);
+ assert.match(js, /if\(k==='debt'\)\{hesLegacyAction\('list','debt'\);return\}/);
+ assert.match(js, /if\(k==='coworkers'\)\{hesLegacyAction\('list','col'\);return\}/);
  assert.match(js, /action:'backup'.*پشتیبان‌گیری و بازیابی/);
 });
 test('TGJU quotes are used for USD and 18k gold, with rial-to-toman conversion and freshness labels', async () => {
