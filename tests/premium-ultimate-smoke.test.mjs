@@ -70,6 +70,21 @@ test('Telegram VPN subscription approval creates VPN sale and finance income', a
  assert.match(isolation,/!!x\.telegramCloudId \|\| !\//);
 });
 
+test('structured Saronet package receipt without success phrase is accepted', () => {
+ const message = [
+  '📦 بسته: اشتـراک 1 مـاهـه (30 روز)',
+  '👤 نام کاربری: saronet179727613665',
+  '🔐 رمز عبور: [redacted]',
+  '📱 پلتفرم: اندروید'
+ ].join('\\n');
+ const order = parseMessage(message);
+ assert.equal(order.vpnSale,true);
+ assert.equal(order.amount,200000);
+ assert.deepEqual(order.usernames,['saronet179727613665']);
+ assert.equal(order.platform,'اندروید');
+ assert.doesNotMatch(order.description,/saronet|redacted/i);
+});
+
 test('Saronet renewal notices with emoji usernames never parse username digits as VPN costs', () => {
  const message = [
   'اشتراک با موفقیت تمدید شد!',
