@@ -266,3 +266,10 @@ test('TGJU quotes are used for USD and 18k gold, with rial-to-toman conversion a
  assert.doesNotMatch(html, /render\(\);pxAuto\(\)/);
  assert.match(sw, /hesabino-v103-tgju-debt-coworker-nav/);
 });
+
+test('routine site pushes do not create an APK before user approval', async () => {
+ const workflow = await read('.github/workflows/build.yml');
+ assert.match(workflow, /Build debug APK\n\s+if: github\.event_name == 'workflow_dispatch' \|\| startsWith\(github\.ref, 'refs\/tags\/v'\)/);
+ assert.match(workflow, /Upload debug APK\n\s+if: github\.event_name == 'workflow_dispatch' \|\| startsWith\(github\.ref, 'refs\/tags\/v'\)/);
+ assert.match(workflow, /Build release APK \+ AAB \(signed\)\n\s+if: steps\.sign\.outputs\.has_sign == 'true' && startsWith\(github\.ref, 'refs\/tags\/v'\)/);
+});
