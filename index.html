@@ -653,6 +653,7 @@ const ex=sum('exp',cur);if(S.bud&&ex>=S.bud*.8)A.push({c:'var(--or)',t:ex>=S.bud
 if(!S.tx.some(x=>x.d===t&&(x.k==='inc'||x.k==='exp')))A.push({c:'var(--pr)',t:'امروز هنوز درآمد یا خرجی ثبت نکرده‌اید',s:'حساب روزانه را کامل کنید',b:'حساب روزانه',at:'data-v="day"'});
 if(S.tx.length>3&&(!S.lb||Date.now()-S.lb>6048e5))A.push({c:'var(--pr)',t:'پشتیبان‌گیری لازم است',s:S.lb?'بیش از یک هفته از آخرین پشتیبان گذشته':'هنوز پشتیبان نگرفته‌اید',b:'پشتیبان',at:'data-v="bkp"'});
 CK().filter(x=>x.st==='open'&&x.due<=t3).sort((a,b)=>a.due<b.due?-1:1).forEach(x=>{const d=dlf(x.due);A.push({c:d<0?'var(--rd)':'var(--or)',t:`چک ${x.dir>0?'دریافتی از':'پرداختی به'} ${esc(x.n)} — ${fa(x.a)} تومان`,s:duet(d),b:'چک‌ها',at:'data-v="chq"'})});
+(S.recurring||[]).filter(x=>x.due&&x.due<=t3).sort((a,b)=>a.due<b.due?-1:1).forEach(x=>{const d=dlf(x.due);A.push({c:d<0?'var(--rd)':'var(--or)',t:`موعد پرداخت «${esc(x.title)}» — ${fa(x.amount)} تومان`,s:duet(d),b:'یادآورها',at:'data-bt="reminders"'})});
 if(new Date().getHours()>=18&&!CC().some(x=>x.d===t))A.push({c:'var(--pr)',t:'صندوق امروز هنوز بسته نشده',s:'موجودی را بشمارید و ثبت کنید',b:'بستن صندوق',at:'data-v="cash"'});
 return A}
 function bellBtn(){const q=(S.smsq||[]).length,n=alerts().length+q,active=Date.now()-(S.smsAlertAt||0)<3500;return `<button class="ib g ${active?'bell-alert':''}" data-v="bell" aria-label="اعلان‌ها" title="اعلان‌ها" style="position:relative">${ic2('bell','currentColor')}${n?`<span style="position:absolute;top:3px;right:3px;min-width:17px;height:17px;border-radius:9px;background:var(--rd);color:#fff;font-size:10px;line-height:17px;font-weight:700;padding:0 4px">${n.toLocaleString('fa-IR')}</span>`:''}</button>`}
@@ -750,6 +751,7 @@ const dm=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return
 S.tx.filter(x=>x.k==='ins').forEach(x=>{const b=x.t+' — '+fa(x.a)+' تومان',reminderDate=dm(x.d,-1);if(reminderDate===D()&&x.d>D()){out.push({title:'فردا موعد پرداخت قسط است',body:b,schedule:{at:new Date(Date.now()+60000),allowWhileIdle:true}})}else add('قسط فردا سررسید است',b,reminderDate,9,0);add('قسط امروز سررسید است',b,x.d,9,0)});
 S.tx.filter(x=>x.k==='debt'&&dr(x)>0&&x.due).forEach(x=>{const b=x.t+' — '+fa(dr(x))+' تومان',t=x.s<0?'پرداخت بدهی':'دریافت طلب';add(t+' فردا',b,dm(x.due,-1),9,0);add(t+' امروز',b,x.due,9,0)});
 CK().filter(x=>x.st==='open').forEach(x=>{const b=x.n+' — '+fa(x.a)+' تومان',t=x.dir>0?'چک دریافتی':'چک پرداختی';add(t+' فردا سررسید است',b,dm(x.due,-1),9,0);add(t+' امروز سررسید است',b,x.due,9,0)});
+(S.recurring||[]).forEach(x=>{if(!x||!x.due)return;const b=(x.title||'پرداخت برنامه‌ریزی‌شده')+' — '+fa(x.amount)+' تومان';add('فردا موعد پرداخت است',b,dm(x.due,-1),9,0);add('امروز موعد پرداخت است',b,x.due,9,0)});
 out.sort((a,b)=>a.schedule.at-b.schedule.at);const list=out.slice(0,150).map((o,i)=>({id:i+1,...o}));
 list.push({id:900,title:'بستن صندوق',body:'موجودی صندوق را بشمارید و ثبت کنید',schedule:{on:{hour:18,minute:30},allowWhileIdle:true}});
 list.push({id:901,title:'پشتیبان‌گیری',body:'یک نسخه‌ی پشتیبان از حسابینو بگیرید',schedule:{on:{weekday:6,hour:10,minute:0},allowWhileIdle:true}});
