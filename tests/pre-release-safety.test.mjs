@@ -8,7 +8,7 @@ test('premium transaction module is included in web, offline cache, and Android 
   assert.match(html, /premium-transactions\.js/);
   assert.match(html, /data-v="ptx"/);
   assert.match(sw, /premium-transactions\.js/);
-  assert.match(sw, /hesabino-v105-accounting-center/);
+  assert.match(sw, /hesabino-v106-accounting-register-bank-tab/);
   assert.match(html, /premium-livx-dashboard\.js/);
   assert.match(sw, /premium-livx-dashboard\.js/);
   assert.match(workflow, /cp premium-livx-dashboard\.js www\/premium-livx-dashboard\.js/);
@@ -149,7 +149,7 @@ test('Liv X dashboard preserves existing accounts and provides two palettes with
 });
 
 
-test('premium dashboard uses fixed five-item vector navigation and safe horizontal section swipes', async () => {
+test('premium dashboard uses fixed six-item vector navigation and safe horizontal section swipes', async () => {
  const [js, sw] = await Promise.all([read('premium-livx-dashboard.js'), read('sw.js')]);
  assert.match(js, /grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
  assert.match(js, /<svg viewBox="0 0 24 24"/);
@@ -242,7 +242,7 @@ test('dashboard includes deposit bell feedback and TGJU market source', async ()
  assert.match(js, /منبع TGJU/);
 });
 
-test('premium five-tab navigation keeps retained tools in More while debt and coworkers live in Accounting', async () => {
+test('six-tab navigation keeps debt and coworkers in Accounting and gives bank its own tab', async () => {
  const js = await read('premium-livx-dashboard.js');
  assert.match(js, /data-hes-nav="reports"/);
  assert.match(js, /data-hes-nav="savings"/);
