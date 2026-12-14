@@ -4,8 +4,8 @@
 if(typeof S==='undefined'||typeof save!=='function'||typeof open!=='function')return;
 const $=q=>document.querySelector(q),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>Math.round(Number(n)||0).toLocaleString('fa-IR')+' تومان',clone=o=>JSON.parse(JSON.stringify(o));
-const keys=['tx','ba','tf','vc','vp','vs','vx','ck','cc','goals','archives','audit','budgets'];
-const ensure=()=>{S.tx=Array.isArray(S.tx)?S.tx:[];['ba','tf','vc','vp','vs','vx','ck','cc','goals','archives','audit','budgets'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=[]})};
+const keys=['tx','ba','tf','vc','vp','vs','vx','ck','cc','goals','archives','audit','budgets','invoices','recon','recurring'];
+const ensure=()=>{S.tx=Array.isArray(S.tx)?S.tx:[];['ba','tf','vc','vp','vs','vx','ck','cc','goals','archives','audit','budgets','invoices','recon','recurring'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=[]})};
 const today=()=>D(),month=()=>mk(D()),monthLabel=m=>(months().find(x=>x.m===m)||{}).l||m;
 function radar(){
  ensure();const cur=month(),all=S.tx.filter(x=>x.k==='exp'),recent=all.filter(x=>mk(x.d)===cur),prevKeys=months().slice(1,4).map(x=>x.m),cats={};
@@ -85,7 +85,7 @@ function voice(){
  const API=window.SpeechRecognition||window.webkitSpeechRecognition;if(!API)return toast('تشخیص گفتار در این مرورگر پشتیبانی نمی‌شود');
  try{const r=new API();r.lang='fa-IR';r.interimResults=false;r.maxAlternatives=1;r.onresult=e=>{if($('#naturaltext'))$('#naturaltext').value=e.results[0][0].transcript};r.onerror=()=>toast('تشخیص صدا انجام نشد');r.start()}catch(_){toast('فعال‌سازی میکروفون ممکن نشد')}
 }
-const syncKeys=['tx','ba','tf','vc','vp','vs','vx','ck','cc','goals','archives','audit'];
+const syncKeys=['tx','ba','tf','vc','vp','vs','vx','ck','cc','goals','archives','audit','invoices','recon','recurring'];
 function b64(bytes){let s='';bytes.forEach(x=>s+=String.fromCharCode(x));return btoa(s)}
 function un64(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
 async function derive(pass,salt){const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:310000,hash:'SHA-256'},key,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
