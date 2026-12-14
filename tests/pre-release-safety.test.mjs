@@ -240,3 +240,28 @@ test('dashboard includes deposit bell feedback and market API with source timest
  assert.match(js, /d\.freshness/);
  assert.match(js, /pricePerGram/);
 });
+
+test('premium five-tab navigation exposes debt, coworker, and all retained finance tools', async () => {
+ const js = await read('premium-livx-dashboard.js');
+ assert.match(js, /data-hes-nav="reports"/);
+ assert.match(js, /data-hes-nav="savings"/);
+ assert.match(js, /data-hes-nav="more"/);
+ assert.match(js, /action:'debt'.*label:'طلب و بدهی'/);
+ assert.match(js, /action:'coworkers'.*label:'همکاران'/);
+ assert.match(js, /if\(k==='debt'\).*debtSheet\(\)/);
+ assert.match(js, /if\(k==='coworkers'\).*colSheet\(\)/);
+ assert.match(js, /action:'backup'.*پشتیبان‌گیری و بازیابی/);
+});
+test('TGJU quotes are used for USD and 18k gold, with rial-to-toman conversion and freshness labels', async () => {
+ const [js, html, sw] = await Promise.all([read('premium-livx-dashboard.js'), read('index.html'), read('sw.js')]);
+ assert.match(js, /https:\/\/api\.tgju\.org\/v1\/items\//);
+ assert.match(js, /price_dollar_rl/);
+ assert.match(js, /geram18/);
+ assert.match(js, /rial\/10/);
+ assert.match(js, /منبع TGJU/);
+ assert.match(js, /60000/);
+ assert.doesNotMatch(js, /persiantoolbox\.ir/);
+ assert.match(html, /window\.refreshHesMarket\(\)/);
+ assert.doesNotMatch(html, /render\(\);pxAuto\(\)/);
+ assert.match(sw, /hesabino-v103-tgju-debt-coworker-nav/);
+});
