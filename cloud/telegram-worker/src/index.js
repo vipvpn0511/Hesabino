@@ -25,7 +25,25 @@ function amountOf(s){
     if(m[3]==="ریال")n=Math.round(n/10);n=Math.round(n);if(Number.isFinite(n)&&n>0&&n<=5e12)return n;
   }return 0;
 }
+function parseSubscription(text){
+  const raw=String(text||"");
+  const s=norm(raw);
+  if(!/(تونلینو|tunnelino|saronet|سارونت|اشتراک|vpn|وی\s*پی\s*ان|فیلترشکن)/i.test(s))return null;
+  const usernames=[...raw.matchAll(/(?:نام\s*کاربری|اکانت)\s*:\s*`?([a-zA-Z0-9_.-]{4,64})/gi)].map(m=>m[1]);
+  const unique=[...new Set(usernames)];
+  const success=/(با\s*موفقیت\s*(?:ساخته\s*شد|تمدید\s*شد)|تمدید\s*با\s*موفقیت)/.test(s);
+  if(!success)return {error:"برای ثبت فروش، متن تأیید ساخت یا تمدید سرویس را بفرست."};
+  const service=/تونلینو|tunnelino/i.test(s)?"tunnelino":/saronet|سارونت/i.test(s)?"saronet":"other";
+  const daysMatch=s.match(/(\d{1,3})\s*روز/);
+  const durationDays=daysMatch?Number(daysMatch[1]):30;
+  const platform=/اندروید|android/i.test(s)?"اندروید":/ios|آیفون|iphone/i.test(s)?"آیفون":"نامشخص";
+  const unitPrice=amountOf(s)||200000;
+  const safeDescription="فروش اشتراک "+(service==="tunnelino"?"تونلینو":service==="saronet"?"سارونت":"VPN")+" · "+durationDays+" روز · "+platform;
+  return {kind:"inc",amount:unitPrice*Math.max(1,unique.length),unitPrice,description:safeDescription,vpn:true,vpnSale:true,service,durationDays,platform,usernames:unique,created_at:now()};
+}
 function parseMessage(text){
+  const subscription=parseSubscription(text);
+  if(subscription)return subscription;
   const s=norm(text);
   if(/انتقال|کارت\s*به\s*کارت|جابجایی|حواله|پایا|ساتنا/.test(s))return {error:"انتقال وجه خودکار ثبت نمی‌شود."};
   const inc=/(درآمد|واریز|دریافت|گرفتم|فروختم|فروش|رسید|بستانکار|وصول)/.test(s);
@@ -33,7 +51,8 @@ function parseMessage(text){
   if(inc===exp)return {error:"نوع تراکنش مشخص نیست؛ پیام را با درآمد یا هزینه شروع کن."};
   const amount=amountOf(s);if(!amount)return {error:"مبلغ پیدا نشد. نمونه: درآمد ۵۰۰۰۰۰ تومان بابت تعمیر گوشی"};
   const vpn=/(vpn|وی\s*پی\s*ان|فیلترشکن|اشتراک)/i.test(s);
-  return {kind:inc?"inc":"exp",amount,description:String(text).slice(0,160),vpn,created_at:now()};
+  const description=String(text).replace(/(?:رمز\s*عبور|پسورد|password)\s*:\s*[^\n]+/gi,"").replace(/https?:\/\/\S+/gi,"[لینک ورود حذف شد]").slice(0,160);
+  return {kind:inc?"inc":"exp",amount,description,vpn,created_at:now()};
 }
 const keyboard={keyboard:[[{text:"➕ ثبت درآمد"},{text:"➖ ثبت هزینه"}],[{text:"📊 گزارش روزانه"},{text:"❔ راهنما"}]],resize_keyboard:true};
 async function welcome(env,chat){
@@ -91,8 +110,8 @@ async function onUpdate(req,env){
   await setting(env.DB,"mode","");
   const uuid=crypto.randomUUID();p.id=uuid;p.chat_id=chat;p.source_update_id=id;
   await env.DB.prepare("INSERT INTO pending(id,source_update_id,payload,status,created_at) VALUES(?,?,?,'pending',?)").bind(uuid,id,JSON.stringify(p),now()).run();
-  const label=p.kind==="inc"?"درآمد":"هزینه";
-  await tg(env,"sendMessage",{chat_id:chat,text:"🧾 پیش‌نمایش ثبت\n\nنوع: "+label+"\nمبلغ: "+fa(p.amount)+" تومان\nشرح: "+p.description+"\nمحل ثبت: "+(p.vpn?"پنل مستقل VPN":"حسابینو") +"\n\nتأیید می‌کنی؟",reply_markup:{inline_keyboard:[[{text:"✅ تأیید و ثبت",callback_data:"txn:approve:"+uuid},{text:"لغو",callback_data:"txn:cancel:"+uuid}]]}});
+  const label=p.vpnSale?"فروش اشتراک VPN":p.kind==="inc"?"درآمد":"هزینه";
+  await tg(env,"sendMessage",{chat_id:chat,text:"🧾 پیش‌نمایش ثبت\n\nنوع: "+label+"\nمبلغ: "+fa(p.amount)+" تومان\nشرح: "+p.description+"\nمحل ثبت: "+(p.vpn?"پنل مستقل VPN":"حسابینو") +(p.vpnSale?"\nسرویس: "+(p.service==="tunnelino"?"تونلینو":p.service==="saronet"?"سارونت":"VPN")+"\nمدت: "+p.durationDays+" روز\nپلتفرم: "+p.platform+"\nتعداد اکانت: "+Math.max(1,(p.usernames||[]).length):"")+"\n\nتأیید می‌کنی؟",reply_markup:{inline_keyboard:[[{text:"✅ تأیید و ثبت",callback_data:"txn:approve:"+uuid},{text:"لغو",callback_data:"txn:cancel:"+uuid}]]}});
   return new Response("ok");
 }
 async function authorized(req,env){
@@ -149,3 +168,4 @@ export default {
   },
   async scheduled(event,env,ctx){ctx.waitUntil(scheduled(env))}
 };
+export { parseMessage, parseSubscription };
