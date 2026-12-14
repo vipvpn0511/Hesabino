@@ -84,8 +84,8 @@ document.addEventListener('click',function(e){
  const b=e.target.closest('[data-ptx]');if(!b)return;
  const action=b.dataset.ptx,id=b.dataset.id;
  if(action==='home'){e.preventDefault();home();return}
- if(action==='add-inc'||action==='add-exp'){e.preventDefault();if(typeof addSheet==='function')addSheet(action==='add-inc'?'inc':'exp');return}
- if(action==='edit'){e.preventDefault();const x=(S.tx||[]).find(z=>String(z.id)===String(id));if(x&&typeof addSheet==='function')addSheet(x.k,x);return}
+ if(action==='add-inc'||action==='add-exp'){e.preventDefault();const q=document.createElement('button');q.type='button';q.hidden=true;q.dataset.a='add';q.dataset.k=action==='add-inc'?'inc':'exp';document.body.appendChild(q);q.click();q.remove();return}
+ if(action==='edit'){e.preventDefault();const q=document.createElement('button');q.type='button';q.hidden=true;q.dataset.a='edit';q.dataset.i=id;document.body.appendChild(q);q.click();q.remove();return}
  if(action==='delete'){
   e.preventDefault();if(!confirm('این تراکنش برای همیشه حذف شود؟'))return;
   const before=(S.tx||[]).length;S.tx=S.tx.filter(x=>String(x.id)!==String(id));

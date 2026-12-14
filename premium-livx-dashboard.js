@@ -78,7 +78,7 @@ html[data-palette="gold"] .hes-ai .spark{background:rgba(229,189,85,.14)!importa
 
 .hes-chart{margin-top:0!important;border-radius:19px!important}
 .hes-bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:0 10px calc(10px + env(safe-area-inset-bottom,0px));pointer-events:none}
-.hes-bottom-nav .hes-nav-track{pointer-events:auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;overflow:visible;width:min(100%,560px);margin:auto;padding:7px;border-radius:24px;background:color-mix(in srgb,var(--g) 94%,transparent);border:1px solid var(--gl);box-shadow:0 14px 38px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.10);backdrop-filter:blur(20px) saturate(1.35);-webkit-backdrop-filter:blur(20px) saturate(1.35)}
+.hes-bottom-nav .hes-nav-track{pointer-events:auto;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;overflow:visible;width:min(100%,560px);margin:auto;padding:7px;border-radius:24px;background:color-mix(in srgb,var(--g) 94%,transparent);border:1px solid var(--gl);box-shadow:0 14px 38px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.10);backdrop-filter:blur(20px) saturate(1.35);-webkit-backdrop-filter:blur(20px) saturate(1.35)}
 .hes-bottom-nav button{min-width:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 2px 7px;border-radius:17px;color:var(--mu);font:700 10px Vazirmatn,Tahoma,sans-serif;white-space:nowrap;position:relative}
 .hes-bottom-nav button .nicon{width:26px;height:26px;display:grid;place-items:center;line-height:1;margin-bottom:0}
 .hes-bottom-nav button .nicon svg{width:22px;height:22px;display:block;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -218,6 +218,7 @@ function drawNav(){
  '<button data-hes-nav="accounting">'+icon('<path d="M7 3h8l4 4v14H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v5h5M9 13h7M9 17h7"/>')+'تراکنش‌ها</button>'+
  '<button data-hes-nav="reports">'+icon('<path d="M5 20V10M12 20V4M19 20v-7"/>')+'گزارش‌ها</button>'+
  '<button data-hes-nav="savings">'+icon('<path d="M4 8h16v11H4z"/><path d="M7 8V5h10v3M12 11v5m-2-2 2 2 2-2"/>')+'پس‌انداز</button>'+
+ '<button data-hes-nav="bank">'+icon('<path d="m3 9 9-5 9 5M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/>')+'بانک</button>'+
  '<button data-hes-nav="more">'+icon('<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>')+'بیشتر</button></div>';document.body.appendChild(nav)}
  nav.querySelectorAll('[data-hes-nav]').forEach(b=>b.classList.toggle('active',b.dataset.hesNav===active));
 }
@@ -225,7 +226,7 @@ function goHome(){active='home';drawNav();render()}
 
 /* Stable horizontal swipe between primary sections; vertical scrolling remains native. */
 let swipeStart=null;
-const navOrder=['home','accounting','reports','savings','more'];
+const navOrder=['home','accounting','reports','savings','bank','more'];
 document.addEventListener('touchstart',e=>{
  if(e.touches.length!==1||$('#sh')?.classList.contains('o')){swipeStart=null;return}
  const t=e.target;
@@ -262,6 +263,8 @@ function openBankSection(key){
 }
 
 
+
+function hesLegacyAction(action,key,id){const b=document.createElement('button');b.type='button';b.hidden=true;b.dataset.a=action;if(key)b.dataset.k=key;if(id)b.dataset.i=id;document.body.appendChild(b);b.click();b.remove();}
 function accountingHub(){
  const tx=Array.isArray(S.tx)?S.tx:[];
  const inc=tx.filter(x=>x.k==='inc'&&x.d===D()).reduce((n,x)=>n+(Number(x.a)||0),0);
@@ -340,6 +343,7 @@ function route(name){
  active=name;drawNav();
  if(name==='home'){goHome();return}
  if(name==='accounting'){accountingHub();return}
+ if(name==='bank'){openBankSection('accounts');return}
  if(name==='reports'){if(typeof repSheet==='function')repSheet();return}
  if(name==='savings'){if(typeof listSheet==='function')listSheet('sav');return}
  if(name==='more'){moreHub();return}
@@ -353,15 +357,15 @@ document.addEventListener('click',e=>{
  if(k==='ledger'){if(typeof window.HesabinoTransactions!=='undefined')window.HesabinoTransactions.open();else if(typeof listSheet==='function')listSheet('all');return}
  if(k==='bank-ledger'){bankLedgerSheet();return}
  if(k==='due'){dueSheet();return}
- if(k==='add-income'){if(typeof addSheet==='function')addSheet('inc');return}
- if(k==='add-expense'){if(typeof addSheet==='function')addSheet('exp');return}
+ if(k==='add-income'){hesLegacyAction('add','inc');return}
+ if(k==='add-expense'){hesLegacyAction('add','exp');return}
  if(k==='export-csv'){exportFinanceCsv();return}
  if(k==='print-pdf'){printFinanceReport();return}
  if(k==='installments'){if(typeof listSheet==='function')listSheet('ins');return}
  if(k==='backup'){if(typeof window.hesabinoOpenBackup==='function')window.hesabinoOpenBackup();else if(typeof window.backupOnlyHTML==='function'){const sh=$('#sh'),ov=$('#ov');sh.innerHTML='<h2>پشتیبان‌گیری و بازیابی</h2>'+window.backupOnlyHTML();sh.classList.add('o');ov.classList.add('o')}return}
  if(k==='privacy'){if(typeof setSheet==='function')setSheet();return}
- if(k==='debt'){if(typeof debtSheet==='function')debtSheet();return}
- if(k==='coworkers'){if(typeof colSheet==='function')colSheet();return}
+ if(k==='debt'){hesLegacyAction('list','debt');return}
+ if(k==='coworkers'){hesLegacyAction('list','col');return}
  if(k==='savings'){if(typeof listSheet==='function')listSheet('sav');return}
  if(k==='reports'){if(typeof repSheet==='function')repSheet();return}
  if(k==='market'){refreshHesMarket().then(()=>{if(typeof pxSheet==='function')pxSheet()});return}
