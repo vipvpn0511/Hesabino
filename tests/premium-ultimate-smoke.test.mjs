@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { parseMessage } from '../cloud/telegram-worker/src/index.js';
 import { readFile } from 'node:fs/promises';
 
 const read = (path) => readFile(new URL('../' + path, import.meta.url), 'utf8');
@@ -67,4 +68,31 @@ test('Telegram VPN subscription approval creates VPN sale and finance income', a
  assert.match(bridge,/p\.vpnSale\?/);
  const isolation = await read('vpn-isolation.js');
  assert.match(isolation,/!!x\.telegramCloudId \|\| !\//);
+});
+
+test('forwarded Tunnelino create and renewal notices create one safe priced order per account', () => {
+ const message = `تونلینو | سرویس کاهش پینگ:
+✅ اکانت شما با موفقیت ساخته شد!
+📦 بسته: یک ماهه
+⌛️ اعتبار از اولین اتصال شروع می‌شه
+👤 نام کاربری:
+```
+tunnelino1464571
+```
+🔑 رمز عبور:
+```
+18304
+```
+🌐 https://deep.tunnelino.com/?username=tunnelino1464571&password=18304
+✅ تمدید با موفقیت انجام شد!
+👤 اکانت: tunnelino2195657
+🔐 بسته: یک ماهه
+📆 مدت اعتبار: 30 روز`;
+ const order = parseMessage(message);
+ assert.equal(order.vpnSale,true);
+ assert.equal(order.service,'tunnelino');
+ assert.equal(order.unitPrice,200000);
+ assert.equal(order.amount,400000);
+ assert.deepEqual(order.usernames,['tunnelino1464571','tunnelino2195657']);
+ assert.doesNotMatch(order.description,/18304|password|deep\.tunnelino/);
 });
