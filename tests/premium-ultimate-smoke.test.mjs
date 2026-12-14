@@ -126,9 +126,7 @@ test('forwarded Tunnelino create and renewal notices create one safe priced orde
 });
 
 test('business tools module is loaded and cached offline', async () => {
- const html = await read('index.html');
- const sw = await read('sw.js');
- const module = await read('premium-business-tools.js');
+ const [html, sw, module, intelligence] = await Promise.all([read('index.html'), read('sw.js'), read('premium-business-tools.js'), read('finance-intelligence.js')]);
  assert.ok(html.includes('premium-business-tools.js'));
  assert.ok(sw.includes('premium-business-tools.js'));
  for (const marker of ['سود واقعی مغازه و VPN','مغایرت‌گیری بانکی','فاکتور و رسید مشتری','یادآور پرداخت‌های تکراری']) assert.ok(module.includes(marker), marker);
