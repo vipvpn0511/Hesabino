@@ -242,13 +242,14 @@ test('dashboard includes deposit bell feedback and TGJU market source', async ()
  assert.match(js, /منبع TGJU/);
 });
 
-test('premium five-tab navigation exposes debt, coworker, and all retained finance tools', async () => {
+test('premium five-tab navigation keeps retained tools in More while debt and coworkers live in Accounting', async () => {
  const js = await read('premium-livx-dashboard.js');
  assert.match(js, /data-hes-nav="reports"/);
  assert.match(js, /data-hes-nav="savings"/);
  assert.match(js, /data-hes-nav="more"/);
- assert.match(js, /action:'debt'.*label:'طلب و بدهی'/);
- assert.match(js, /action:'coworkers'.*label:'همکاران'/);
+ const accounting=js.slice(js.indexOf('function accountingHub(){'),js.indexOf('function bankLedgerSheet(){'));
+ assert.match(accounting, /\['debt','⚖️','طلب و بدهی‌ها'/);
+ assert.match(accounting, /\['coworkers','🤝','همکاران'/);
  assert.match(js, /if\(k==='debt'\).*debtSheet\(\)/);
  assert.match(js, /if\(k==='coworkers'\).*colSheet\(\)/);
  assert.match(js, /action:'backup'.*پشتیبان‌گیری و بازیابی/);
