@@ -84,7 +84,7 @@ test('forwarded Tunnelino create and renewal notices create one safe priced orde
   'اکانت: tunnelino2195657',
   'بسته: یک ماهه',
   'مدت اعتبار: 30 روز'
- ].join('\\n');
+ ].join('\n');
  const order = parseMessage(message);
  assert.equal(order.vpnSale,true);
  assert.equal(order.service,'tunnelino');
