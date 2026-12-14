@@ -37,7 +37,8 @@ function parseSubscription(text){
   const daysMatch=s.match(/(\d{1,3})\s*روز/);
   const durationDays=daysMatch?Number(daysMatch[1]):30;
   const platform=/اندروید|android/i.test(s)?"اندروید":/ios|آیفون|iphone/i.test(s)?"آیفون":"نامشخص";
-  const moneyMatch=s.match(/\\d[\\d,٬.]*\\s*(?:تومان|تومن|ریال)/);\n  const unitPrice=moneyMatch?amountOf(moneyMatch[0]):200000;
+  const moneyMatch=s.match(/\d[\d,٬.]*\s*(?:تومان|تومن|ریال)/);
+  const unitPrice=moneyMatch?amountOf(moneyMatch[0]):200000;
   const safeDescription="فروش اشتراک "+(service==="tunnelino"?"تونلینو":service==="saronet"?"سارونت":"VPN")+" · "+durationDays+" روز · "+platform;
   return {kind:"inc",amount:unitPrice*Math.max(1,unique.length),unitPrice,description:safeDescription,vpn:true,vpnSale:true,service,durationDays,platform,usernames:unique,created_at:now()};
 }
