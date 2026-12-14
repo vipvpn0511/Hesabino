@@ -300,8 +300,9 @@ function bankLedgerSheet(){
  open('<div class="hes-bank-ledger"><h2>ریز تراکنش‌های بانکی</h2><p style="color:var(--mu);font-size:11px">تراکنش‌های متصل به حساب بانکی و انتقال‌های داخلی · جدیدترین اول</p><div class="hes-accounting-list">'+html+'</div><button class="btn" style="margin-top:12px" data-hes-action="bank">مدیریت حساب‌ها و چک‌ها</button></div>');
 }
 function dueSheet(){
- const today=D(),items=(S.tx||[]).filter(x=>(x.k==='debt'||x.k==='ins')&&x.due&&x.due<=D(30)).sort((a,b)=>String(a.due).localeCompare(String(b.due)));
- const html=items.length?items.map(x=>'<div class="hes-bank-ledger-row"><b>'+esc(x.t||'بدون عنوان')+' · '+esc(x.k==='ins'?'قسط':'طلب و بدهی')+'</b><strong>'+money(x.a)+' تومان</strong><small>سررسید: '+esc(typeof jf==='function'?jf(x.due):x.due)+'</small><small style="color:'+(x.due<today?'var(--rd)':'var(--mu)')+'">'+(x.due<today?'سررسید گذشته':x.due===today?'سررسید امروز':'سررسید پیش‌رو')+'</small></div>').join(''):'<div class="empty">تا ۳۰ روز آینده سررسید ثبت‌شده‌ای وجود ندارد.</div>';
+ const today=D(),limit=D(30);
+ const items=(S.tx||[]).filter(x=>{const due=x.k==='ins'?x.d:x.k==='debt'?x.due:'';return (x.k==='debt'||x.k==='ins')&&due&&due<=limit&&((x.k==='ins')||!x.paid||Number(x.paid)<Number(x.a));}).map(x=>({...x,hesDue:x.k==='ins'?x.d:x.due})).sort((a,b)=>String(a.hesDue).localeCompare(String(b.hesDue)));
+ const html=items.length?items.map(x=>'<div class="hes-bank-ledger-row"><b>'+esc(x.t||'بدون عنوان')+' · '+esc(x.k==='ins'?'قسط':'طلب و بدهی')+'</b><strong>'+money(x.k==='debt'&&typeof dr==='function'?dr(x):x.a)+' تومان</strong><small>سررسید: '+esc(typeof jf==='function'?jf(x.hesDue):x.hesDue)+'</small><small style="color:'+(x.hesDue<today?'var(--rd)':'var(--mu)')+'">'+(x.hesDue<today?'سررسید گذشته':x.hesDue===today?'سررسید امروز':'سررسید پیش‌رو')+'</small></div>').join(''):'<div class="empty">تا ۳۰ روز آینده سررسید ثبت‌شده‌ای وجود ندارد.</div>';
  open('<h2>سررسید و یادآوری‌ها</h2><div class="hes-accounting-list">'+html+'</div><button class="btn" style="margin-top:12px" data-hes-action="debt">مدیریت طلب و بدهی</button><button class="btn" style="margin-top:8px;background:var(--pr)" data-hes-action="installments">مدیریت اقساط</button>');
 }
 function exportFinanceCsv(){
