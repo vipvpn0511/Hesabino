@@ -144,7 +144,7 @@ test('Liv X dashboard preserves existing accounts and provides two palettes with
   assert.match(js, /sum\('inc'/);
   assert.match(js, /sum\('exp'/);
   assert.match(js, /hes-bottom-nav/);
-  assert.match(js, /data-hes-nav="bank"/);
+  assert.match(js, /data-hes-nav="reports"/);
   assert.match(js, /data-hes-nav="accounting"/);
 });
 
@@ -201,7 +201,7 @@ test('home dashboard uses refined personal/shop cards and premium financial char
 
 test('primary navigation opens the accounting ledger directly and security shortcuts invoke real screens', async () => {
  const [js, html] = await Promise.all([read('premium-livx-dashboard.js'), read('index.html')]);
- assert.match(js, /if\(k==='safe'\).*window\.hesSafeOpen/s);
+ assert.match(js, /if\(k==='vault'\).*window\.hesSafeOpen/s);
  assert.match(js, /if\(k==='backup'\).*backupOnlyHTML/s);
  assert.match(js, /window\.HesabinoTransactions\.open\(\)/);
  assert.match(html, /window\.hesSafeOpen=\(\)=>/);
