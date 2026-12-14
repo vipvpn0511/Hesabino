@@ -273,3 +273,13 @@ test('routine site pushes do not create an APK before user approval', async () =
  assert.match(workflow, /Upload debug APK\n\s+if: github\.event_name == 'workflow_dispatch' \|\| startsWith\(github\.ref, 'refs\/tags\/v'\)/);
  assert.match(workflow, /Build release APK \+ AAB \(signed\)\n\s+if: steps\.sign\.outputs\.has_sign == 'true' && startsWith\(github\.ref, 'refs\/tags\/v'\)/);
 });
+
+test('TGJU timestamps remain numeric for date formatting while human-readable update text is shown', async () => {
+ const [js, html, sw] = await Promise.all([read('premium-livx-dashboard.js'), read('index.html'), read('sw.js')]);
+ assert.match(js, /S\.px\.t=stamp/);
+ assert.match(js, /S\.px\.updated=date/);
+ assert.match(js, /new Date\(p\.t\)\.toLocaleString/);
+ assert.match(html, /منبع: TGJU؛ زمان دریافت/);
+ assert.match(html, /g\?\{g18:g,gold:g\}/);
+ assert.match(sw, /hesabino-v104-tgju-timestamp/);
+});
