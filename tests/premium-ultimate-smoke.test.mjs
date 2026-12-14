@@ -49,3 +49,22 @@ test('financial enhancement modules fail closed when core app globals are absent
   assert.match(upgrades, /typeof S==='undefined'\|\|typeof save!=='function'/);
   assert.match(intelligence, /typeof S==='undefined'\|\|typeof save!=='function'/);
 });
+
+test('Telegram subscription sales are parsed safely and exclude credentials', async () => {
+ const worker = await read('cloud/telegram-worker/src/index.js');
+ assert.match(worker,/function parseSubscription\(text\)/);
+ assert.match(worker,/const unitPrice=amountOf\(s\)\|\|200000/);
+ assert.match(worker,/password\)\\s\*:/i);
+ assert.match(worker,/usernames:unique/);
+ assert.match(worker,/محل ثبت: .*پنل فروش VPN و درآمد حسابینو/s);
+});
+test('Telegram VPN subscription approval creates VPN sale and finance income', async () => {
+ const bridge = await read('telegram-ledger.js');
+ assert.match(bridge,/if\(p\.vpnSale&&kind==='inc'\)/);
+ assert.match(bridge,/S\.vs\.push\(/);
+ assert.match(bridge,/فروش VPN:/);
+ assert.match(bridge,/telegramCloudId=id\+': '\+index|telegramCloudId=id\+': '\+index/);
+ assert.match(bridge,/p\.vpnSale\?/);
+ const isolation = await read('vpn-isolation.js');
+ assert.match(isolation,/!!x\.telegramCloudId \|\| !\//);
+});
