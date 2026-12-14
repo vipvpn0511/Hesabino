@@ -25,9 +25,23 @@ function amountOf(s){
     if(m[3]==="ریال")n=Math.round(n/10);n=Math.round(n);if(Number.isFinite(n)&&n>0&&n<=5e12)return n;
   }return 0;
 }
+function parseSubscriptionSale(s,original){
+  if(!/اشتراک/.test(s)||!/قیمت فروش|مبلغ فروش/.test(s))return null;
+  const price=/(?:قیمت فروش|مبلغ فروش)\s*[:：]?\s*(\d[\d,٬.]*)\s*(هزار)?/i.exec(s);
+  if(!price)return {error:"قیمت فروش اشتراک مشخص نیست. نمونه: قیمت فروش ۲۰۰ هزار تومان"};
+  const raw=Number(price[1].replace(/[,.٬]/g,""));
+  const amount=Math.round(raw*(price[2]||raw<=999?1000:1));
+  if(!Number.isFinite(amount)||amount<=0||amount>5e12)return {error:"مبلغ فروش اشتراک معتبر نیست."};
+  const duration=/(\d+)\s*ماهه?/.exec(s);
+  const days=/(\d+)\s*روز/.exec(s);
+  const platform=/(اندروید|ios|آیفون|ویندوز)/i.exec(s);
+  const product="فروش اشتراک"+(duration?" "+duration[1]+" ماهه":"")+(days?" ("+days[1]+" روز)":"")+(platform?" - "+platform[1]:"");
+  return {kind:"inc",amount,description:product,vpn:false,subscriptionSale:true,created_at:now()};
+}
 function parseMessage(text){
   const s=norm(text);
   if(/انتقال|کارت\s*به\s*کارت|جابجایی|حواله|پایا|ساتنا/.test(s))return {error:"انتقال وجه خودکار ثبت نمی‌شود."};
+  const sale=parseSubscriptionSale(s,text);if(sale)return sale;
   const inc=/(درآمد|واریز|دریافت|گرفتم|فروختم|فروش|رسید|بستانکار|وصول)/.test(s);
   const exp=/(هزینه|خرج|پرداخت|خریدم|خرید|برداشت|دادم|پرداختم|کسر شد)/.test(s);
   if(inc===exp)return {error:"نوع تراکنش مشخص نیست؛ پیام را با درآمد یا هزینه شروع کن."};
