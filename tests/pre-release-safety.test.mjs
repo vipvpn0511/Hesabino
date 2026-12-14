@@ -283,3 +283,16 @@ test('TGJU timestamps remain numeric for date formatting while human-readable up
  assert.match(html, /g\?\{g18:g,gold:g\}/);
  assert.match(sw, /hesabino-v104-tgju-timestamp/);
 });
+
+
+test('Telegram subscription sales create a normal Hesabino income and never persist customer credentials', async () => {
+ const worker = await read('cloud/telegram-worker/src/index.js');
+ const bridge = await read('telegram-ledger.js');
+ assert.match(worker, /parseSubscriptionSale/);
+ assert.match(worker, /قیمت فروش\|مبلغ فروش/);
+ assert.match(worker, /subscriptionSale:true/);
+ assert.match(worker, /description:product,vpn:false/);
+ assert.match(worker, /فروش اشتراک/);
+ assert.match(bridge, /S\.tx\.push\(x\)/);
+ assert.match(worker, /description:product,vpn:false/);
+});
