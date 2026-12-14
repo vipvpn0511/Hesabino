@@ -98,6 +98,6 @@ test('all primary accounting save actions are pinned visibly below the sheet tit
  const html = await read('index.html');
  assert.match(html,/function open\(h\)[\s\S]*button\[data-a="save"\][\s\S]*button\[data-v="dsave"\][\s\S]*classList\.add\('hes-pinned-save'\)[\s\S]*heading\.after\(pinned\)/);
  assert.match(html,/#sh \.hes-pinned-save\{[\s\S]*display:block/);
- assert.match(html,/button class="btn"[^>]*data-a="save" data-k="col"/);
+ assert.match(html,/function addSheet\(k,x\)[\s\S]*data-a="save" data-k="\$\{k\}"/);
  assert.match(html,/data-v="dsave"/);
 });
