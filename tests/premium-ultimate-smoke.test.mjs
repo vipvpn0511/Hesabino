@@ -77,7 +77,7 @@ test('structured Saronet package receipt without success phrase is accepted', ()
   '👤 نام کاربری: saronet179727613665',
   '🔐 رمز عبور: [redacted]',
   '📱 پلتفرم: اندروید'
- ].join('\\n');
+ ].join('\n');
  const order = parseMessage(message);
  assert.equal(order.vpnSale,true);
  assert.equal(order.amount,200000);
