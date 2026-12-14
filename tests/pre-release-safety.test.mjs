@@ -8,7 +8,7 @@ test('premium transaction module is included in web, offline cache, and Android 
   assert.match(html, /premium-transactions\.js/);
   assert.match(html, /data-v="ptx"/);
   assert.match(sw, /premium-transactions\.js/);
-  assert.match(sw, /hesabino-v103-tgju-debt-coworker-nav/);
+  assert.match(sw, /hesabino-v104-tgju-timestamp/);
   assert.match(html, /premium-livx-dashboard\.js/);
   assert.match(sw, /premium-livx-dashboard\.js/);
   assert.match(workflow, /cp premium-livx-dashboard\.js www\/premium-livx-dashboard\.js/);
@@ -155,7 +155,7 @@ test('premium dashboard uses fixed five-item vector navigation and safe horizont
  assert.match(js, /<svg viewBox="0 0 24 24"/);
  assert.match(js, /Stable horizontal swipe between primary sections/);
  assert.match(js, /Math\.abs\(dy\)>48/);
- assert.match(sw, /hesabino-v103-tgju-debt-coworker-nav/);
+ assert.match(sw, /hesabino-v104-tgju-timestamp/);
 });
 
 
@@ -167,7 +167,7 @@ test('bank tab opens bank accounts, checks and installments inside a single sect
  assert.match(js, /listSheet\('ins'\)/);
  assert.match(js, /chqSheet\(\)/);
  assert.match(js, /prefers-reduced-motion:reduce/);
- assert.match(sw, /hesabino-v103-tgju-debt-coworker-nav/);
+ assert.match(sw, /hesabino-v104-tgju-timestamp/);
 });
 
 test('bank opens as a true full-screen workspace with a working close control', async () => {
@@ -184,7 +184,7 @@ test('accounting ledger uses the available screen width and requires exact time 
  assert.match(html, /برای ثبت دقیق، ساعت و دقیقه و ثانیه را وارد کنید/);
  assert.match(html, /id="ftime" type="time" step="1"/);
  assert.match(js, /toLocaleTimeString\('fa-IR'.*second:'2-digit'/);
- assert.match(sw, /hesabino-v103-tgju-debt-coworker-nav/);
+ assert.match(sw, /hesabino-v104-tgju-timestamp/);
 });
 
 test('home dashboard uses refined personal/shop cards and premium financial charts', async () => {
@@ -195,7 +195,7 @@ test('home dashboard uses refined personal/shop cards and premium financial char
  assert.match(js, /hes-balance-card \.heroSlide \.hero/);
  assert.match(home, /accountPager/);
  assert.match(home, /حساب مغازه/);
- assert.match(sw, /hesabino-v103-tgju-debt-coworker-nav/);
+ assert.match(sw, /hesabino-v104-tgju-timestamp/);
 });
 
 
@@ -264,7 +264,7 @@ test('TGJU quotes are used for USD and 18k gold, with rial-to-toman conversion a
  assert.doesNotMatch(js, /persiantoolbox\.ir/);
  assert.match(html, /window\.refreshHesMarket\(\)/);
  assert.doesNotMatch(html, /render\(\);pxAuto\(\)/);
- assert.match(sw, /hesabino-v103-tgju-debt-coworker-nav/);
+ assert.match(sw, /hesabino-v104-tgju-timestamp/);
 });
 
 test('routine site pushes do not create an APK before user approval', async () => {
@@ -272,4 +272,14 @@ test('routine site pushes do not create an APK before user approval', async () =
  assert.match(workflow, /Build debug APK\n\s+if: github\.event_name == 'workflow_dispatch' \|\| startsWith\(github\.ref, 'refs\/tags\/v'\)/);
  assert.match(workflow, /Upload debug APK\n\s+if: github\.event_name == 'workflow_dispatch' \|\| startsWith\(github\.ref, 'refs\/tags\/v'\)/);
  assert.match(workflow, /Build release APK \+ AAB \(signed\)\n\s+if: steps\.sign\.outputs\.has_sign == 'true' && startsWith\(github\.ref, 'refs\/tags\/v'\)/);
+});
+
+test('TGJU timestamps remain numeric for date formatting while human-readable update text is shown', async () => {
+ const [js, html, sw] = await Promise.all([read('premium-livx-dashboard.js'), read('index.html'), read('sw.js')]);
+ assert.match(js, /S\.px\.t=stamp/);
+ assert.match(js, /S\.px\.updated=date/);
+ assert.match(js, /new Date\(p\.t\)\.toLocaleString/);
+ assert.match(html, /منبع: TGJU؛ زمان دریافت/);
+ assert.match(html, /g\?\{g18:g,gold:g\}/);
+ assert.match(sw, /hesabino-v104-tgju-timestamp/);
 });
