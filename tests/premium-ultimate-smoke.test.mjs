@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseMessage } from '../cloud/telegram-worker/src/index.js';
+const workerSource = await readFile(new URL('../cloud/telegram-worker/src/index.js', import.meta.url), 'utf8');
+const { parseMessage } = await import('data:text/javascript;base64,' + Buffer.from(workerSource).toString('base64'));
 import { readFile } from 'node:fs/promises';
 
 const read = (path) => readFile(new URL('../' + path, import.meta.url), 'utf8');
