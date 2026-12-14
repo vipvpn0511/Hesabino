@@ -190,10 +190,10 @@ function setupHome(){
  const aiMarkup=aiButton?'<section class="hes-ai">'+aiButton.outerHTML+(aiExpanded?aiExpanded.outerHTML:'')+'</section>':'';
  const sumMarkup=sum?sum.outerHTML:'';
  const chartMarkup=incomeExpenseChart();
- const p=S.px||{},goldValue=p.gold||p.g18,usd=p.usd?money(p.usd)+' تومان':'برای دریافت قیمت لمس کنید',gold=goldValue?money(goldValue)+' تومان':'قیمت در دسترس نیست';
+ const p=S.px||{},goldValue=p.gold||p.g18,updated=p.updated||(typeof p.t==='number'?new Date(p.t).toLocaleString('fa-IR'):String(p.t||'')),usd=p.usd?money(p.usd)+' تومان':'برای دریافت قیمت لمس کنید',gold=goldValue?money(goldValue)+' تومان':'قیمت در دسترس نیست';
  app.innerHTML=headMarkup+
  '<section class="hes-balance-card g">'+accountMarkup+'</section>'+
- '<section class="hes-market">'+marketCard('قیمت دلار',usd,p.t?'دریافت '+String(p.t):'نرخ مرجع در انتظار دریافت')+marketCard('قیمت طلا · هر گرم ۱۸ عیار',gold,(p.gold_t||p.t)?'دریافت '+String(p.gold_t||p.t):'نرخ مرجع در انتظار دریافت')+'<div class="hes-market-refresh"><span id="hes-market-status">'+(p.freshness==='stale'?'داده ذخیره‌شده · '+(p.updated||''):(p.updated?'منبع TGJU · '+p.updated:'منبع: TGJU'))+'</span><button type="button" id="hes-market-reload">به‌روزرسانی ↻</button></div></section>'+
+ '<section class="hes-market">'+marketCard('قیمت دلار',usd,updated?'دریافت '+updated:'نرخ مرجع در انتظار دریافت')+marketCard('قیمت طلا · هر گرم ۱۸ عیار',gold,updated?'دریافت '+updated:'نرخ مرجع در انتظار دریافت')+'<div class="hes-market-refresh"><span id="hes-market-status">'+(p.freshness==='stale'?'داده ذخیره‌شده · '+(p.updated||''):(p.updated?'منبع TGJU · '+p.updated:'منبع: TGJU'))+'</span><button type="button" id="hes-market-reload">به‌روزرسانی ↻</button></div></section>'+
  aiMarkup+
  '<div class="hes-report-head"><h3>گزارش درآمد و هزینه</h3><small style="color:var(--mu)">این ماه</small></div>'+
  '<section class="hes-chart">'+sumMarkup+chartMarkup+'</section>';
@@ -340,12 +340,12 @@ async function refreshHesMarket(){
  if(status)status.textContent='در حال دریافت قیمت از TGJU…';if(btn)btn.classList.add('loading');
  try{
   const [usd,gold]=await Promise.all([readTGJU('price_dollar_rl'),readTGJU('geram18')]);
-  const date=marketStamp(),sourceTimes=[usd.time,gold.time].filter(Boolean);
+  const date=marketStamp(),stamp=Date.now(),sourceTimes=[usd.time,gold.time].filter(Boolean);
   S.px=S.px||{};
   S.px.usd=usd.toman;S.px.gold=gold.toman;S.px.g18=gold.toman;
-  S.px.t=date;S.px.gold_t=date;S.px.updated=date;S.px.fetchedAt=Date.now();
+  S.px.t=stamp;S.px.gold_t=stamp;S.px.updated=date;S.px.fetchedAt=stamp;
   S.px.source='TGJU';S.px.sourceTime=sourceTimes.join(' / ');S.px.freshness='live';
-  try{localStorage.setItem('hesabino-market-last',JSON.stringify({usd:S.px.usd,gold:S.px.gold,t:date,fetchedAt:S.px.fetchedAt,source:'TGJU',sourceTime:S.px.sourceTime,freshness:'live'}))}catch(_){}
+  try{localStorage.setItem('hesabino-market-last',JSON.stringify({usd:S.px.usd,gold:S.px.gold,t:stamp,updated:date,fetchedAt:S.px.fetchedAt,source:'TGJU',sourceTime:S.px.sourceTime,freshness:'live'}))}catch(_){}
   if(typeof save==='function')save();setupHome();
   const st=document.querySelector('#hes-market-status');
   if(st)st.textContent='منبع TGJU · '+(S.px.sourceTime?'زمان ثبت: '+S.px.sourceTime+' · ':'')+'آخرین دریافت: '+date;
