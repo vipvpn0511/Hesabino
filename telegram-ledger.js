@@ -28,7 +28,30 @@ function addApproved(p){
  const kind=p.kind==='inc'?'inc':p.kind==='exp'?'exp':'';
  if(!kind)throw new Error('نوع تراکنش ابری نامعتبر است.');
  const date=today(),desc=String(p.description||'ثبت از تلگرام').slice(0,160);
- if(p.vpn){
+ if(p.vpnSale&&kind==='inc'){
+  S.vc=S.vc||[];S.vp=S.vp||[];S.vs=S.vs||[];S.tx=S.tx||[];
+  const names=Array.isArray(p.usernames)&&p.usernames.length?p.usernames:['فروش تلگرامی'];
+  const service=p.service==='tunnelino'||p.service==='saronet'?p.service:'other';
+  const days=Math.max(1,Number(p.durationDays)||30),months=Math.max(1,Math.round(days/30));
+  const unitPrice=Math.max(1,Number(p.unitPrice)||Math.round(amount/names.length));
+  names.forEach((username,index)=>{
+   const customerName=String(username).slice(0,64);
+   let customer=S.vc.find(x=>String(x.n)===customerName);
+   if(!customer){customer={id:Date.now()+index+Math.floor(Math.random()*10000),n:customerName,ph:'',tg:''};S.vc.push(customer);}
+   const planName=(service==='tunnelino'?'تونلینو':service==='saronet'?'سارونت':'VPN')+' · '+days+' روز · '+String(p.platform||'نامشخص');
+   let plan=S.vp.find(x=>x.n===planName&&x.service===service&&Number(x.s)===unitPrice);
+   if(!plan){plan={id:Date.now()+100+index+Math.floor(Math.random()*10000),n:planName,mo:months,s:unitPrice,c:0,service};S.vp.push(plan);}
+   const saleId=Date.now()+200+index+Math.floor(Math.random()*10000);
+   if(!S.vs.some(x=>String(x.telegramCloudId||'')===id&&String(x.cn)===customerName)){
+    const end=typeof endOf==='function'?endOf(date,months):date;
+    S.vs.push({id:saleId,ci:customer.id,cn:customerName,pi:plan.id,pn:planName,service,sale:unitPrice,cost:0,d:date,e:end,paid:unitPrice,telegram:true,telegramCloudId:id,platform:p.platform||'نامشخص',durationDays:days});
+   }
+   if(!S.tx.some(x=>String(x.telegramCloudId||'')===id+':'+index)){
+    const tx=typeof T==='function'?T('inc','فروش VPN: '+customerName+' · '+planName,unitPrice,date):{id:saleId,k:'inc',t:'فروش VPN: '+customerName+' · '+planName,a:unitPrice,d:date};
+    tx.telegram=true;tx.telegramCloudId=id+':'+index;tx.vpnSale=true;S.tx.push(tx);
+   }
+  });
+ }else if(p.vpn){
   if(kind==='inc'){
    S.vs=S.vs||[];S.vs.push({id:Date.now()+Math.floor(Math.random()*10000),ci:null,cn:'ثبت تلگرامی',pi:null,pn:desc,service:'other',sale:amount,cost:0,d:date,e:date,paid:amount,telegram:true,telegramCloudId:id});
   }else{
@@ -43,7 +66,7 @@ function addApproved(p){
  c.cloudDone.push(id);c.cloudDone=c.cloudDone.slice(-500);
  if(save()===false)throw new Error('ذخیره محلی حسابینو ناموفق بود؛ تراکنش ابری تأیید نمی‌شود.');
  let stored;try{stored=JSON.parse(localStorage.getItem('hesabino-v1')||'{}')}catch(_){stored={}}
- const persisted=p.vpn?(kind==='inc'?(stored.vs||[]):(stored.vx||[])).some(x=>String(x.telegramCloudId||'')===id):(stored.tx||[]).some(x=>String(x.telegramCloudId||'')===id);
+ const persisted=p.vpnSale?(stored.vs||[]).some(x=>String(x.telegramCloudId||'')===id)&&(stored.tx||[]).some(x=>String(x.telegramCloudId||'').startsWith(id+':')):p.vpn?(kind==='inc'?(stored.vs||[]):(stored.vx||[])).some(x=>String(x.telegramCloudId||'')===id):(stored.tx||[]).some(x=>String(x.telegramCloudId||'')===id);
  if(!persisted)throw new Error('ثبت تراکنش در حافظه دستگاه تأیید نشد؛ تراکنش ابری در صف باقی می‌ماند.');
  return true;
 }
