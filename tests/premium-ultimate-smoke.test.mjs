@@ -70,6 +70,21 @@ test('Telegram VPN subscription approval creates VPN sale and finance income', a
  assert.match(isolation,/!!x\.telegramCloudId \|\| !\//);
 });
 
+test('Saronet renewal notices with emoji usernames never parse username digits as VPN costs', () => {
+ const message = [
+  'اشتراک با موفقیت تمدید شد!',
+  '👤 saronet179197709884',
+  'مدت فعلی: 31 روز',
+  '📦 اشتراک 1 ماهه · 30 روز',
+  '💵 مبلغ کسر شده: 102,000 تومان'
+ ].join('\n');
+ const order = parseMessage(message);
+ assert.equal(order.vpnSale,true);
+ assert.equal(order.amount,102000);
+ assert.deepEqual(order.usernames,['saronet179197709884']);
+ assert.doesNotMatch(order.description,/179197709884/);
+});
+
 test('forwarded Tunnelino create and renewal notices create one safe priced order per account', () => {
  const message = [
   'تونلینو | سرویس کاهش پینگ:',
