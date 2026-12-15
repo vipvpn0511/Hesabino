@@ -183,7 +183,6 @@ async function onUpdate(req,env){
   }
   let p=parseMessage(text);const mode=await setting(env.DB,"mode");
   if(msg.photo?.length)p.photo_file_id=msg.photo[msg.photo.length-1].file_id;
-  if(msg.photo?.length)p.photo_file_id=msg.photo[msg.photo.length-1].file_id;
   if(limited&&p.kind==="exp"){await tg(env,"sendMessage",{chat_id:chat,text:"⛔ دسترسی ثبت هزینه برای این حساب فعال نیست."});return new Response("ok")}
   if(p.error&&mode&&p.error.includes("نوع تراکنش"))p=parseMessage((mode==="inc"?"درآمد ":"هزینه ")+text);
   if(p.error){await tg(env,"sendMessage",{chat_id:chat,text:"⚠️ "+p.error});return new Response("ok")}
