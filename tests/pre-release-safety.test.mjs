@@ -236,7 +236,7 @@ test('dashboard includes deposit bell feedback and TGJU market source', async ()
  assert.match(js, /hesDepositAlert/);
  assert.match(js, /AudioContext/);
  assert.ok(js.includes("https://hesabino-telegram-cloud.aliboysad2021.workers.dev/market'"));
- assert.match(js, /S\.px\.freshness=stale\?'stale':'live'/);
+ assert.match(js, /S\.px\.freshness=feed\.stale\?'stale':'live'/);
  assert.match(js, /منبع TGJU/);
 });
 
@@ -258,7 +258,8 @@ test('TGJU quotes are used for USD and 18k gold, with rial-to-toman conversion a
  assert.ok(worker.includes('price_dollar_rl'));
  assert.ok(worker.includes('geram18'));
  assert.ok(worker.includes('Math.round(rial/10)'));
- assert.ok(worker.includes('call1.tgju.org/ajax.json'));
+ assert.ok(worker.includes('"call1.tgju.org"'));
+ assert.ok(worker.includes('"/ajax.json?hesabino="'));
  assert.ok(worker.includes('call3.tgju.org'));
  assert.match(js, /منبع TGJU/);
  assert.match(js, /60000/);
