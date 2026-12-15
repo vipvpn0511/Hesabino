@@ -233,7 +233,7 @@ async function publicMarket(req,url){
   hesMarketEdgeCache.set(symbol,{body,at:time});
   return new Response(body,{status:200,headers:{"Content-Type":"application/json; charset=utf-8",...cors,"Cache-Control":"public, max-age=20","X-Hesabino-Price-State":"fresh"}});
  }catch(error){
-  if(cached)return new Response(cached.body,{status:200,headers:{"Content-Type":"application/json; charset=utf-8",...cors,"Cache-Control":"no-store","X-Hesabino-Price-State":"stale"}});
+  if(cached){let staleBody=cached.body;try{const old=JSON.parse(cached.body);staleBody=JSON.stringify({...old,_hesabino:{...(old._hesabino||{}),stale:true}})}catch(_){}return new Response(staleBody,{status:200,headers:{"Content-Type":"application/json; charset=utf-8",...cors,"Cache-Control":"no-store","X-Hesabino-Price-State":"stale"}})}
   return json({error:"قیمت فعلاً از منبع TGJU دریافت نشد.",detail:String(error?.message||error),source:"TGJU"},503);
  }
 }
