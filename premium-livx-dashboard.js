@@ -406,7 +406,7 @@ async function readTGJU(key){
  const tomanValue=priceObj&&priceObj.toman!=null?tgjuNumeric(priceObj.toman):tgjuNumeric(item.price_toman);
  const toman=Math.round(tomanValue>0?tomanValue:rial/10);
  if(!(toman>0))throw new Error('tgju_empty_'+key);
- return {toman,time:String(item.time||item.updated_at||item.updatedAt||payload.updated_at||payload.updatedAt||'')};
+ return {toman,time:String(item.time||item.updated_at||item.updatedAt||payload.updated_at||payload.updatedAt||''),stale:!!payload._hesabino?.stale,fetchedAt:payload._hesabino?.fetchedAt||''};
 }
 function marketStamp(){return new Date().toLocaleString('fa-IR',{dateStyle:'short',timeStyle:'short'})}
 async function refreshHesMarket(){
@@ -415,15 +415,15 @@ async function refreshHesMarket(){
  if(status)status.textContent='در حال دریافت قیمت از TGJU…';if(btn)btn.classList.add('loading');
  try{
   const [usd,gold]=await Promise.all([readTGJU('price_dollar_rl'),readTGJU('geram18')]);
-  const date=marketStamp(),stamp=Date.now(),sourceTimes=[usd.time,gold.time].filter(Boolean);
+  const sourceTimes=[usd.time,gold.time].filter(Boolean),stale=!!(usd.stale||gold.stale),received=Date.now(),sourceStamp=[usd.fetchedAt,gold.fetchedAt].filter(Boolean).map(x=>Date.parse(x)).filter(Number.isFinite),stamp=stale&&sourceStamp.length?Math.min(...sourceStamp):received,date=new Date(stamp).toLocaleString('fa-IR',{dateStyle:'short',timeStyle:'short'});
   S.px=S.px||{};
   S.px.usd=usd.toman;S.px.gold=gold.toman;S.px.g18=gold.toman;
   S.px.t=stamp;S.px.gold_t=stamp;S.px.updated=date;S.px.fetchedAt=stamp;
-  S.px.source='TGJU';S.px.sourceTime=sourceTimes.join(' / ');S.px.freshness='live';
+  S.px.source='TGJU';S.px.sourceTime=sourceTimes.join(' / ');S.px.freshness=stale?'stale':'live';
   try{localStorage.setItem('hesabino-market-last',JSON.stringify({usd:S.px.usd,gold:S.px.gold,t:stamp,updated:date,fetchedAt:S.px.fetchedAt,source:'TGJU',sourceTime:S.px.sourceTime,freshness:'live'}))}catch(_){}
   if(typeof save==='function')save();setupHome();
   const st=document.querySelector('#hes-market-status');
-  if(st)st.textContent='منبع TGJU · '+(S.px.sourceTime?'زمان ثبت: '+S.px.sourceTime+' · ':'')+'آخرین دریافت: '+date;
+  if(st)st.textContent=(stale?'قیمت ذخیره‌شده TGJU · ':'منبع TGJU · ')+(S.px.sourceTime?'زمان ثبت: '+S.px.sourceTime+' · ':'')+(stale?'آخرین دریافت موفق: ':'آخرین دریافت: ')+date;
  }catch(err){
   const age=S.px&&S.px.fetchedAt?Date.now()-S.px.fetchedAt:Infinity;
   if(S.px&&S.px.updated){S.px.freshness=age>120000?'stale':(S.px.freshness||'unknown');setupHome()}
