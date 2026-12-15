@@ -235,7 +235,7 @@ test('dashboard includes deposit bell feedback and TGJU market source', async ()
  assert.match(js, /hes-bell-ring/);
  assert.match(js, /hesDepositAlert/);
  assert.match(js, /AudioContext/);
- assert.match(js, /hesabino-telegram-cloud\\.aliboysad2021\\.workers\\.dev\\/market\\?symbol=/);
+ assert.ok(js.includes('https://hesabino-telegram-cloud.aliboysad2021.workers.dev/market?symbol='));
  assert.match(js, /price_dollar_rl/);
  assert.match(js, /geram18/);
  assert.match(js, /freshness='live'/);
@@ -256,7 +256,7 @@ test('six-tab navigation keeps debt and coworkers in Accounting and gives bank i
 });
 test('TGJU quotes are used for USD and 18k gold, with rial-to-toman conversion and freshness labels', async () => {
  const [js, html, sw, worker] = await Promise.all([read('premium-livx-dashboard.js'), read('index.html'), read('sw.js'), read('cloud/telegram-worker/src/index.js')]);
- assert.match(js, /hesabino-telegram-cloud\\.aliboysad2021\\.workers\\.dev\\/market\\?symbol=/);
+ assert.ok(js.includes('https://hesabino-telegram-cloud.aliboysad2021.workers.dev/market?symbol='));
  assert.match(js, /price_dollar_rl/);
  assert.match(js, /geram18/);
  assert.match(js, /rial\/10/);
