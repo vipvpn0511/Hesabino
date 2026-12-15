@@ -515,7 +515,7 @@ else if(a==='pay'){const x=S.tx.find(x=>x.id==i);if(x){x.k='exp';x.d=D();x.t='ق
 else if(a==='bud'){S.bud=+dig($('#bd').value)||0;save();render();toast('بودجه ذخیره شد')}
 else if(a==='edit'){const x=S.tx.find(z=>z.id==i);if(x){addSheet(x.k,x);if(x.k==='col')$('#fs').value=x.s;if(x.cat)$('#fc').value=x.cat}}
 else if(a==='clear'){if(!confirm('تمام تراکنش‌های دفتر اصلی حذف شوند؟ قبل از ادامه نسخه پشتیبان بگیرید.'))return;S.tx=[];if(save()===false)return;render();close()}});
-theme();render();loadMarketPrices();setInterval(loadMarketPrices,10*60*1000);
+theme();render();
 </script>
 <script>
 S.vc=S.vc||[];S.vp=S.vp||[];S.vs=S.vs||[];S.vx=S.vx||[];
