@@ -135,7 +135,12 @@ async function onUpdate(req,env){
   if(!env.TG_WEBHOOK_SECRET||secret!==env.TG_WEBHOOK_SECRET)return new Response("Forbidden",{status:403});
   const u=await req.json();const id=Number(u.update_id);if(!Number.isFinite(id))return new Response("ok");
   const existed=await env.DB.prepare("SELECT update_id FROM updates WHERE update_id=?").bind(id).first();if(existed)return new Response("ok");
-  await env.DB.prepare("INSERT INTO updates(update_id,created_at) VALUES(?,?)").bind(id,now()).run();
+  // Only mark an update complete after its business logic succeeds. Throwing lets Telegram retry.
+  const response=await processUpdate(u,env,id);
+  await env.DB.prepare("INSERT OR IGNORE INTO updates(update_id,created_at) VALUES(?,?)").bind(id,now()).run();
+  return response;
+}
+async function processUpdate(u,env,id){
   const chat=String(u.message?.chat?.id??u.callback_query?.message?.chat?.id??"");
   if(!chat)return new Response("ok");
   let owner=await setting(env.DB,"owner_chat");
@@ -170,12 +175,16 @@ async function onUpdate(req,env){
     const row=await env.DB.prepare("SELECT * FROM pending WHERE id=? AND status='pending'").bind(m[2]).first();
     if(!row){await tg(env,"sendMessage",{chat_id:chat,text:"این پیش‌نمایش قبلاً بررسی شده است."});return new Response("ok")}
     if(m[1]==="cancel"){
-      await env.DB.prepare("UPDATE pending SET status='cancelled' WHERE id=?").bind(m[2]).run();
+      const cancelled=await env.DB.prepare("UPDATE pending SET status='cancelled' WHERE id=? AND status='pending'").bind(m[2]).run();
+      if(!(Number(cancelled.meta?.changes)>0)){await tg(env,"sendMessage",{chat_id:chat,text:"این پیش‌نمایش قبلاً بررسی شده است."});return new Response("ok")}
       await audit(env,chat,"cancelled",JSON.parse(row.payload),q.from?.first_name||q.from?.username||"");
       await tg(env,"sendMessage",{chat_id:chat,text:"لغو شد؛ چیزی در حسابینو ثبت نشد."});return new Response("ok");
     }
-    await env.DB.prepare("UPDATE pending SET status='approved' WHERE id=?").bind(m[2]).run();
-    await env.DB.prepare("INSERT OR IGNORE INTO approved(id,payload,status,created_at) VALUES(?,?,'ready',?)").bind(row.id,row.payload,now()).run();
+    const claimed=await env.DB.batch([
+      env.DB.prepare("UPDATE pending SET status='approved' WHERE id=? AND status='pending'").bind(m[2]),
+      env.DB.prepare("INSERT OR IGNORE INTO approved(id,payload,status,created_at) SELECT id,payload,'ready',? FROM pending WHERE id=? AND status='approved'").bind(now(),m[2])
+    ]);
+    if(!(Number(claimed?.[0]?.meta?.changes)>0)){await tg(env,"sendMessage",{chat_id:chat,text:"این پیش‌نمایش قبلاً بررسی شده است."});return new Response("ok")}
     const p=JSON.parse(row.payload);
     await audit(env,chat,"approved",p,q.from?.first_name||q.from?.username||"");
     if(p.vpnSale){const end=new Date(Date.now()+Math.max(1,Number(p.durationDays)||30)*86400000).toISOString().slice(0,10);for(const username of (p.usernames||[])){await env.DB.prepare("INSERT INTO vpn_subscriptions(id,username,service,end_date,owner_chat,actor_chat,created_at) VALUES(?,?,?,?,?,?,?)").bind(crypto.randomUUID(),String(username).slice(0,64),String(p.service||"vpn"),end,String(owner),String(chat),now()).run()}}
@@ -259,9 +268,10 @@ async function publicMarket(req,url){
  return json({error:"قیمت فعلاً از منبع TGJU دریافت نشد.",detail:errors.join(" | "),source:"TGJU"},503);
 }
 async function authorized(req,env){
-  const token=(req.headers.get("Authorization")||"").replace(/^Bearer\s+/i,"");
-  if(!token)return false;const h=await hash(token);
-  return !!(await env.DB.prepare("SELECT id FROM devices WHERE token_hash=? AND active=1").bind(h).first());
+  const token=(req.headers.get("Authorization")||"").replace(/^Bearer\\s+/i,"");
+  if(!token)return null;const h=await hash(token);
+  const device=await env.DB.prepare("SELECT id FROM devices WHERE token_hash=? AND active=1").bind(h).first();
+  return device?.id||null;
 }
 async function api(req,env,url){
   if(url.pathname==="/api/pair"&&req.method==="POST"){
@@ -269,13 +279,23 @@ async function api(req,env,url){
     const token=hex(crypto.getRandomValues(new Uint8Array(32)));await env.DB.prepare("INSERT INTO devices(id,token_hash,created_at,active) VALUES(?,?,?,1)").bind(crypto.randomUUID(),await hash(token),now()).run();
     return json({token});
   }
-  if(!await authorized(req,env))return json({error:"دسترسی غیرمجاز؛ ابتدا اتصال ابری را جفت‌سازی کن."},401);
+  const deviceId=await authorized(req,env);
+  if(!deviceId)return json({error:"دسترسی غیرمجاز؛ ابتدا اتصال ابری را جفت‌سازی کن."},401);
   if(url.pathname==="/api/pull"&&req.method==="GET"){
-    const r=await env.DB.prepare("SELECT id,payload,created_at FROM approved WHERE status='ready' ORDER BY created_at LIMIT 100").all();
+    const r=await env.DB.prepare("SELECT a.id,a.payload,a.created_at FROM approved a LEFT JOIN approved_device_acks d ON d.approved_id=a.id AND d.device_id=? WHERE d.approved_id IS NULL ORDER BY a.created_at LIMIT 100").bind(deviceId).all();
     return json({items:(r.results||[]).map(x=>({id:x.id,...JSON.parse(x.payload),created_at:x.created_at}))});
   }
   if(url.pathname==="/api/ack"&&req.method==="POST"){
-    const b=await req.json();const ids=Array.isArray(b.ids)?b.ids.slice(0,100):[];for(const id of ids)await env.DB.prepare("UPDATE approved SET status='synced',synced_at=? WHERE id=? AND status='ready'").bind(now(),String(id)).run();return json({ok:true,count:ids.length});
+    const b=await req.json();const ids=Array.isArray(b.ids)?[...new Set(b.ids.map(x=>String(x)).filter(x=>x.length>0&&x.length<=128))].slice(0,100):[];
+    if(ids.length){
+      const stamp=now(),statements=[];
+      for(const id of ids){
+        statements.push(env.DB.prepare("INSERT OR IGNORE INTO approved_device_acks(approved_id,device_id,acked_at) SELECT id,?,? FROM approved WHERE id=?").bind(deviceId,stamp,id));
+        statements.push(env.DB.prepare("UPDATE approved SET status='synced',synced_at=COALESCE(synced_at,?) WHERE id=? AND status='ready'").bind(stamp,id));
+      }
+      await env.DB.batch(statements);
+    }
+    return json({ok:true,count:ids.length,device_id:deviceId});
   }
   if(url.pathname==="/api/snapshot"&&req.method==="POST"){
     const b=await req.json();const safe={income_today:Number(b.income_today)||0,expense_today:Number(b.expense_today)||0,income_month:Number(b.income_month)||0,expense_month:Number(b.expense_month)||0,balance:Number(b.balance)||0,updated_at:now()};
