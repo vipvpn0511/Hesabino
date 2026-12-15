@@ -390,7 +390,7 @@ if(typeof oldSetSheet==='function'&&!oldSetSheet.__hesPalette){window.setSheet=f
 
 // TGJU market feed. TGJU quotes Iranian market prices in Rial; the app displays Toman.
 let hesMarketBusy=false,hesMarketTimer=null;
-const TGJU_ITEM='https://api.tgju.org/v1/items/';
+const TGJU_ITEM='https://hesabino-telegram-cloud.aliboysad2021.workers.dev/market?symbol=';
 function tgjuNumeric(value){
  const raw=String(value??'').replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[٬,،\s]/g,'').replace(/[^0-9.]/g,'');
  const n=Number(raw);return Number.isFinite(n)?n:0;
