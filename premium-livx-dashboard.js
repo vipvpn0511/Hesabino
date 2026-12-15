@@ -390,40 +390,30 @@ if(typeof oldSetSheet==='function'&&!oldSetSheet.__hesPalette){window.setSheet=f
 
 // TGJU market feed. TGJU quotes Iranian market prices in Rial; the app displays Toman.
 let hesMarketBusy=false,hesMarketTimer=null;
-const TGJU_ITEM='https://hesabino-telegram-cloud.aliboysad2021.workers.dev/market?symbol=';
-function tgjuNumeric(value){
- const raw=String(value??'').replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[٬,،\s]/g,'').replace(/[^0-9.]/g,'');
- const n=Number(raw);return Number.isFinite(n)?n:0;
-}
-async function readTGJU(key){
- const response=await fetch(TGJU_ITEM+encodeURIComponent(key),{method:'GET',cache:'no-store',headers:{Accept:'application/json'}});
- if(!response.ok)throw new Error('tgju_http_'+response.status);
+const TGJU_FEED='https://hesabino-telegram-cloud.aliboysad2021.workers.dev/market';
+async function readTGJUFeed(){
+ const response=await fetch(TGJU_FEED,{method:'GET',cache:'no-store',headers:{Accept:'application/json'},signal:AbortSignal.timeout(12000)});
  const payload=await response.json();
- const item=payload.item||payload.data?.item||payload.data||payload;
- const price=item.price??item.last_price??item.value;
- const priceObj=price&&typeof price==='object'?price:null;
- const rial=tgjuNumeric(priceObj?(priceObj.value??priceObj.amount??priceObj.text):price);
- const tomanValue=priceObj&&priceObj.toman!=null?tgjuNumeric(priceObj.toman):tgjuNumeric(item.price_toman);
- const toman=Math.round(tomanValue>0?tomanValue:rial/10);
- if(!(toman>0))throw new Error('tgju_empty_'+key);
- return {toman,time:String(item.time||item.updated_at||item.updatedAt||payload.updated_at||payload.updatedAt||''),stale:!!payload._hesabino?.stale,fetchedAt:payload._hesabino?.fetchedAt||''};
+ if(!response.ok||payload?.ok!==true||!payload?.prices)throw new Error(payload?.error||'tgju_feed_invalid');
+ const usd=Number(payload.prices.usd)||0,gold=Number(payload.prices.gold18)||0;
+ if(!(usd>0&&gold>0))throw new Error('tgju_core_price_missing');
+ return {usd,gold,stale:!!payload.stale,fetchedAt:payload.fetchedAt,sourceTimes:payload.marketTimes||{}};
 }
-function marketStamp(){return new Date().toLocaleString('fa-IR',{dateStyle:'short',timeStyle:'short'})}
+function marketStamp(t){const d=new Date(t||Date.now());return Number.isNaN(d.getTime())?new Date().toLocaleString('fa-IR',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Tehran'}):d.toLocaleString('fa-IR-u-ca-persian',{year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Tehran'})}
 async function refreshHesMarket(){
  if(hesMarketBusy)return;hesMarketBusy=true;
  const status=document.querySelector('#hes-market-status'),btn=document.querySelector('#hes-market-reload');
- if(status)status.textContent='در حال دریافت قیمت از TGJU…';if(btn)btn.classList.add('loading');
+ if(status)status.textContent='در حال دریافت قیمت و تاریخ به‌روزرسانی از TGJU…';if(btn)btn.classList.add('loading');
  try{
-  const [usd,gold]=await Promise.all([readTGJU('price_dollar_rl'),readTGJU('geram18')]);
-  const sourceTimes=[usd.time,gold.time].filter(Boolean),stale=!!(usd.stale||gold.stale),received=Date.now(),sourceStamp=[usd.fetchedAt,gold.fetchedAt].filter(Boolean).map(x=>Date.parse(x)).filter(Number.isFinite),stamp=stale&&sourceStamp.length?Math.min(...sourceStamp):received,date=new Date(stamp).toLocaleString('fa-IR',{dateStyle:'short',timeStyle:'short'});
+  const feed=await readTGJUFeed(),received=Date.now(),sourceTimes=[feed.sourceTimes.usd,feed.sourceTimes.gold18].filter(Boolean),stamp=Date.parse(feed.fetchedAt)||received,date=marketStamp(stamp);
   S.px=S.px||{};
-  S.px.usd=usd.toman;S.px.gold=gold.toman;S.px.g18=gold.toman;
+  S.px.usd=feed.usd;S.px.gold=feed.gold;S.px.g18=feed.gold;
   S.px.t=stamp;S.px.gold_t=stamp;S.px.updated=date;S.px.fetchedAt=stamp;
-  S.px.source='TGJU';S.px.sourceTime=sourceTimes.join(' / ');S.px.freshness=stale?'stale':'live';
-  try{localStorage.setItem('hesabino-market-last',JSON.stringify({usd:S.px.usd,gold:S.px.gold,t:stamp,updated:date,fetchedAt:S.px.fetchedAt,source:'TGJU',sourceTime:S.px.sourceTime,freshness:'live'}))}catch(_){}
+  S.px.source='TGJU';S.px.sourceTime=sourceTimes.join(' / ');S.px.freshness=feed.stale?'stale':'live';
+  try{localStorage.setItem('hesabino-market-last',JSON.stringify({usd:S.px.usd,gold:S.px.gold,t:stamp,updated:date,fetchedAt:stamp,source:'TGJU',sourceTime:S.px.sourceTime,freshness:S.px.freshness}))}catch(_){}
   if(typeof save==='function')save();setupHome();
   const st=document.querySelector('#hes-market-status');
-  if(st)st.textContent=(stale?'قیمت ذخیره‌شده TGJU · ':'منبع TGJU · ')+(S.px.sourceTime?'زمان ثبت: '+S.px.sourceTime+' · ':'')+(stale?'آخرین دریافت موفق: ':'آخرین دریافت: ')+date;
+  if(st)st.textContent=(feed.stale?'آخرین داده ذخیره‌شده TGJU · ':'منبع TGJU · ')+(S.px.sourceTime?'زمان ثبت منبع: '+S.px.sourceTime+' · ':'')+(feed.stale?'آخرین دریافت موفق: ':'تاریخ دریافت: ')+date;
  }catch(err){
   const age=S.px&&S.px.fetchedAt?Date.now()-S.px.fetchedAt:Infinity;
   if(S.px&&S.px.updated){S.px.freshness=age>120000?'stale':(S.px.freshness||'unknown');setupHome()}
