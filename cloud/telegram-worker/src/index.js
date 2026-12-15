@@ -70,7 +70,7 @@ async function audit(env,chat,action,p={},name=""){
 async function teamReport(env,chat){
  const r=await env.DB.prepare("SELECT chat_id,actor_name,COUNT(*) n,SUM(amount) total FROM activity WHERE action='approved' AND kind='inc' AND created_at>=datetime('now','-30 days') GROUP BY chat_id,actor_name ORDER BY total DESC LIMIT 20").all();
  const rows=r.results||[];
- const body=rows.length?(await Promise.all(rows.map(async (x,i)=>{const pct=Math.min(50,Math.max(0,Number(await setting(env.DB,"commission_"+x.chat_id))||0));const cut=Math.round((Number(x.total)||0)*pct/100);return (i+1)+". "+(x.actor_name||x.chat_id)+" · "+fa(x.n)+" ثبت · "+fa(x.total)+" تومان"+(pct?"\\nپورسانت "+pct+"٪: "+fa(cut)+" تومان":"")}))).join("\\n\\n"):"در ۳۰ روز اخیر درآمدی ثبت نشده است.";
+ const body=rows.length?(await Promise.all(rows.map(async (x,i)=>{const pct=Math.min(50,Math.max(0,Number(await setting(env.DB,"commission_"+x.chat_id))||0));const cut=Math.round((Number(x.total)||0)*pct/100);return (i+1)+". "+(x.actor_name||x.chat_id)+" · "+fa(x.n)+" ثبت · "+fa(x.total)+" تومان"+(pct?"\nپورسانت "+pct+"٪: "+fa(cut)+" تومان":"")}))).join("\n\n"):"در ۳۰ روز اخیر درآمدی ثبت نشده است.";
  await tg(env,'sendMessage',{chat_id:chat,text:'👥 عملکرد همکاران\n'+body});
 }
 async function searchHistory(env,chat,q){
@@ -85,7 +85,7 @@ async function searchHistory(env,chat,q){
 async function sendReceipt(env,chat,id){
  const x=await env.DB.prepare("SELECT * FROM activity WHERE ref_id=? AND action='approved' ORDER BY created_at DESC LIMIT 1").bind(String(id||"")).first();
  if(!x){await tg(env,"sendMessage",{chat_id:chat,text:"رسید پیدا نشد؛ شناسه ثبت را بررسی کن."});return}
- await tg(env,"sendMessage",{chat_id:chat,text:"🧾 رسید حسابینو\\nشناسه: "+x.ref_id+"\\nنوع: "+(x.kind==="inc"?"درآمد":"هزینه")+"\\nمبلغ: "+fa(x.amount)+" تومان\\nشرح: "+x.description+"\\nثبت‌کننده: "+(x.actor_name||x.chat_id)+"\\nزمان: "+x.created_at});
+ await tg(env,"sendMessage",{chat_id:chat,text:"🧾 رسید حسابینو\nشناسه: "+x.ref_id+"\nنوع: "+(x.kind==="inc"?"درآمد":"هزینه")+"\nمبلغ: "+fa(x.amount)+" تومان\nشرح: "+x.description+"\nثبت‌کننده: "+(x.actor_name||x.chat_id)+"\nزمان: "+x.created_at});
  if(x.photo_file_id)await tg(env,"sendPhoto",{chat_id:chat,photo:x.photo_file_id,caption:"تصویر فاکتور پیوست رسید"});
 }
 async function sendBackup(env,chat){
@@ -166,19 +166,22 @@ async function onUpdate(req,env){
     await tg(env,"sendMessage",{chat_id:chat,text:"✅ تأیید شد و در صف همگام‌سازی حسابینو قرار گرفت.\n"+(p.kind==="inc"?"درآمد":"هزینه")+": "+fa(p.amount)+" تومان\nبا باز شدن حسابینو، در دفتر مالی ثبت می‌شود."});
     return new Response("ok");
   }
-  const msg=u.message;if(!msg?.text)return new Response("ok");
-  const text=msg.text.trim();
+  const msg=u.message;if(!msg?.text&&!msg?.caption&&!msg?.photo)return new Response("ok");
+  const text=String(msg.text||msg.caption||"").trim();
+  if(/^\/receipt\s+[a-f0-9-]+$/i.test(text)){if(limited){await tg(env,"sendMessage",{chat_id:chat,text:"دریافت رسید فقط برای مدیر اصلی فعال است."});return new Response("ok")}await sendReceipt(env,chat,text.split(/\s+/)[1]);return new Response("ok")}
+  if(msg.photo?.length&&!text){await tg(env,"sendMessage",{chat_id:chat,text:"برای پیوست فاکتور، عکس را همراه با شرح و مبلغ بفرست."});return new Response("ok")}
   if(/^\/start(?:@\w+)?$/i.test(text)||text==="❔ راهنما"){await welcome(env,chat,limited);return new Response("ok")}
   if(text==="💾 پشتیبان‌گیری"||/^\/backup$/i.test(text)){if(limited){await tg(env,"sendMessage",{chat_id:chat,text:"فقط مدیر اصلی به این بخش دسترسی دارد."});return new Response("ok")}await sendBackup(env,chat);return new Response("ok")}
   if(text==="🔎 جستجوی تراکنش"){await tg(env,"sendMessage",{chat_id:chat,text:"برای جستجو بنویس: /search تعمیر گوشی"});return new Response("ok")}
-  if(/^\/commission\\s+\\d{5,20}\\s+\\d{1,2}$/i.test(text)){if(limited){await tg(env,"sendMessage",{chat_id:chat,text:"فقط مدیر اصلی می‌تواند پورسانت تعیین کند."});return new Response("ok")}const parts=text.split(/\\s+/);const pct=Number(parts[2]);if(pct>50){await tg(env,"sendMessage",{chat_id:chat,text:"درصد پورسانت باید بین صفر تا ۵۰ باشد."});return new Response("ok")}await setting(env.DB,"commission_"+parts[1],String(pct));await tg(env,"sendMessage",{chat_id:chat,text:"✅ پورسانت "+parts[1]+" روی "+pct+"٪ تنظیم شد."});return new Response("ok")}\n  if(text==="👥 عملکرد همکاران"||/^\/team$/i.test(text)){if(limited){await tg(env,"sendMessage",{chat_id:chat,text:"فقط مدیر اصلی به این بخش دسترسی دارد."});return new Response("ok")}await teamReport(env,chat);return new Response("ok")}
+  if(/^\/commission\s+\d{5,20}\s+\d{1,2}$/i.test(text)){if(limited){await tg(env,"sendMessage",{chat_id:chat,text:"فقط مدیر اصلی می‌تواند پورسانت تعیین کند."});return new Response("ok")}const parts=text.split(/\s+/);const pct=Number(parts[2]);if(pct>50){await tg(env,"sendMessage",{chat_id:chat,text:"درصد پورسانت باید بین صفر تا ۵۰ باشد."});return new Response("ok")}await setting(env.DB,"commission_"+parts[1],String(pct));await tg(env,"sendMessage",{chat_id:chat,text:"✅ پورسانت "+parts[1]+" روی "+pct+"٪ تنظیم شد."});return new Response("ok")}\n  if(text==="👥 عملکرد همکاران"||/^\/team$/i.test(text)){if(limited){await tg(env,"sendMessage",{chat_id:chat,text:"فقط مدیر اصلی به این بخش دسترسی دارد."});return new Response("ok")}await teamReport(env,chat);return new Response("ok")}
   if(/^\/search(?:\s+|$)/i.test(text)){if(limited){await tg(env,"sendMessage",{chat_id:chat,text:"جستجو فقط برای مدیر اصلی فعال است."});return new Response("ok")}await searchHistory(env,chat,text.replace(/^\/search(?:@\w+)?\s*/i,""));return new Response("ok")}
   if(text==="📊 گزارش روزانه"||/^\/report$/i.test(text)){if(limited){await tg(env,"sendMessage",{chat_id:chat,text:"این بخش برای ادمین اصلی فعال است."});return new Response("ok")}await report(env,chat);return new Response("ok")}
   if(text==="➕ ثبت درآمد"||text==="➖ ثبت هزینه"||text==="📦 ثبت اشتراک VPN"){if(limited&&text==="➖ ثبت هزینه"){await tg(env,"sendMessage",{chat_id:chat,text:"اجازه ثبت هزینه را نداری."});return new Response("ok") }
     await setting(env.DB,"mode",text.includes("درآمد")?"inc":"exp");
     await tg(env,"sendMessage",{chat_id:chat,text:"مبلغ و شرح را بفرست؛ نمونه: ۵۰۰۰۰۰ تومان بابت تعمیر گوشی"});return new Response("ok");
   }
-  let p=parseMessage(text);const mode=await setting(env.DB,"mode");\n  if(msg.photo?.length)p.photo_file_id=msg.photo[msg.photo.length-1].file_id;
+  let p=parseMessage(text);const mode=await setting(env.DB,"mode");
+  if(msg.photo?.length)p.photo_file_id=msg.photo[msg.photo.length-1].file_id;\n  if(msg.photo?.length)p.photo_file_id=msg.photo[msg.photo.length-1].file_id;
   if(limited&&p.kind==="exp"){await tg(env,"sendMessage",{chat_id:chat,text:"⛔ دسترسی ثبت هزینه برای این حساب فعال نیست."});return new Response("ok")}
   if(p.error&&mode&&p.error.includes("نوع تراکنش"))p=parseMessage((mode==="inc"?"درآمد ":"هزینه ")+text);
   if(p.error){await tg(env,"sendMessage",{chat_id:chat,text:"⚠️ "+p.error});return new Response("ok")}
