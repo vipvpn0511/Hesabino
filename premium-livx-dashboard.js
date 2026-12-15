@@ -409,7 +409,7 @@ async function refreshHesMarket(){
   S.px=S.px||{};
   S.px.usd=feed.usd;S.px.gold=feed.gold;S.px.g18=feed.gold;
   S.px.t=stamp;S.px.gold_t=stamp;S.px.updated=date;S.px.fetchedAt=stamp;
-  S.px.source='TGJU';S.px.sourceTime=sourceTimes.join(' / ');S.px.freshness=feed.stale?'stale':'live';
+  S.px.source='TGJU';S.px.sourceTime=sourceTimes.join(' / ');S.px.stale=feed.stale;S.px.freshness=feed.stale?'stale':'live';
   try{localStorage.setItem('hesabino-market-last',JSON.stringify({usd:S.px.usd,gold:S.px.gold,t:stamp,updated:date,fetchedAt:stamp,source:'TGJU',sourceTime:S.px.sourceTime,freshness:S.px.freshness}))}catch(_){}
   if(typeof save==='function')save();setupHome();
   const st=document.querySelector('#hes-market-status');
