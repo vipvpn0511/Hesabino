@@ -397,7 +397,7 @@ async function readTGJUFeed(){
  if(!response.ok||payload?.ok!==true||!payload?.prices)throw new Error(payload?.error||'tgju_feed_invalid');
  const usd=Number(payload.prices.usd)||0,gold=Number(payload.prices.gold18)||0;
  if(!(usd>0&&gold>0))throw new Error('tgju_core_price_missing');
- return {usd,gold,stale:!!payload.stale,fetchedAt:payload.fetchedAt,sourceTimes:payload.marketTimes||{}};
+ return {usd,gold,eur:Number(payload.prices.eur)||0,coin:Number(payload.prices.coin)||0,half:Number(payload.prices.half)||0,quarter:Number(payload.prices.quarter)||0,stale:!!payload.stale,fetchedAt:payload.fetchedAt,sourceTimes:payload.marketTimes||{}};
 }
 function marketStamp(t){const d=new Date(t||Date.now());return Number.isNaN(d.getTime())?new Date().toLocaleString('fa-IR',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Tehran'}):d.toLocaleString('fa-IR-u-ca-persian',{year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Tehran'})}
 async function refreshHesMarket(){
@@ -407,7 +407,7 @@ async function refreshHesMarket(){
  try{
   const feed=await readTGJUFeed(),received=Date.now(),sourceTimes=[feed.sourceTimes.usd,feed.sourceTimes.gold18].filter(Boolean),stamp=Date.parse(feed.fetchedAt)||received,date=marketStamp(stamp);
   S.px=S.px||{};
-  S.px.usd=feed.usd;S.px.gold=feed.gold;S.px.g18=feed.gold;
+  S.px.usd=feed.usd;S.px.gold=feed.gold;S.px.g18=feed.gold;S.px.eur=feed.eur;S.px.sekkeh=feed.coin;S.px.nim=feed.half;S.px.rob=feed.quarter;
   S.px.t=stamp;S.px.gold_t=stamp;S.px.updated=date;S.px.fetchedAt=stamp;
   S.px.source='TGJU';S.px.sourceTime=sourceTimes.join(' / ');S.px.stale=feed.stale;S.px.freshness=feed.stale?'stale':'live';
   try{localStorage.setItem('hesabino-market-last',JSON.stringify({usd:S.px.usd,gold:S.px.gold,t:stamp,updated:date,fetchedAt:stamp,source:'TGJU',sourceTime:S.px.sourceTime,freshness:S.px.freshness}))}catch(_){}
