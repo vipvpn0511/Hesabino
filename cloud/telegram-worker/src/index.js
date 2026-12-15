@@ -88,7 +88,7 @@ async function onUpdate(req,env){
   const adminIds=JSON.parse((await setting(env.DB,"limited_admins"))||"[]");
   if(chat!==owner&&!adminIds.includes(chat))return new Response("ok");
   const limited=chat!==owner;
-  if(u.message?.text&&/^\/addadmin\s+\\d{5,20}$/i.test(u.message.text.trim())&&chat===owner){
+  if(u.message?.text&&/^\/addadmin\s+\d{5,20}$/i.test(u.message.text.trim())&&chat===owner){
     const target=u.message.text.trim().split(/\s+/)[1];
     const current=JSON.parse((await setting(env.DB,"limited_admins"))||"[]");
     if(!current.includes(target))current.push(target);
@@ -97,7 +97,7 @@ async function onUpdate(req,env){
     await tg(env,"sendMessage",{chat_id:target,text:"✅ دسترسی ادمین ثبت حسابینو فعال شد. /start را بفرست."}).catch(()=>{});
     return new Response("ok");
   }
-  if(u.message?.text&&/^\/removeadmin\s+\\d{5,20}$/i.test(u.message.text.trim())&&chat===owner){
+  if(u.message?.text&&/^\/removeadmin\s+\d{5,20}$/i.test(u.message.text.trim())&&chat===owner){
     const target=u.message.text.trim().split(/\s+/)[1];
     const current=JSON.parse((await setting(env.DB,"limited_admins"))||"[]");
     await setting(env.DB,"limited_admins",JSON.stringify(current.filter(x=>x!==target)));
@@ -128,9 +128,11 @@ async function onUpdate(req,env){
     await setting(env.DB,"mode",text.includes("درآمد")?"inc":"exp");
     await tg(env,"sendMessage",{chat_id:chat,text:"مبلغ و شرح را بفرست؛ نمونه: ۵۰۰۰۰۰ تومان بابت تعمیر گوشی"});return new Response("ok");
   }
-  let p=parseMessage(text);const mode=await setting(env.DB,"mode");\n  if(limited&&p.kind==="exp"){await tg(env,"sendMessage",{chat_id:chat,text:"⛔ دسترسی ثبت هزینه برای این حساب فعال نیست."});return new Response("ok")}
+  let p=parseMessage(text);const mode=await setting(env.DB,"mode");
+  if(limited&&p.kind==="exp"){await tg(env,"sendMessage",{chat_id:chat,text:"⛔ دسترسی ثبت هزینه برای این حساب فعال نیست."});return new Response("ok")}
   if(p.error&&mode&&p.error.includes("نوع تراکنش"))p=parseMessage((mode==="inc"?"درآمد ":"هزینه ")+text);
-  if(p.error){await tg(env,"sendMessage",{chat_id:chat,text:"⚠️ "+p.error});return new Response("ok")}\n  if(limited&&p.kind!=="inc"){await tg(env,"sendMessage",{chat_id:chat,text:"⛔ فقط ثبت درآمد و اشتراک VPN مجاز است."});return new Response("ok")}
+  if(p.error){await tg(env,"sendMessage",{chat_id:chat,text:"⚠️ "+p.error});return new Response("ok")}
+  if(limited&&p.kind!=="inc"){await tg(env,"sendMessage",{chat_id:chat,text:"⛔ فقط ثبت درآمد و اشتراک VPN مجاز است."});return new Response("ok")}
   await setting(env.DB,"mode","");
   const uuid=crypto.randomUUID();p.id=uuid;p.chat_id=chat;p.source_update_id=id;
   await env.DB.prepare("INSERT INTO pending(id,source_update_id,payload,status,created_at) VALUES(?,?,?,'pending',?)").bind(uuid,id,JSON.stringify(p),now()).run();
