@@ -238,7 +238,7 @@ test('dashboard includes deposit bell feedback and TGJU market source', async ()
  assert.ok(js.includes('https://hesabino-telegram-cloud.aliboysad2021.workers.dev/market?symbol='));
  assert.match(js, /price_dollar_rl/);
  assert.match(js, /geram18/);
- assert.match(js, /freshness='live'/);
+ assert.match(js, /S\.px\.freshness=stale\?'stale':'live'/);
  assert.match(js, /منبع TGJU/);
 });
 
