@@ -130,17 +130,22 @@ async function onUpdate(req,env){
     if(!row){await tg(env,"sendMessage",{chat_id:chat,text:"این پیش‌نمایش قبلاً بررسی شده است."});return new Response("ok")}
     if(m[1]==="cancel"){
       await env.DB.prepare("UPDATE pending SET status='cancelled' WHERE id=?").bind(m[2]).run();
+      await audit(env,chat,"cancelled",JSON.parse(row.payload),q.from?.first_name||q.from?.username||"");
       await tg(env,"sendMessage",{chat_id:chat,text:"لغو شد؛ چیزی در حسابینو ثبت نشد."});return new Response("ok");
     }
     await env.DB.prepare("UPDATE pending SET status='approved' WHERE id=?").bind(m[2]).run();
     await env.DB.prepare("INSERT OR IGNORE INTO approved(id,payload,status,created_at) VALUES(?,?,'ready',?)").bind(row.id,row.payload,now()).run();
     const p=JSON.parse(row.payload);
+    await audit(env,chat,"approved",p,q.from?.first_name||q.from?.username||"");
+    if(chat!==owner)await tg(env,"sendMessage",{chat_id:owner,text:"🔔 همکار یک ثبت را تأیید کرد: "+fa(p.amount)+" تومان · "+String(p.description||"").slice(0,100)}).catch(()=>{});
     await tg(env,"sendMessage",{chat_id:chat,text:"✅ تأیید شد و در صف همگام‌سازی حسابینو قرار گرفت.\n"+(p.kind==="inc"?"درآمد":"هزینه")+": "+fa(p.amount)+" تومان\nبا باز شدن حسابینو، در دفتر مالی ثبت می‌شود."});
     return new Response("ok");
   }
   const msg=u.message;if(!msg?.text)return new Response("ok");
   const text=msg.text.trim();
   if(/^\/start(?:@\w+)?$/i.test(text)||text==="❔ راهنما"){await welcome(env,chat,limited);return new Response("ok")}
+  if(text==="👥 عملکرد همکاران"||/^\/team$/i.test(text)){if(limited){await tg(env,"sendMessage",{chat_id:chat,text:"فقط مدیر اصلی به این بخش دسترسی دارد."});return new Response("ok")}await teamReport(env,chat);return new Response("ok")}
+  if(/^\/search(?:\s+|$)/i.test(text)){if(limited){await tg(env,"sendMessage",{chat_id:chat,text:"جستجو فقط برای مدیر اصلی فعال است."});return new Response("ok")}await searchHistory(env,chat,text.replace(/^\/search(?:@\w+)?\s*/i,""));return new Response("ok")}
   if(text==="📊 گزارش روزانه"||/^\/report$/i.test(text)){if(limited){await tg(env,"sendMessage",{chat_id:chat,text:"این بخش برای ادمین اصلی فعال است."});return new Response("ok")}await report(env,chat);return new Response("ok")}
   if(text==="➕ ثبت درآمد"||text==="➖ ثبت هزینه"||text==="📦 ثبت اشتراک VPN"){if(limited&&text==="➖ ثبت هزینه"){await tg(env,"sendMessage",{chat_id:chat,text:"اجازه ثبت هزینه را نداری."});return new Response("ok") }
     await setting(env.DB,"mode",text.includes("درآمد")?"inc":"exp");
@@ -154,6 +159,7 @@ async function onUpdate(req,env){
   await setting(env.DB,"mode","");
   const uuid=crypto.randomUUID();p.id=uuid;p.chat_id=chat;p.source_update_id=id;
   await env.DB.prepare("INSERT INTO pending(id,source_update_id,payload,status,created_at) VALUES(?,?,?,'pending',?)").bind(uuid,id,JSON.stringify(p),now()).run();
+  await audit(env,chat,"submitted",p,msg.from?.first_name||msg.from?.username||"");
   const label=p.vpnSale?"فروش اشتراک VPN":p.kind==="inc"?"درآمد":"هزینه";
   await tg(env,"sendMessage",{chat_id:chat,text:"🧾 پیش‌نمایش ثبت\n\nنوع: "+label+"\nمبلغ: "+fa(p.amount)+" تومان\nشرح: "+p.description+"\nمحل ثبت: "+(p.vpnSale?"پنل فروش VPN و درآمد حسابینو":p.vpn?"پنل مستقل VPN":"حسابینو") +(p.vpnSale?"\nسرویس: "+(p.service==="tunnelino"?"تونلینو":p.service==="saronet"?"سارونت":"VPN")+"\nمدت: "+p.durationDays+" روز\nپلتفرم: "+p.platform+"\nتعداد اکانت: "+Math.max(1,(p.usernames||[]).length):"")+"\n\nتأیید می‌کنی؟",reply_markup:{inline_keyboard:[[{text:"✅ تأیید و ثبت",callback_data:"txn:approve:"+uuid},{text:"لغو",callback_data:"txn:cancel:"+uuid}]]}});
   return new Response("ok");
