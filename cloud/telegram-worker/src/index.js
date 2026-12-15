@@ -65,7 +65,7 @@ async function welcome(env,chat,limited=false){
   return tg(env,"sendMessage",{chat_id:chat,text,reply_markup:limited?limitedKeyboard:keyboard});
 }
 async function audit(env,chat,action,p={},name=""){
- await env.DB.prepare("INSERT INTO activity(id,chat_id,actor_name,action,kind,amount,description,ref_id,created_at) VALUES(?,?,?,?,?,?,?,?,?)").bind(crypto.randomUUID(),String(chat),String(name||""),action,String(p.kind||""),Math.round(Number(p.amount)||0),String(p.description||"").slice(0,180),String(p.id||""),now()).run();
+ await env.DB.prepare("INSERT INTO activity(id,chat_id,actor_name,action,kind,amount,description,ref_id,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)").bind(crypto.randomUUID(),String(chat),String(name||""),action,String(p.kind||""),Math.round(Number(p.amount)||0),String(p.description||"").slice(0,180),String(p.id||""),String(p.photo_file_id||""),now()).run();
 }
 async function teamReport(env,chat){
  const r=await env.DB.prepare("SELECT chat_id,actor_name,COUNT(*) n,SUM(amount) total FROM activity WHERE action='approved' AND kind='inc' AND created_at>=datetime('now','-30 days') GROUP BY chat_id,actor_name ORDER BY total DESC LIMIT 20").all();
@@ -81,6 +81,12 @@ async function searchHistory(env,chat,q){
  const rows=r.results||[];
  const body=rows.map((x,i)=>(i+1)+') '+(x.kind==='inc'?'درآمد':x.kind==='exp'?'هزینه':x.action)+' '+fa(x.amount)+' تومان · '+x.description+' · '+x.created_at).join('\n');
  await tg(env,'sendMessage',{chat_id:chat,text:body||'نتیجه‌ای پیدا نشد.'});
+}
+async function sendReceipt(env,chat,id){
+ const x=await env.DB.prepare("SELECT * FROM activity WHERE ref_id=? AND action='approved' ORDER BY created_at DESC LIMIT 1").bind(String(id||"")).first();
+ if(!x){await tg(env,"sendMessage",{chat_id:chat,text:"رسید پیدا نشد؛ شناسه ثبت را بررسی کن."});return}
+ await tg(env,"sendMessage",{chat_id:chat,text:"🧾 رسید حسابینو\\nشناسه: "+x.ref_id+"\\nنوع: "+(x.kind==="inc"?"درآمد":"هزینه")+"\\nمبلغ: "+fa(x.amount)+" تومان\\nشرح: "+x.description+"\\nثبت‌کننده: "+(x.actor_name||x.chat_id)+"\\nزمان: "+x.created_at});
+ if(x.photo_file_id)await tg(env,"sendPhoto",{chat_id:chat,photo:x.photo_file_id,caption:"تصویر فاکتور پیوست رسید"});
 }
 async function sendBackup(env,chat){
  const r=await env.DB.prepare("SELECT chat_id,actor_name,action,kind,amount,description,ref_id,created_at FROM activity ORDER BY created_at DESC LIMIT 3000").all();
@@ -172,7 +178,7 @@ async function onUpdate(req,env){
     await setting(env.DB,"mode",text.includes("درآمد")?"inc":"exp");
     await tg(env,"sendMessage",{chat_id:chat,text:"مبلغ و شرح را بفرست؛ نمونه: ۵۰۰۰۰۰ تومان بابت تعمیر گوشی"});return new Response("ok");
   }
-  let p=parseMessage(text);const mode=await setting(env.DB,"mode");
+  let p=parseMessage(text);const mode=await setting(env.DB,"mode");\n  if(msg.photo?.length)p.photo_file_id=msg.photo[msg.photo.length-1].file_id;
   if(limited&&p.kind==="exp"){await tg(env,"sendMessage",{chat_id:chat,text:"⛔ دسترسی ثبت هزینه برای این حساب فعال نیست."});return new Response("ok")}
   if(p.error&&mode&&p.error.includes("نوع تراکنش"))p=parseMessage((mode==="inc"?"درآمد ":"هزینه ")+text);
   if(p.error){await tg(env,"sendMessage",{chat_id:chat,text:"⚠️ "+p.error});return new Response("ok")}
