@@ -147,6 +147,4 @@ document.addEventListener('click',e=>{
  else if(a==='sync-pick'){e.preventDefault();e.stopImmediatePropagation();$('#syncfile')?.click()}
 });
 document.addEventListener('change',e=>{if(e.target.id==='syncfile'&&e.target.files?.[0])importSync(e.target.files[0])});
-// Floating entry point for the existing offline finance assistant.
-try{if(!document.getElementById('hes-fin-assistant-fab')){const st=document.createElement('style');st.textContent='#hes-fin-assistant-fab{position:fixed;left:16px;bottom:calc(94px + env(safe-area-inset-bottom,0px));z-index:40;border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:11px 15px;background:linear-gradient(135deg,#193a78,#315fe8);color:#fff;font:700 12px Vazirmatn,Tahoma,sans-serif;box-shadow:0 8px 24px rgba(30,75,180,.28);display:flex;align-items:center;gap:7px}#hes-fin-assistant-fab:active{transform:scale(.97)}@media(min-width:700px){#hes-fin-assistant-fab{left:calc(50% - 260px)}}';document.head.appendChild(st);const b=document.createElement('button');b.id='hes-fin-assistant-fab';b.type='button';b.innerHTML='<span aria-hidden="true">✦</span><span>دستیار مالی</span>';b.setAttribute('aria-label','باز کردن دستیار مالی حسابینو');b.addEventListener('click',()=>assistant());document.body.appendChild(b)}}catch(_){/* Optional UI enhancement. */}
 })();
