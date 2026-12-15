@@ -185,7 +185,7 @@ async function onUpdate(req,env){
   }
   const msg=u.message;if(!msg?.text&&!msg?.caption&&!msg?.photo)return new Response("ok");
   const text=String(msg.text||msg.caption||"").trim();
-  if(!limited&&(/^\/ask(?:@\\w+)?\\s+/i.test(text)||(/[؟?]/.test(text)&&/(چقدر|چگونه|وضعیت|موجودی|سود|درآمد|هزینه|خرج|مانده)/.test(norm(text))))){const question=text.replace(/^\/ask(?:@\\w+)?\\s*/i,"");await smartTelegramAnswer(env,chat,question);return new Response("ok");}
+  if(!limited&&(/^\/ask(?:@\w+)?\s+/i.test(text)||(/[؟?]/.test(text)&&/(چقدر|چگونه|وضعیت|موجودی|سود|درآمد|هزینه|خرج|مانده)/.test(norm(text))))){const question=text.replace(/^\/ask(?:@\w+)?\s*/i,"");await smartTelegramAnswer(env,chat,question);return new Response("ok");}
   if(/^\/receipt\s+[a-f0-9-]+$/i.test(text)){if(limited){await tg(env,"sendMessage",{chat_id:chat,text:"دریافت رسید فقط برای مدیر اصلی فعال است."});return new Response("ok")}await sendReceipt(env,chat,text.split(/\s+/)[1]);return new Response("ok")}
   if(msg.photo?.length&&!text){await tg(env,"sendMessage",{chat_id:chat,text:"برای پیوست فاکتور، عکس را همراه با شرح و مبلغ بفرست."});return new Response("ok")}
   if(/^\/start(?:@\w+)?$/i.test(text)||text==="❔ راهنما"){await welcome(env,chat,limited);return new Response("ok")}
