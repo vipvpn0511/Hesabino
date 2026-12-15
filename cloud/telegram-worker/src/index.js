@@ -61,7 +61,7 @@ function parseMessage(text){
 const keyboard={keyboard:[[{text:"➕ ثبت درآمد"},{text:"➖ ثبت هزینه"}],[{text:"📊 گزارش روزانه"},{text:"🔎 جستجوی تراکنش"}],[{text:"👥 عملکرد همکاران"},{text:"💾 پشتیبان‌گیری"}],[{text:"❔ راهنما"}]],resize_keyboard:true};
 async function welcome(env,chat,limited=false){
   const limitedKeyboard={keyboard:[[{text:"➕ ثبت درآمد"},{text:"📦 ثبت اشتراک VPN"}],[{text:"❔ راهنما"}]],resize_keyboard:true};
-  const text=limited?"سلام! دسترسی ادمین ثبت برایت فعال است.\nفقط می‌توانی درآمد و اشتراک VPN ثبت کنی.\nبرای ثبت درآمد بنویس: درآمد ۵۰۰۰۰۰ تومان بابت تعمیر گوشی":"سلام! ربات حسابینو فعال است.\n\nپیام ثبت را این‌طور بفرست:\nدرآمد ۵۰۰۰۰۰ تومان بابت تعمیر گوشی\nهزینه ۱۵۰۰۰۰ تومان بابت خرید قطعه\n\nپیش‌نمایش می‌آید و فقط با تأیید تو ثبت می‌شود.";
+  const text=limited?"سلام! دسترسی ادمین ثبت برایت فعال است.\nفقط می‌توانی درآمد و اشتراک VPN ثبت کنی.\nبرای ثبت درآمد بنویس: درآمد ۵۰۰۰۰۰ تومان بابت تعمیر گوشی":"سلام! ربات حسابینو فعال است.\n\nپیام ثبت را این‌طور بفرست:\nدرآمد ۵۰۰۰۰۰ تومان بابت تعمیر گوشی\nهزینه ۱۵۰۰۰۰ تومان بابت خرید قطعه\n\nپیش‌نمایش می‌آید و فقط با تأیید تو ثبت می‌شود.\n\nدستورات مدیر: /search عبارت · /team · /backup\nتنظیم پورسانت: /commission شناسه_همکار درصد\nرسید: /receipt شناسه_ثبت";
   return tg(env,"sendMessage",{chat_id:chat,text,reply_markup:limited?limitedKeyboard:keyboard});
 }
 async function audit(env,chat,action,p={},name=""){
