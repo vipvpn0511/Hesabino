@@ -322,3 +322,18 @@ test('Telegram ledger preserves the original server transaction date when syncin
  assert.match(bridge,/stamp\.getFullYear\(\)/);
  assert.match(bridge,/Hesabino Telegram Cloud v12/);
 });
+
+
+test('Quick action plus opens income, expense and debt actions and no longer adds a second AI star', async () => {
+ const quick=await read('quick-actions.js');
+ assert.match(quick,/id='hes-quick-fab'/);
+ assert.match(quick,/data-quick-kind="debt"/);
+ assert.match(quick,/\[data-a="list"\]\[data-k="debt"\]/);
+ assert.doesNotMatch(quick,/hes-ai-star/);
+});
+
+test('Daily AI card contains the financial chat entry and the duplicate floating assistant is removed', async () => {
+ const [index,intelligence]=await Promise.all([read('index.html'),read('finance-intelligence.js')]);
+ assert.match(index,/data-fi="assistant"[^>]*>گفتگو با دستیار مالی/);
+ assert.doesNotMatch(intelligence,/hes-fin-assistant-fab/);
+});
