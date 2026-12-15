@@ -235,7 +235,7 @@ test('dashboard includes deposit bell feedback and TGJU market source', async ()
  assert.match(js, /hes-bell-ring/);
  assert.match(js, /hesDepositAlert/);
  assert.match(js, /AudioContext/);
- assert.ok(js.includes('https://hesabino-telegram-cloud.aliboysad2021.workers.dev/market?symbol='));
+ assert.ok(js.includes("https://hesabino-telegram-cloud.aliboysad2021.workers.dev/market'"));
  assert.match(js, /price_dollar_rl/);
  assert.match(js, /geram18/);
  assert.match(js, /S\.px\.freshness=stale\?'stale':'live'/);
@@ -259,8 +259,8 @@ test('TGJU quotes are used for USD and 18k gold, with rial-to-toman conversion a
  assert.ok(js.includes('https://hesabino-telegram-cloud.aliboysad2021.workers.dev/market?symbol='));
  assert.match(js, /price_dollar_rl/);
  assert.match(js, /geram18/);
- assert.match(js, /rial\/10/);
- assert.match(worker, /https:\/\/api\.tgju\.org\/v1\/items\//);
+ assert.match(worker, /Math\.round\(rial\/10\)/);
+ assert.match(worker, /call1\.tgju\.org\/ajax\.json/);
  assert.match(js, /منبع TGJU/);
  assert.match(js, /60000/);
  assert.doesNotMatch(js, /persiantoolbox\.ir/);
@@ -281,7 +281,7 @@ test('TGJU timestamps remain numeric for date formatting while human-readable up
  assert.match(js, /S\.px\.t=stamp/);
  assert.match(js, /S\.px\.updated=date/);
  assert.match(js, /new Date\(p\.t\)\.toLocaleString/);
- assert.match(html, /منبع: TGJU؛ زمان دریافت/);
+ assert.match(html, /واحد نمایش: تومان/);
  assert.match(html, /g\?\{g18:g,gold:g\}/);
  assert.match(sw, /hesabino-v116-tgju-market/);
 });
@@ -293,7 +293,7 @@ test('financial calendar is shipped to web, offline cache and Android build', as
 });
 test('market prices are proxied by the Cloudflare Worker and cached with stale fallback', async () => {
  const [dash,worker]=await Promise.all([read('premium-livx-dashboard.js'),read('cloud/telegram-worker/src/index.js')]);
- assert.match(dash,/hesabino-telegram-cloud\.aliboysad2021\.workers\.dev\/market\?symbol=/);
+ assert.match(dash,/hesabino-telegram-cloud\.aliboysad2021\.workers\.dev\/market'/);
  assert.doesNotMatch(dash,/const TGJU_ITEM='https:\/\/api\.tgju\.org/);
- assert.match(worker,/async function publicMarket/);assert.match(worker,/price_dollar_rl.*geram18/);assert.match(worker,/X-Hesabino-Price-State/);assert.match(worker,/cached\.body/);
+ assert.match(worker,/async function publicMarket/);assert.match(worker,/price_dollar_rl.*geram18/);assert.match(worker,/call1\.tgju\.org/);assert.match(worker,/call3\.tgju\.org/);assert.match(worker,/X-Hesabino-Price-State/);assert.match(worker,/cached\.body/);
 });
