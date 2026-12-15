@@ -65,7 +65,7 @@ async function welcome(env,chat,limited=false){
   return tg(env,"sendMessage",{chat_id:chat,text,reply_markup:limited?limitedKeyboard:keyboard});
 }
 async function audit(env,chat,action,p={},name=""){
- await env.DB.prepare("INSERT INTO activity(id,chat_id,actor_name,action,kind,amount,description,ref_id,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)").bind(crypto.randomUUID(),String(chat),String(name||""),action,String(p.kind||""),Math.round(Number(p.amount)||0),String(p.description||"").slice(0,180),String(p.id||""),String(p.photo_file_id||""),now()).run();
+ await env.DB.prepare("INSERT INTO activity(id,chat_id,actor_name,action,kind,amount,description,ref_id,photo_file_id,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)").bind(crypto.randomUUID(),String(chat),String(name||""),action,String(p.kind||""),Math.round(Number(p.amount)||0),String(p.description||"").slice(0,180),String(p.id||""),String(p.photo_file_id||""),now()).run();
 }
 async function teamReport(env,chat){
  const r=await env.DB.prepare("SELECT chat_id,actor_name,COUNT(*) n,SUM(amount) total FROM activity WHERE action='approved' AND kind='inc' AND created_at>=datetime('now','-30 days') GROUP BY chat_id,actor_name ORDER BY total DESC LIMIT 20").all();
