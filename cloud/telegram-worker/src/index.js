@@ -70,7 +70,7 @@ async function audit(env,chat,action,p={},name=""){
 async function teamReport(env,chat){
  const r=await env.DB.prepare("SELECT chat_id,actor_name,COUNT(*) n,SUM(amount) total FROM activity WHERE action='approved' AND kind='inc' AND created_at>=datetime('now','-30 days') GROUP BY chat_id,actor_name ORDER BY total DESC LIMIT 20").all();
  const rows=r.results||[];
- const body=rows.length?rows.map((x,i)=>(i+1)+'. '+(x.actor_name||x.chat_id)+' · '+fa(x.n)+' ثبت · '+fa(x.total)+' تومان').join('\n'):'در ۳۰ روز اخیر درآمدی ثبت نشده است.';
+ const body=rows.length?(await Promise.all(rows.map(async (x,i)=>{const pct=Math.min(50,Math.max(0,Number(await setting(env.DB,"commission_"+x.chat_id))||0));const cut=Math.round((Number(x.total)||0)*pct/100);return (i+1)+". "+(x.actor_name||x.chat_id)+" · "+fa(x.n)+" ثبت · "+fa(x.total)+" تومان"+(pct?"\\nپورسانت "+pct+"٪: "+fa(cut)+" تومان":"")}))).join("\\n\\n"):"در ۳۰ روز اخیر درآمدی ثبت نشده است.";
  await tg(env,'sendMessage',{chat_id:chat,text:'👥 عملکرد همکاران\n'+body});
 }
 async function searchHistory(env,chat,q){
@@ -171,7 +171,7 @@ async function onUpdate(req,env){
   if(/^\/start(?:@\w+)?$/i.test(text)||text==="❔ راهنما"){await welcome(env,chat,limited);return new Response("ok")}
   if(text==="💾 پشتیبان‌گیری"||/^\/backup$/i.test(text)){if(limited){await tg(env,"sendMessage",{chat_id:chat,text:"فقط مدیر اصلی به این بخش دسترسی دارد."});return new Response("ok")}await sendBackup(env,chat);return new Response("ok")}
   if(text==="🔎 جستجوی تراکنش"){await tg(env,"sendMessage",{chat_id:chat,text:"برای جستجو بنویس: /search تعمیر گوشی"});return new Response("ok")}
-  if(text==="👥 عملکرد همکاران"||/^\/team$/i.test(text)){if(limited){await tg(env,"sendMessage",{chat_id:chat,text:"فقط مدیر اصلی به این بخش دسترسی دارد."});return new Response("ok")}await teamReport(env,chat);return new Response("ok")}
+  if(/^\/commission\\s+\\d{5,20}\\s+\\d{1,2}$/i.test(text)){if(limited){await tg(env,"sendMessage",{chat_id:chat,text:"فقط مدیر اصلی می‌تواند پورسانت تعیین کند."});return new Response("ok")}const parts=text.split(/\\s+/);const pct=Number(parts[2]);if(pct>50){await tg(env,"sendMessage",{chat_id:chat,text:"درصد پورسانت باید بین صفر تا ۵۰ باشد."});return new Response("ok")}await setting(env.DB,"commission_"+parts[1],String(pct));await tg(env,"sendMessage",{chat_id:chat,text:"✅ پورسانت "+parts[1]+" روی "+pct+"٪ تنظیم شد."});return new Response("ok")}\n  if(text==="👥 عملکرد همکاران"||/^\/team$/i.test(text)){if(limited){await tg(env,"sendMessage",{chat_id:chat,text:"فقط مدیر اصلی به این بخش دسترسی دارد."});return new Response("ok")}await teamReport(env,chat);return new Response("ok")}
   if(/^\/search(?:\s+|$)/i.test(text)){if(limited){await tg(env,"sendMessage",{chat_id:chat,text:"جستجو فقط برای مدیر اصلی فعال است."});return new Response("ok")}await searchHistory(env,chat,text.replace(/^\/search(?:@\w+)?\s*/i,""));return new Response("ok")}
   if(text==="📊 گزارش روزانه"||/^\/report$/i.test(text)){if(limited){await tg(env,"sendMessage",{chat_id:chat,text:"این بخش برای ادمین اصلی فعال است."});return new Response("ok")}await report(env,chat);return new Response("ok")}
   if(text==="➕ ثبت درآمد"||text==="➖ ثبت هزینه"||text==="📦 ثبت اشتراک VPN"){if(limited&&text==="➖ ثبت هزینه"){await tg(env,"sendMessage",{chat_id:chat,text:"اجازه ثبت هزینه را نداری."});return new Response("ok") }
