@@ -106,6 +106,23 @@ async function vpnReminders(env){
   if(days<0&&!x.reminded_expired){await tg(env,"sendMessage",{chat_id:x.owner_chat,text:"🔴 اشتراک منقضی شد: "+x.username+" · "+x.service});await env.DB.prepare("UPDATE vpn_subscriptions SET reminded_expired=1 WHERE id=?").bind(x.id).run()}
  }
 }
+async function smartTelegramAnswer(env,chat,question){
+ const row=await env.DB.prepare("SELECT payload FROM snapshots WHERE id=1").first();
+ if(!row){await tg(env,"sendMessage",{chat_id:chat,text:"برای پاسخ دقیق، ابتدا حسابینو را باز کن تا اطلاعات مالی با فضای ابری همگام شود."});return}
+ let x={};try{x=JSON.parse(row.payload||"{}")}catch(_){x={}}
+ const q=norm(question),money=n=>fa(Math.round(Number(n)||0))+" تومان";
+ const income=Number(x.income_month)||0,expense=Number(x.expense_month)||0,profit=income-expense;
+ let answer="";
+ if(/امروز|روزانه/.test(q)&&/درآمد|فروش|دریافت/.test(q))answer="درآمد امروز: "+money(x.income_today)+".";
+ else if(/امروز|روزانه/.test(q)&&/هزینه|خرج|پرداخت/.test(q))answer="هزینه امروز: "+money(x.expense_today)+".";
+ else if(/امروز|روزانه/.test(q)&&/سود|مانده|خالص/.test(q))answer="مانده امروز (درآمد منهای هزینه): "+money((Number(x.income_today)||0)-(Number(x.expense_today)||0))+".";
+ else if(/هزینه|خرج/.test(q))answer="هزینه ثبت‌شده این ماه: "+money(expense)+".";
+ else if(/درآمد|فروش|دریافت/.test(q))answer="درآمد ثبت‌شده این ماه: "+money(income)+".";
+ else if(/سود|مانده|خالص/.test(q))answer="مانده درآمد منهای هزینه این ماه: "+money(profit)+". "+(profit<0?"هزینه‌ها از درآمد بیشتر بوده‌اند.":"");
+ else if(/موجودی|بالانس|حساب/.test(q))answer="موجودی خالص ثبت‌شده: "+money(x.balance)+". برای موجودی قطعی، مانده بانک را با صورت‌حساب تطبیق بده.";
+ else answer="می‌توانی بپرسی: درآمد این ماه چقدر است؟ هزینه امروز چقدر شد؟ سود این ماه چقدر است؟ موجودی ثبت‌شده چقدر است؟";
+ await tg(env,"sendMessage",{chat_id:chat,text:"🤖 دستیار مالی حسابینو\n"+answer+"\n\nآخرین همگام‌سازی: "+(x.updated_at||"نامشخص")+"\nپاسخ بر اساس خلاصه همگام‌شده حسابینو است."});
+}
 async function report(env,chat){
   const row=await env.DB.prepare("SELECT payload FROM snapshots WHERE id=1").first();
   if(!row){await tg(env,"sendMessage",{chat_id:chat,text:"هنوز خلاصه حسابینو با سرور همگام نشده است. یک‌بار برنامه حسابینو را باز کن و همگام‌سازی ابری را فعال کن."});return}
@@ -168,6 +185,7 @@ async function onUpdate(req,env){
   }
   const msg=u.message;if(!msg?.text&&!msg?.caption&&!msg?.photo)return new Response("ok");
   const text=String(msg.text||msg.caption||"").trim();
+  if(!limited&&(/^\\/ask(?:@\\w+)?\\s+/i.test(text)||(/[؟?]/.test(text)&&/(چقدر|چگونه|وضعیت|موجودی|سود|درآمد|هزینه|خرج|مانده)/.test(norm(text))))){const question=text.replace(/^\\/ask(?:@\\w+)?\\s*/i,"");await smartTelegramAnswer(env,chat,question);return new Response("ok");}
   if(/^\/receipt\s+[a-f0-9-]+$/i.test(text)){if(limited){await tg(env,"sendMessage",{chat_id:chat,text:"دریافت رسید فقط برای مدیر اصلی فعال است."});return new Response("ok")}await sendReceipt(env,chat,text.split(/\s+/)[1]);return new Response("ok")}
   if(msg.photo?.length&&!text){await tg(env,"sendMessage",{chat_id:chat,text:"برای پیوست فاکتور، عکس را همراه با شرح و مبلغ بفرست."});return new Response("ok")}
   if(/^\/start(?:@\w+)?$/i.test(text)||text==="❔ راهنما"){await welcome(env,chat,limited);return new Response("ok")}
