@@ -58,7 +58,7 @@ function parseMessage(text){
   const description=String(text).replace(/(?:رمز\s*عبور|پسورد|password)\s*:\s*[^\n]+/gi,"").replace(/https?:\/\/\S+/gi,"[لینک ورود حذف شد]").slice(0,160);
   return {kind:inc?"inc":"exp",amount,description,vpn,created_at:now()};
 }
-const keyboard={keyboard:[[{text:"➕ ثبت درآمد"},{text:"➖ ثبت هزینه"}],[{text:"📊 گزارش روزانه"},{text:"❔ راهنما"}]],resize_keyboard:true};
+const keyboard={keyboard:[[{text:"➕ ثبت درآمد"},{text:"➖ ثبت هزینه"}],[{text:"📊 گزارش روزانه"},{text:"🔎 جستجوی تراکنش"}],[{text:"👥 عملکرد همکاران"},{text:"💾 پشتیبان‌گیری"}],[{text:"❔ راهنما"}]],resize_keyboard:true};
 async function welcome(env,chat,limited=false){
   const limitedKeyboard={keyboard:[[{text:"➕ ثبت درآمد"},{text:"📦 ثبت اشتراک VPN"}],[{text:"❔ راهنما"}]],resize_keyboard:true};
   const text=limited?"سلام! دسترسی ادمین ثبت برایت فعال است.\nفقط می‌توانی درآمد و اشتراک VPN ثبت کنی.\nبرای ثبت درآمد بنویس: درآمد ۵۰۰۰۰۰ تومان بابت تعمیر گوشی":"سلام! ربات حسابینو فعال است.\n\nپیام ثبت را این‌طور بفرست:\nدرآمد ۵۰۰۰۰۰ تومان بابت تعمیر گوشی\nهزینه ۱۵۰۰۰۰ تومان بابت خرید قطعه\n\nپیش‌نمایش می‌آید و فقط با تأیید تو ثبت می‌شود.";
@@ -81,6 +81,24 @@ async function searchHistory(env,chat,q){
  const rows=r.results||[];
  const body=rows.map((x,i)=>(i+1)+') '+(x.kind==='inc'?'درآمد':x.kind==='exp'?'هزینه':x.action)+' '+fa(x.amount)+' تومان · '+x.description+' · '+x.created_at).join('\n');
  await tg(env,'sendMessage',{chat_id:chat,text:body||'نتیجه‌ای پیدا نشد.'});
+}
+async function sendBackup(env,chat){
+ const r=await env.DB.prepare("SELECT chat_id,actor_name,action,kind,amount,description,ref_id,created_at FROM activity ORDER BY created_at DESC LIMIT 3000").all();
+ const data={product:"Hesabino",created_at:now(),privacy:"VPN credentials are excluded",activity:r.results||[]};
+ const form=new FormData();form.set("chat_id",String(chat));form.set("caption","نسخه پشتیبان سوابق ثبت‌شده ربات حسابینو");
+ form.set("document",new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),"hesabino-backup.json");
+ const response=await fetch("https://api.telegram.org/bot"+env.BOT_TOKEN+"/sendDocument",{method:"POST",body:form});
+ const result=await response.json();if(!result.ok)throw new Error(result.description||"Backup failed");
+}
+async function vpnReminders(env){
+ const r=await env.DB.prepare("SELECT * FROM vpn_subscriptions WHERE reminded_3d=0 OR reminded_1d=0 OR reminded_expired=0").all();
+ const today=new Date().toISOString().slice(0,10);
+ for(const x of (r.results||[])){
+  const days=Math.ceil((Date.parse(x.end_date+"T00:00:00Z")-Date.parse(today+"T00:00:00Z"))/86400000);
+  if(days<=3&&days>1&&!x.reminded_3d){await tg(env,"sendMessage",{chat_id:x.owner_chat,text:"⏳ پایان اشتراک نزدیک است: "+x.username+" · "+x.service+" · "+x.end_date});await env.DB.prepare("UPDATE vpn_subscriptions SET reminded_3d=1 WHERE id=?").bind(x.id).run()}
+  if(days<=1&&days>=0&&!x.reminded_1d){await tg(env,"sendMessage",{chat_id:x.owner_chat,text:"⚠️ اشتراک امروز یا فردا تمام می‌شود: "+x.username+" · "+x.service});await env.DB.prepare("UPDATE vpn_subscriptions SET reminded_1d=1 WHERE id=?").bind(x.id).run()}
+  if(days<0&&!x.reminded_expired){await tg(env,"sendMessage",{chat_id:x.owner_chat,text:"🔴 اشتراک منقضی شد: "+x.username+" · "+x.service});await env.DB.prepare("UPDATE vpn_subscriptions SET reminded_expired=1 WHERE id=?").bind(x.id).run()}
+ }
 }
 async function report(env,chat){
   const row=await env.DB.prepare("SELECT payload FROM snapshots WHERE id=1").first();
@@ -137,6 +155,7 @@ async function onUpdate(req,env){
     await env.DB.prepare("INSERT OR IGNORE INTO approved(id,payload,status,created_at) VALUES(?,?,'ready',?)").bind(row.id,row.payload,now()).run();
     const p=JSON.parse(row.payload);
     await audit(env,chat,"approved",p,q.from?.first_name||q.from?.username||"");
+    if(p.vpnSale){const end=new Date(Date.now()+Math.max(1,Number(p.durationDays)||30)*86400000).toISOString().slice(0,10);for(const username of (p.usernames||[])){await env.DB.prepare("INSERT INTO vpn_subscriptions(id,username,service,end_date,owner_chat,actor_chat,created_at) VALUES(?,?,?,?,?,?,?)").bind(crypto.randomUUID(),String(username).slice(0,64),String(p.service||"vpn"),end,String(owner),String(chat),now()).run()}}
     if(chat!==owner)await tg(env,"sendMessage",{chat_id:owner,text:"🔔 همکار یک ثبت را تأیید کرد: "+fa(p.amount)+" تومان · "+String(p.description||"").slice(0,100)}).catch(()=>{});
     await tg(env,"sendMessage",{chat_id:chat,text:"✅ تأیید شد و در صف همگام‌سازی حسابینو قرار گرفت.\n"+(p.kind==="inc"?"درآمد":"هزینه")+": "+fa(p.amount)+" تومان\nبا باز شدن حسابینو، در دفتر مالی ثبت می‌شود."});
     return new Response("ok");
@@ -144,6 +163,8 @@ async function onUpdate(req,env){
   const msg=u.message;if(!msg?.text)return new Response("ok");
   const text=msg.text.trim();
   if(/^\/start(?:@\w+)?$/i.test(text)||text==="❔ راهنما"){await welcome(env,chat,limited);return new Response("ok")}
+  if(text==="💾 پشتیبان‌گیری"||/^\/backup$/i.test(text)){if(limited){await tg(env,"sendMessage",{chat_id:chat,text:"فقط مدیر اصلی به این بخش دسترسی دارد."});return new Response("ok")}await sendBackup(env,chat);return new Response("ok")}
+  if(text==="🔎 جستجوی تراکنش"){await tg(env,"sendMessage",{chat_id:chat,text:"برای جستجو بنویس: /search تعمیر گوشی"});return new Response("ok")}
   if(text==="👥 عملکرد همکاران"||/^\/team$/i.test(text)){if(limited){await tg(env,"sendMessage",{chat_id:chat,text:"فقط مدیر اصلی به این بخش دسترسی دارد."});return new Response("ok")}await teamReport(env,chat);return new Response("ok")}
   if(/^\/search(?:\s+|$)/i.test(text)){if(limited){await tg(env,"sendMessage",{chat_id:chat,text:"جستجو فقط برای مدیر اصلی فعال است."});return new Response("ok")}await searchHistory(env,chat,text.replace(/^\/search(?:@\w+)?\s*/i,""));return new Response("ok")}
   if(text==="📊 گزارش روزانه"||/^\/report$/i.test(text)){if(limited){await tg(env,"sendMessage",{chat_id:chat,text:"این بخش برای ادمین اصلی فعال است."});return new Response("ok")}await report(env,chat);return new Response("ok")}
@@ -195,6 +216,7 @@ async function setupWebhook(req,env,url){
   return json({ok:!!result});
 }
 async function scheduled(env){
+  await vpnReminders(env).catch(e=>console.error("VPN reminder error",e));
   const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Tehran",hour:"2-digit",minute:"2-digit",year:"numeric",month:"2-digit",day:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
   const get=t=>parts.find(p=>p.type===t)?.value;const hh=Number(get("hour")),mm=Number(get("minute")),date=get("year")+"-"+get("month")+"-"+get("day");
   if(hh!==21||mm>4)return;
