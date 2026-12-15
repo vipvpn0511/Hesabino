@@ -268,7 +268,7 @@ async function publicMarket(req,url){
  return json({error:"قیمت فعلاً از منبع TGJU دریافت نشد.",detail:errors.join(" | "),source:"TGJU"},503);
 }
 async function authorized(req,env){
-  const token=(req.headers.get("Authorization")||"").replace(/^Bearer\\s+/i,"");
+  const token=(req.headers.get("Authorization")||"").replace(/^Bearer\s+/i,"");
   if(!token)return null;const h=await hash(token);
   const device=await env.DB.prepare("SELECT id FROM devices WHERE token_hash=? AND active=1").bind(h).first();
   return device?.id||null;
