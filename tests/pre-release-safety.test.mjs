@@ -236,7 +236,7 @@ test('dashboard includes deposit bell feedback and TGJU market source', async ()
  assert.match(js, /hesDepositAlert/);
  assert.match(js, /AudioContext/);
  assert.ok(js.includes("https://hesabino-telegram-cloud.aliboysad2021.workers.dev/market'"));
- assert.match(js, /S\\.px\\.freshness=stale\\?'stale':'live'/);
+ assert.match(js, /S\.px\.freshness=stale\?'stale':'live'/);
  assert.match(js, /منبع TGJU/);
 });
 
@@ -255,16 +255,16 @@ test('six-tab navigation keeps debt and coworkers in Accounting and gives bank i
 test('TGJU quotes are used for USD and 18k gold, with rial-to-toman conversion and freshness labels', async () => {
  const [js, html, sw, worker] = await Promise.all([read('premium-livx-dashboard.js'), read('index.html'), read('sw.js'), read('cloud/telegram-worker/src/index.js')]);
  assert.ok(js.includes("https://hesabino-telegram-cloud.aliboysad2021.workers.dev/market'"));
- assert.match(worker, /price_dollar_rl/);
- assert.match(worker, /geram18/);
- assert.match(worker, /Math\\.round\\(rial\\/10\\)/);
- assert.match(worker, /call1\\.tgju\\.org\\/ajax\\.json/);
- assert.match(worker, /call3\\.tgju\\.org/);
+ assert.ok(worker.includes('price_dollar_rl'));
+ assert.ok(worker.includes('geram18'));
+ assert.ok(worker.includes('Math.round(rial/10)'));
+ assert.ok(worker.includes('call1.tgju.org/ajax.json'));
+ assert.ok(worker.includes('call3.tgju.org'));
  assert.match(js, /منبع TGJU/);
  assert.match(js, /60000/);
- assert.doesNotMatch(js, /persiantoolbox\\.ir/);
- assert.match(html, /window\\.refreshHesMarket\\(\\)/);
- assert.doesNotMatch(html, /render\\(\\);pxAuto\\(\\)/);
+ assert.doesNotMatch(js, /persiantoolbox\.ir/);
+ assert.match(html, /window\.refreshHesMarket\(\)/);
+ assert.doesNotMatch(html, /render\(\);pxAuto\(\)/);
  assert.match(sw, /hesabino-v116-tgju-market/);
 });
 
