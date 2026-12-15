@@ -284,3 +284,15 @@ test('TGJU timestamps remain numeric for date formatting while human-readable up
  assert.match(html, /g\?\{g18:g,gold:g\}/);
  assert.match(sw, /hesabino-v113-business-tools/);
 });
+
+test('financial calendar is shipped to web, offline cache and Android build', async () => {
+ const [html, sw, workflow, calendar] = await Promise.all([read('index.html'),read('sw.js'),read('.github/workflows/build.yml'),read('finance-calendar.js')]);
+ assert.match(html,/finance-calendar\.js/);assert.match(sw,/finance-calendar\.js/);assert.match(workflow,/cp finance-calendar\.js www\/finance-calendar\.js/);
+ assert.match(calendar,/S\.tx/);assert.match(calendar,/data-hes-cal-day/);assert.match(calendar,/daySheet\(date\)/);assert.match(calendar,/جمع|hes-cal-summary/);
+});
+test('market prices are proxied by the Cloudflare Worker and cached with stale fallback', async () => {
+ const [dash,worker]=await Promise.all([read('premium-livx-dashboard.js'),read('cloud/telegram-worker/src/index.js')]);
+ assert.match(dash,/hesabino-telegram-cloud\.aliboysad2021\.workers\.dev\/market\?symbol=/);
+ assert.doesNotMatch(dash,/const TGJU_ITEM='https:\/\/api\.tgju\.org/);
+ assert.match(worker,/async function publicMarket/);assert.match(worker,/price_dollar_rl.*geram18/);assert.match(worker,/X-Hesabino-Price-State/);assert.match(worker,/cached\.body/);
+});
