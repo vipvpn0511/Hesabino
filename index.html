@@ -444,7 +444,7 @@ function aiDailyCard(){
 let HES_MARKET=null,HES_MARKET_LOADING=false,HES_CAL_DATE=D();
 const marketFa=n=>Number(n||0).toLocaleString('fa-IR',{maximumFractionDigits:0});
 function marketSection(){
- const defs=[['usd','دلار آزاد','('inc',cur),exp=sum('exp',cur),ins=sum('ins',cur),debt=S.tx.filter(x=>x.k==='debt'&&x.s<0).reduce((a,x)=>a+x.a-(x.paid||0),0);
+ const inc=sum('inc',cur),exp=sum('exp',cur),ins=sum('ins',cur),debt=S.tx.filter(x=>x.k==='debt'&&x.s<0).reduce((a,x)=>a+x.a-(x.paid||0),0);
 const bal=sum('inc')-sum('exp')+(S.ba||[]).reduce((s,a)=>s+(a.open||0),0);const col=S.tx.filter(x=>x.k==='col'),net=col.reduce((a,x)=>a+x.a*(x.s||1),0);
 const pi=sum('inc',prevKey());const ch=pi?((inc-pi)/pi*100):null;
 const base=S.bud||inc,pct=base?Math.min(100,Math.round(exp/base*100)):0;
