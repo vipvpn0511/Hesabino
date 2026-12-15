@@ -64,6 +64,24 @@ async function welcome(env,chat,limited=false){
   const text=limited?"سلام! دسترسی ادمین ثبت برایت فعال است.\nفقط می‌توانی درآمد و اشتراک VPN ثبت کنی.\nبرای ثبت درآمد بنویس: درآمد ۵۰۰۰۰۰ تومان بابت تعمیر گوشی":"سلام! ربات حسابینو فعال است.\n\nپیام ثبت را این‌طور بفرست:\nدرآمد ۵۰۰۰۰۰ تومان بابت تعمیر گوشی\nهزینه ۱۵۰۰۰۰ تومان بابت خرید قطعه\n\nپیش‌نمایش می‌آید و فقط با تأیید تو ثبت می‌شود.";
   return tg(env,"sendMessage",{chat_id:chat,text,reply_markup:limited?limitedKeyboard:keyboard});
 }
+async function audit(env,chat,action,p={},name=""){
+ await env.DB.prepare("INSERT INTO activity(id,chat_id,actor_name,action,kind,amount,description,ref_id,created_at) VALUES(?,?,?,?,?,?,?,?,?)").bind(crypto.randomUUID(),String(chat),String(name||""),action,String(p.kind||""),Math.round(Number(p.amount)||0),String(p.description||"").slice(0,180),String(p.id||""),now()).run();
+}
+async function teamReport(env,chat){
+ const r=await env.DB.prepare("SELECT chat_id,actor_name,COUNT(*) n,SUM(amount) total FROM activity WHERE action='approved' AND kind='inc' AND created_at>=datetime('now','-30 days') GROUP BY chat_id,actor_name ORDER BY total DESC LIMIT 20").all();
+ const rows=r.results||[];
+ const body=rows.length?rows.map((x,i)=>(i+1)+'. '+(x.actor_name||x.chat_id)+' · '+fa(x.n)+' ثبت · '+fa(x.total)+' تومان').join('\n'):'در ۳۰ روز اخیر درآمدی ثبت نشده است.';
+ await tg(env,'sendMessage',{chat_id:chat,text:'👥 عملکرد همکاران\n'+body});
+}
+async function searchHistory(env,chat,q){
+ q=String(q||'').trim().slice(0,80);
+ if(q.length<2){await tg(env,'sendMessage',{chat_id:chat,text:'نمونه: /search تعمیر گوشی'});return}
+ const like='%'+q.replace(/[%_]/g,'')+'%';
+ const r=await env.DB.prepare('SELECT actor_name,action,kind,amount,description,created_at FROM activity WHERE description LIKE ? OR CAST(amount AS TEXT) LIKE ? ORDER BY created_at DESC LIMIT 15').bind(like,like).all();
+ const rows=r.results||[];
+ const body=rows.map((x,i)=>(i+1)+') '+(x.kind==='inc'?'درآمد':x.kind==='exp'?'هزینه':x.action)+' '+fa(x.amount)+' تومان · '+x.description+' · '+x.created_at).join('\n');
+ await tg(env,'sendMessage',{chat_id:chat,text:body||'نتیجه‌ای پیدا نشد.'});
+}
 async function report(env,chat){
   const row=await env.DB.prepare("SELECT payload FROM snapshots WHERE id=1").first();
   if(!row){await tg(env,"sendMessage",{chat_id:chat,text:"هنوز خلاصه حسابینو با سرور همگام نشده است. یک‌بار برنامه حسابینو را باز کن و همگام‌سازی ابری را فعال کن."});return}
