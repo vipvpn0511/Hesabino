@@ -27,7 +27,9 @@ function addApproved(p){
  const amount=Math.round(Number(p.amount)||0);if(!(amount>0))throw new Error('مبلغ تراکنش ابری نامعتبر است.');
  const kind=p.kind==='inc'?'inc':p.kind==='exp'?'exp':'';
  if(!kind)throw new Error('نوع تراکنش ابری نامعتبر است.');
- const createdAt=Date.parse(p.created_at||'');\n const stamp=Number.isFinite(createdAt)?new Date(createdAt):new Date();\n const date=[stamp.getFullYear(),String(stamp.getMonth()+1).padStart(2,'0'),String(stamp.getDate()).padStart(2,'0')].join('-'),desc=String(p.description||'ثبت از تلگرام').slice(0,160);
+ const createdAt=Date.parse(p.created_at||'');
+ const stamp=Number.isFinite(createdAt)?new Date(createdAt):new Date();
+ const date=[stamp.getFullYear(),String(stamp.getMonth()+1).padStart(2,'0'),String(stamp.getDate()).padStart(2,'0')].join('-'),desc=String(p.description||'ثبت از تلگرام').slice(0,160);
  if(p.vpnSale&&kind==='inc'){
   S.vc=S.vc||[];S.vp=S.vp||[];S.vs=S.vs||[];S.tx=S.tx||[];
   const names=Array.isArray(p.usernames)&&p.usernames.length?p.usernames:['فروش تلگرامی'];
