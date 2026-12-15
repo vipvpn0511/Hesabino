@@ -213,6 +213,31 @@ async function onUpdate(req,env){
   await tg(env,"sendMessage",{chat_id:chat,text:"🧾 پیش‌نمایش ثبت\n\nنوع: "+label+"\nمبلغ: "+fa(p.amount)+" تومان\nشرح: "+p.description+"\nمحل ثبت: "+(p.vpnSale?"پنل فروش VPN و درآمد حسابینو":p.vpn?"پنل مستقل VPN":"حسابینو") +(p.vpnSale?"\nسرویس: "+(p.service==="tunnelino"?"تونلینو":p.service==="saronet"?"سارونت":"VPN")+"\nمدت: "+p.durationDays+" روز\nپلتفرم: "+p.platform+"\nتعداد اکانت: "+Math.max(1,(p.usernames||[]).length):"")+"\n\nتأیید می‌کنی؟",reply_markup:{inline_keyboard:[[{text:"✅ تأیید و ثبت",callback_data:"txn:approve:"+uuid},{text:"لغو",callback_data:"txn:cancel:"+uuid}]]}});
   return new Response("ok");
 }
+
+let hesMarketEdgeCache=new Map();
+async function publicMarket(req,url){
+ const symbol=String(url.searchParams.get("symbol")||"");
+ if(!["price_dollar_rl","geram18"].includes(symbol))return json({error:"نماد قیمت مجاز نیست."},400);
+ const cached=hesMarketEdgeCache.get(symbol),time=Date.now();
+ if(cached&&time-cached.at<30000)return new Response(cached.body,{status:200,headers:{"Content-Type":"application/json; charset=utf-8",...cors,"Cache-Control":"public, max-age=20","X-Hesabino-Price-State":"fresh"}});
+ try{
+  const upstream=await fetch("https://api.tgju.org/v1/items/"+symbol,{headers:{Accept:"application/json"},signal:AbortSignal.timeout(8000),cf:{cacheTtl:0,cacheEverything:false}});
+  if(!upstream.ok)throw new Error("منبع قیمت پاسخ مناسب نداد ("+upstream.status+")");
+  const payload=await upstream.json();
+  const item=payload?.item||payload?.data?.item||payload?.data||payload;
+  const price=item?.price??item?.last_price??item?.value;
+  const raw=price&&typeof price==="object"?(price.value??price.amount??price.text):price;
+  const digits=String(raw??"").replace(/[۰-۹]/g,c=>"۰۱۲۳۴۵۶۷۸۹".indexOf(c)).replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/[٬,،\s]/g,"").replace(/[^0-9.]/g,"");
+  if(!(Number(digits)>0))throw new Error("ساختار قیمت دریافتی معتبر نیست.");
+  const body=JSON.stringify({...payload,_hesabino:{symbol,fetchedAt:new Date().toISOString(),source:"TGJU"}});
+  hesMarketEdgeCache.set(symbol,{body,at:time});
+  return new Response(body,{status:200,headers:{"Content-Type":"application/json; charset=utf-8",...cors,"Cache-Control":"public, max-age=20","X-Hesabino-Price-State":"fresh"}});
+ }catch(error){
+  if(cached)return new Response(cached.body,{status:200,headers:{"Content-Type":"application/json; charset=utf-8",...cors,"Cache-Control":"no-store","X-Hesabino-Price-State":"stale"}});
+  return json({error:"قیمت فعلاً از منبع TGJU دریافت نشد.",detail:String(error?.message||error),source:"TGJU"},503);
+ }
+}
+
 async function authorized(req,env){
   const token=(req.headers.get("Authorization")||"").replace(/^Bearer\s+/i,"");
   if(!token)return false;const h=await hash(token);
@@ -260,6 +285,7 @@ export default {
       if(url.pathname==="/admin/status"&&req.method==="GET"){const keys=Object.keys(env);return json({available_binding_names:keys,admin_key_property_present:Object.prototype.hasOwnProperty.call(env,"ADMIN_KEY"),bot_token_property_present:Object.prototype.hasOwnProperty.call(env,"BOT_TOKEN"),webhook_secret_property_present:Object.prototype.hasOwnProperty.call(env,"TG_WEBHOOK_SECRET"),pair_code_property_present:Object.prototype.hasOwnProperty.call(env,"PAIR_CODE"),database_bound:!!env.DB});}
       if(url.pathname==="/admin"&&req.method==="GET")return new Response(`<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>اتصال تلگرام حسابینو</title><body style="font-family:sans-serif;max-width:520px;margin:40px auto;padding:20px;background:#f4f7fb;color:#172033"><h2>فعال‌سازی ربات تلگرام حسابینو</h2><p>کلید ADMIN_KEY را وارد کن. این مقدار فقط به همین سرور ارسال می‌شود.</p><input id="k" type="password" placeholder="ADMIN_KEY" style="box-sizing:border-box;width:100%;padding:14px;margin:12px 0;border:1px solid #ccd3df;border-radius:10px"><button id="b" style="padding:13px 20px;border:0;border-radius:10px;background:#1769e0;color:white">فعال‌سازی Webhook</button><pre id="o" style="white-space:pre-wrap"></pre><script>document.getElementById('b').onclick=async()=>{const o=document.getElementById('o');o.textContent='در حال اتصال...';try{const r=await fetch('/admin/set-webhook',{method:'POST',headers:{'X-Admin-Key':document.getElementById('k').value}});const t=await r.text();o.textContent=r.ok?'اتصال انجام شد: '+t:'خطا ('+r.status+'): '+t}catch(e){o.textContent='خطا در ارتباط: '+e.message}}</script></body></html>`,{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store"}});
       if(url.pathname==="/health")return json({ok:true,service:"hesabino-telegram-cloud",time:now()});
+      if(url.pathname==="/market"&&req.method==="GET")return await publicMarket(req,url);
       if(url.pathname==="/telegram"&&req.method==="POST")return onUpdate(req,env);
       if(url.pathname==="/admin/set-webhook"&&req.method==="POST")return setupWebhook(req,env,url);
       if(url.pathname.startsWith("/api/"))return api(req,env,url);
