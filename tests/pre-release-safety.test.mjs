@@ -236,8 +236,8 @@ test('dashboard includes deposit bell feedback and TGJU market source', async ()
  assert.match(js, /hesDepositAlert/);
  assert.match(js, /AudioContext/);
  assert.ok(js.includes("https://hesabino-telegram-cloud.aliboysad2021.workers.dev/market'"));
- assert.match(js, /price_dollar_rl/);
- assert.match(js, /geram18/);
+ assert.match(worker, /price_dollar_rl/);
+ assert.match(worker, /geram18/);
  assert.match(js, /S\.px\.freshness=stale\?'stale':'live'/);
  assert.match(js, /منبع TGJU/);
 });
@@ -280,7 +280,7 @@ test('TGJU timestamps remain numeric for date formatting while human-readable up
  const [js, html, sw] = await Promise.all([read('premium-livx-dashboard.js'), read('index.html'), read('sw.js')]);
  assert.match(js, /S\.px\.t=stamp/);
  assert.match(js, /S\.px\.updated=date/);
- assert.match(js, /new Date\(t\)\.toLocaleString/);
+ assert.match(js, /function marketStamp\(t\)/);
  assert.match(html, /واحد نمایش: تومان/);
  assert.match(html, /g\?\{g18:g,gold:g\}/);
  assert.match(sw, /hesabino-v116-tgju-market/);
