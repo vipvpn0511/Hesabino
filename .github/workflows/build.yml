@@ -73,6 +73,7 @@ jobs:
           cp premium-transactions.js www/premium-transactions.js
           cp premium-livx-dashboard.js www/premium-livx-dashboard.js
           cp premium-business-tools.js www/premium-business-tools.js
+          cp finance-calendar.js www/finance-calendar.js
           cp telegram-ledger.js www/telegram-ledger.js
           mkdir -p www/bank-logos
           cp bank-logos/*.svg www/bank-logos/
@@ -90,6 +91,7 @@ jobs:
           node --check premium-transactions.js
           node --check premium-livx-dashboard.js
           node --check premium-business-tools.js
+          node --check finance-calendar.js
           node --check telegram-ledger.js
           node --check offline-banking.js
           node --check tools/gen-icons.js
