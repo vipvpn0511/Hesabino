@@ -215,29 +215,49 @@ async function onUpdate(req,env){
 }
 
 let hesMarketEdgeCache=new Map();
-async function publicMarket(req,url){
- const symbol=String(url.searchParams.get("symbol")||"");
- if(!["price_dollar_rl","geram18"].includes(symbol))return json({error:"نماد قیمت مجاز نیست."},400);
- const cached=hesMarketEdgeCache.get(symbol),time=Date.now();
- if(cached&&time-cached.at<30000)return new Response(cached.body,{status:200,headers:{"Content-Type":"application/json; charset=utf-8",...cors,"Cache-Control":"public, max-age=20","X-Hesabino-Price-State":"fresh"}});
- try{
-  const upstream=await fetch("https://api.tgju.org/v1/items/"+symbol,{headers:{Accept:"application/json"},signal:AbortSignal.timeout(8000),cf:{cacheTtl:0,cacheEverything:false}});
-  if(!upstream.ok)throw new Error("منبع قیمت پاسخ مناسب نداد ("+upstream.status+")");
-  const payload=await upstream.json();
-  const item=payload?.item||payload?.data?.item||payload?.data||payload;
-  const price=item?.price??item?.last_price??item?.value;
-  const raw=price&&typeof price==="object"?(price.value??price.amount??price.text):price;
-  const digits=String(raw??"").replace(/[۰-۹]/g,c=>"۰۱۲۳۴۵۶۷۸۹".indexOf(c)).replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/[٬,،\s]/g,"").replace(/[^0-9.]/g,"");
-  if(!(Number(digits)>0))throw new Error("ساختار قیمت دریافتی معتبر نیست.");
-  const body=JSON.stringify({...payload,_hesabino:{symbol,fetchedAt:new Date().toISOString(),source:"TGJU"}});
-  hesMarketEdgeCache.set(symbol,{body,at:time});
-  return new Response(body,{status:200,headers:{"Content-Type":"application/json; charset=utf-8",...cors,"Cache-Control":"public, max-age=20","X-Hesabino-Price-State":"fresh"}});
- }catch(error){
-  if(cached){let staleBody=cached.body;try{const old=JSON.parse(cached.body);staleBody=JSON.stringify({...old,_hesabino:{...(old._hesabino||{}),stale:true}})}catch(_){}return new Response(staleBody,{status:200,headers:{"Content-Type":"application/json; charset=utf-8",...cors,"Cache-Control":"no-store","X-Hesabino-Price-State":"stale"}})}
-  return json({error:"قیمت فعلاً از منبع TGJU دریافت نشد.",detail:String(error?.message||error),source:"TGJU"},503);
+function parseTgjuMarketFeed(feed,fetchedAt=new Date().toISOString()){
+ const current=feed?.current||feed?.data?.current;
+ if(!current||typeof current!=="object")throw new Error("ساختار داده بازار TGJU معتبر نیست.");
+ const specs={usd:"price_dollar_rl",eur:"price_eur",gold18:"geram18",coin:"sekee",half:"nim",quarter:"rob"};
+ const prices={},marketTimes={};
+ const numberOf=raw=>{
+  const source=raw&&typeof raw==="object"?(raw.value??raw.p??raw.text):raw;
+  const digits=String(source??"").replace(/[۰-۹]/g,c=>"۰۱۲۳۴۵۶۷۸۹".indexOf(c)).replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/[٬,،\\s]/g,"").replace(/[^0-9.-]/g,"");
+  const n=Number(digits);return Number.isFinite(n)&&n>0?n:0;
+ };
+ for(const [name,key] of Object.entries(specs)){
+  const row=current[key];if(!row)continue;
+  const rial=numberOf(row.p??row.price??row.value);
+  if(rial>0)prices[name]=Math.round(rial/10);
+  const stamp=row.ts??row.t??row.time??"";
+  if(stamp)marketTimes[name]=String(stamp);
  }
+ if(!prices.usd||!prices.gold18)throw new Error("قیمت دلار یا طلای ۱۸ عیار در داده TGJU موجود نیست.");
+ return {ok:true,source:"TGJU",unit:"toman",fetchedAt,prices,marketTimes,sourceUrls:{usd:"https://www.tgju.org/profile/price_dollar_rl",gold18:"https://www.tgju.org/profile/geram18"}};
 }
-
+async function publicMarket(req,url){
+ const key="tgju-main";
+ const cached=hesMarketEdgeCache.get(key),time=Date.now();
+ if(cached&&time-cached.at<30000)return new Response(cached.body,{status:200,headers:{"Content-Type":"application/json; charset=utf-8",...cors,"Cache-Control":"public, max-age=20","X-Hesabino-Price-State":"fresh"}});
+ const errors=[];
+ for(const host of ["call1.tgju.org","call3.tgju.org"]){
+  try{
+   const upstream=await fetch("https://"+host+"/ajax.json?hesabino="+time,{headers:{Accept:"application/json","Cache-Control":"no-cache"},signal:AbortSignal.timeout(8000),cf:{cacheTtl:0,cacheEverything:false}});
+   if(!upstream.ok)throw new Error(host+" پاسخ "+upstream.status+" داد.");
+   const payload=await upstream.json();
+   const normalized=parseTgjuMarketFeed(payload,new Date().toISOString());
+   const body=JSON.stringify(normalized);
+   hesMarketEdgeCache.set(key,{body,at:time});
+   return new Response(body,{status:200,headers:{"Content-Type":"application/json; charset=utf-8",...cors,"Cache-Control":"public, max-age=20","X-Hesabino-Price-State":"fresh"}});
+  }catch(error){errors.push(String(error?.message||error))}
+ }
+ if(cached){
+  let staleBody=cached.body;
+  try{const old=JSON.parse(cached.body);staleBody=JSON.stringify({...old,stale:true})}catch(_){}
+  return new Response(staleBody,{status:200,headers:{"Content-Type":"application/json; charset=utf-8",...cors,"Cache-Control":"no-store","X-Hesabino-Price-State":"stale"}});
+ }
+ return json({error:"قیمت فعلاً از منبع TGJU دریافت نشد.",detail:errors.join(" | "),source:"TGJU"},503);
+}
 async function authorized(req,env){
   const token=(req.headers.get("Authorization")||"").replace(/^Bearer\s+/i,"");
   if(!token)return false;const h=await hash(token);
@@ -294,4 +314,4 @@ export default {
   },
   async scheduled(event,env,ctx){ctx.waitUntil(scheduled(env))}
 };
-export { parseMessage, parseSubscription };
+export { parseMessage, parseSubscription, parseTgjuMarketFeed };
