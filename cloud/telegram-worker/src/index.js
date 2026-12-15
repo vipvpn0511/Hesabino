@@ -61,7 +61,7 @@ function parseMessage(text){
 const keyboard={keyboard:[[{text:"➕ ثبت درآمد"},{text:"➖ ثبت هزینه"}],[{text:"📊 گزارش روزانه"},{text:"❔ راهنما"}]],resize_keyboard:true};
 async function welcome(env,chat,limited=false){
   const limitedKeyboard={keyboard:[[{text:"➕ ثبت درآمد"},{text:"📦 ثبت اشتراک VPN"}],[{text:"❔ راهنما"}]],resize_keyboard:true};
-  const text=limited?"سلام! دسترسی ادمین ثبت برایت فعال است.\\nفقط می‌توانی درآمد و اشتراک VPN ثبت کنی.\\nبرای ثبت درآمد بنویس: درآمد ۵۰۰۰۰۰ تومان بابت تعمیر گوشی":"سلام! ربات حسابینو فعال است.\\n\\nپیام ثبت را این‌طور بفرست:\\nدرآمد ۵۰۰۰۰۰ تومان بابت تعمیر گوشی\\nهزینه ۱۵۰۰۰۰ تومان بابت خرید قطعه\\n\\nپیش‌نمایش می‌آید و فقط با تأیید تو ثبت می‌شود.";
+  const text=limited?"سلام! دسترسی ادمین ثبت برایت فعال است.\nفقط می‌توانی درآمد و اشتراک VPN ثبت کنی.\nبرای ثبت درآمد بنویس: درآمد ۵۰۰۰۰۰ تومان بابت تعمیر گوشی":"سلام! ربات حسابینو فعال است.\n\nپیام ثبت را این‌طور بفرست:\nدرآمد ۵۰۰۰۰۰ تومان بابت تعمیر گوشی\nهزینه ۱۵۰۰۰۰ تومان بابت خرید قطعه\n\nپیش‌نمایش می‌آید و فقط با تأیید تو ثبت می‌شود.";
   return tg(env,"sendMessage",{chat_id:chat,text,reply_markup:limited?limitedKeyboard:keyboard});
 }
 async function report(env,chat){
@@ -88,17 +88,17 @@ async function onUpdate(req,env){
   const adminIds=JSON.parse((await setting(env.DB,"limited_admins"))||"[]");
   if(chat!==owner&&!adminIds.includes(chat))return new Response("ok");
   const limited=chat!==owner;
-  if(u.message?.text&&/^\\/addadmin\\s+\\d{5,20}$/i.test(u.message.text.trim())&&chat===owner){
-    const target=u.message.text.trim().split(/\\s+/)[1];
+  if(u.message?.text&&/^\/addadmin\s+\\d{5,20}$/i.test(u.message.text.trim())&&chat===owner){
+    const target=u.message.text.trim().split(/\s+/)[1];
     const current=JSON.parse((await setting(env.DB,"limited_admins"))||"[]");
     if(!current.includes(target))current.push(target);
     await setting(env.DB,"limited_admins",JSON.stringify(current));
-    await tg(env,"sendMessage",{chat_id:chat,text:"✅ ادمین ثبت اضافه شد.\\nشناسه: "+target+"\\nدسترسی: فقط درآمد و اشتراک VPN"});
+    await tg(env,"sendMessage",{chat_id:chat,text:"✅ ادمین ثبت اضافه شد.\nشناسه: "+target+"\nدسترسی: فقط درآمد و اشتراک VPN"});
     await tg(env,"sendMessage",{chat_id:target,text:"✅ دسترسی ادمین ثبت حسابینو فعال شد. /start را بفرست."}).catch(()=>{});
     return new Response("ok");
   }
-  if(u.message?.text&&/^\\/removeadmin\\s+\\d{5,20}$/i.test(u.message.text.trim())&&chat===owner){
-    const target=u.message.text.trim().split(/\\s+/)[1];
+  if(u.message?.text&&/^\/removeadmin\s+\\d{5,20}$/i.test(u.message.text.trim())&&chat===owner){
+    const target=u.message.text.trim().split(/\s+/)[1];
     const current=JSON.parse((await setting(env.DB,"limited_admins"))||"[]");
     await setting(env.DB,"limited_admins",JSON.stringify(current.filter(x=>x!==target)));
     await tg(env,"sendMessage",{chat_id:chat,text:"ادمین حذف شد: "+target});
