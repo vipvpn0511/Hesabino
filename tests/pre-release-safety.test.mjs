@@ -256,7 +256,7 @@ test('six-tab navigation keeps debt and coworkers in Accounting and gives bank i
 });
 test('TGJU quotes are used for USD and 18k gold, with rial-to-toman conversion and freshness labels', async () => {
  const [js, html, sw, worker] = await Promise.all([read('premium-livx-dashboard.js'), read('index.html'), read('sw.js'), read('cloud/telegram-worker/src/index.js')]);
- assert.ok(js.includes('https://hesabino-telegram-cloud.aliboysad2021.workers.dev/market?symbol='));
+ assert.ok(js.includes("https://hesabino-telegram-cloud.aliboysad2021.workers.dev/market'"));
  assert.match(js, /price_dollar_rl/);
  assert.match(js, /geram18/);
  assert.match(worker, /Math\.round\(rial\/10\)/);
@@ -280,7 +280,7 @@ test('TGJU timestamps remain numeric for date formatting while human-readable up
  const [js, html, sw] = await Promise.all([read('premium-livx-dashboard.js'), read('index.html'), read('sw.js')]);
  assert.match(js, /S\.px\.t=stamp/);
  assert.match(js, /S\.px\.updated=date/);
- assert.match(js, /new Date\(p\.t\)\.toLocaleString/);
+ assert.match(js, /new Date\(t\)\.toLocaleString/);
  assert.match(html, /واحد نمایش: تومان/);
  assert.match(html, /g\?\{g18:g,gold:g\}/);
  assert.match(sw, /hesabino-v116-tgju-market/);
