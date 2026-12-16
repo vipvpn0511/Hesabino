@@ -86,7 +86,12 @@ function syncWidget(){
  }catch(_){}
 }
 window.hesSyncFinanceWidget=syncWidget;
+// Keep the Android home-screen summary widget in step with every successful app render/save.
+try{const baseRender=render;render=function(){const out=baseRender.apply(this,arguments);syncWidget();return out}}catch(_){}
 window.addEventListener('load',()=>setTimeout(syncWidget,800),{once:true});
+window.addEventListener('pageshow',()=>setTimeout(syncWidget,250));
+window.addEventListener('focus',()=>setTimeout(syncWidget,250));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncWidget()});
 if(typeof window.settingsTilesHTML==='function'){
  const oldSettings=window.settingsTilesHTML;
  window.settingsTilesHTML=function(){return oldSettings()+'<div class="set g"><span>📊 ویجت مالی صفحه اصلی</span><button class="btn s" data-v="financewidgetopen">افزودن</button></div>'};
