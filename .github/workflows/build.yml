@@ -132,11 +132,9 @@ jobs:
 
       # --- Debug APK: always built, installable, no signing secrets required ---
       - name: Build debug APK
-        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
         run: cd android && chmod +x gradlew && ./gradlew assembleDebug
 
       - name: Upload debug APK
-        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
         uses: actions/upload-artifact@v4
         with:
           name: hesabino-debug-apk
