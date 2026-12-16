@@ -86,6 +86,7 @@ jobs:
           node --check home-redesign.js
           node --check vpn-isolation.js
           node --check smart-center.js
+          node --check quick-actions.js
           node --check finance-upgrades.js
           node --check finance-intelligence.js
           node --check premium-budget.js
