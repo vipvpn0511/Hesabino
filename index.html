@@ -1094,5 +1094,77 @@ try{
 <script src="./finance-calendar.js?v=1"></script>
 <script src="./quick-actions.js?v=4"></script>
 
+
+<script id="hesabino-bank-celebration-v1">
+(()=>{'use strict';
+if(window.__hesBankCelebrationV1)return;window.__hesBankCelebrationV1=true;
+const PREF='hesabino.bankCelebration.settings',PENDING='hesabino.bankCelebration.pending',SEEN='hesabino.bankCelebration.last';
+const defaults={effect:true,sound:true};
+const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(_){return d}};
+const prefs=()=>Object.assign({},defaults,read(PREF,{}));
+const money=n=>{try{return new Intl.NumberFormat('fa-IR').format(Math.round(Number(n)||0))}catch(_){return String(n)}};
+let active=false,root=null,closeTimer=null;
+function tone(){if(!prefs().sound)return;try{
+ const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+ const c=window.__hesBankPartyAudio||(window.__hesBankPartyAudio=new AC());
+ const play=()=>[659,784,988,1318].forEach((hz,i)=>{const t=c.currentTime+i*.105,o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(hz,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.065,t+.025);g.gain.exponentialRampToValueAtTime(.0001,t+.23);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.24)});
+ if(c.state==='suspended')c.resume().then(play).catch(()=>{});else play();
+ }catch(_){}}
+function settings(){
+ const p=prefs(),old=document.getElementById('hes-party-settings');if(old){old.remove();return}
+ const el=document.createElement('div');el.id='hes-party-settings';el.innerHTML='<div class="hes-party-pref"><b>تنظیمات بارش شاباش</b><label><input type="checkbox" data-party-pref="effect" '+(p.effect?'checked':'')+'> نمایش بارش اسکناس و سکه</label><label><input type="checkbox" data-party-pref="sound" '+(p.sound?'checked':'')+'> صدای جشن واریزی</label><button type="button" data-party-close>بستن</button></div>';
+ document.body.appendChild(el);
+ el.addEventListener('change',e=>{const k=e.target.dataset.partyPref;if(!k)return;const q=prefs();q[k]=e.target.checked;localStorage.setItem(PREF,JSON.stringify(q))});
+ el.addEventListener('click',e=>{if(e.target.closest('[data-party-close]'))el.remove()});
+}
+function finish(){if(!root)return;root.classList.add('hes-party-out');const r=root;root=null;active=false;clearTimeout(closeTimer);setTimeout(()=>r.remove(),450)}
+function show(data){
+ if(active)return;active=true;const p=prefs(),reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const el=document.createElement('div');root=el;el.id='hes-bank-party';el.innerHTML='<div class="hes-party-shade"></div><div class="hes-party-card"><button class="hes-party-close" aria-label="بستن">×</button><div class="hes-party-crown">✦ ✨ ✦</div><div class="hes-party-title">واریزی جدید مبارک!</div><div class="hes-party-amount">'+money(data.amount)+' <small>تومان</small></div><div class="hes-party-bank">'+String(data.bank||'حساب بانکی').replace(/[<>&"]/g,'')+'</div><div class="hes-party-sub">حسابینو برات شاباش می‌ریزه 💙</div><button class="hes-party-settings">تنظیمات جشن</button></div>';
+ if(p.effect&&!reduced){const rain=document.createElement('div');rain.className='hes-party-rain';const symbols=['💵','🪙','💸','✨'];for(let i=0;i<30;i++){const n=document.createElement('span');n.textContent=symbols[i%symbols.length];n.style.left=(Math.random()*100)+'%';n.style.animationDelay=(Math.random()*1.7)+'s';n.style.animationDuration=(2.7+Math.random()*1.8)+'s';n.style.setProperty('--spin',(Math.random()*540-270)+'deg');rain.appendChild(n)}el.appendChild(rain)}
+ document.body.appendChild(el);el.querySelector('.hes-party-close').addEventListener('click',finish);el.querySelector('.hes-party-settings').addEventListener('click',settings);
+ tone();closeTimer=setTimeout(finish,reduced?2600:5600);
+}
+function celebrate(data){
+ if(!data||Number(data.dir)!==1||!(Number(data.amount)>0))return;
+ const tx=(window.S&&Array.isArray(S.tx))?S.tx.slice().reverse().find(x=>x.sms&&x.k==='inc'&&Number(x.a)===Number(data.amount)):null;
+ const key=(tx&&tx.smsKey)||[data.bank,data.amount,Date.now()].join('|');
+ if(read(SEEN,'')===key)return;
+ try{localStorage.setItem(SEEN,key)}catch(_){}
+ const payload={amount:Number(data.amount),bank:String(data.bank||'حساب بانکی')};
+ if(document.hidden){try{localStorage.setItem(PENDING,JSON.stringify(payload))}catch(_){};return}
+ show(payload);
+}
+window.hesTxnNotify=celebrate;
+function pending(){if(document.hidden)return;const x=read(PENDING,null);if(!x)return;try{localStorage.removeItem(PENDING)}catch(_){}show(x)}
+document.addEventListener('visibilitychange',pending);
+window.addEventListener('pageshow',pending);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&root)finish()});
+const style=document.createElement('style');style.textContent=`
+#hes-bank-party{position:fixed;inset:0;z-index:9998;display:grid;place-items:center;padding:22px;overflow:hidden;font-family:Vazirmatn,Tahoma,sans-serif;direction:rtl}
+.hes-party-shade{position:absolute;inset:0;background:rgba(3,12,32,.48);backdrop-filter:blur(4px);animation:hesPartyFade .25s ease}
+.hes-party-card{position:relative;z-index:2;width:min(100%,360px);padding:28px 20px 20px;text-align:center;border:1px solid rgba(185,220,255,.35);border-radius:28px;color:#fff;background:linear-gradient(150deg,rgba(13,44,103,.97),rgba(4,17,48,.98));box-shadow:0 24px 80px #0008,inset 0 1px 0 #ffffff35;animation:hesPartyPop .45s cubic-bezier(.2,1.4,.4,1)}
+.hes-party-close{position:absolute;top:10px;left:12px;width:34px;height:34px;border-radius:50%;background:#ffffff18;color:#fff;font-size:25px}
+.hes-party-crown{font-size:28px;color:#f8d77b;letter-spacing:8px;margin-bottom:8px}
+.hes-party-title{font-size:21px;font-weight:900;color:#d9efff}
+.hes-party-amount{font-size:30px;font-weight:900;color:#ffe08a;margin:13px 0 4px;text-shadow:0 3px 18px #f4c85b55}
+.hes-party-amount small{font-size:13px;color:#fff}
+.hes-party-bank,.hes-party-sub{font-size:13px;color:#c5dcff;margin-top:8px}
+.hes-party-settings{margin-top:18px;padding:8px 14px;border:1px solid #ffffff30;border-radius:12px;color:#dcecff;background:#ffffff12;font:inherit;font-size:12px}
+.hes-party-rain{position:absolute;inset:-65px 0 0;z-index:1;pointer-events:none;overflow:hidden}
+.hes-party-rain span{position:absolute;top:-60px;font-size:27px;filter:drop-shadow(0 3px 5px #0005);animation:hesPartyFall 3.5s linear forwards}
+#hes-party-settings{position:fixed;inset:0;z-index:10001;display:grid;place-items:center;padding:20px;background:#02081799}
+.hes-party-pref{width:min(100%,340px);padding:22px;border-radius:22px;background:var(--bg2,#101c33);color:var(--tx,#fff);box-shadow:0 15px 50px #0008;display:grid;gap:16px}
+.hes-party-pref label{display:flex;align-items:center;gap:10px;font-size:14px}.hes-party-pref input{width:18px;height:18px;accent-color:#3475f6}
+.hes-party-pref button{padding:10px;border-radius:12px;background:#315fe8;color:white}
+.hes-party-out{opacity:0;transition:opacity .4s}
+@keyframes hesPartyFall{to{transform:translate3d(0,115vh,0) rotate(var(--spin));opacity:.15}}
+@keyframes hesPartyPop{from{transform:translateY(25px) scale(.82);opacity:0}to{transform:none;opacity:1}}
+@keyframes hesPartyFade{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.hes-party-card{animation:none}}
+`;document.head.appendChild(style);
+})();
+</script>
+
 </body>
 </html>
