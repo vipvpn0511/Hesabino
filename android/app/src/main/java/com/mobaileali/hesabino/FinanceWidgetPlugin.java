@@ -20,6 +20,10 @@ public class FinanceWidgetPlugin extends Plugin {
         pin(call, FinanceWidgetProvider.class);
     }
 
+    @PluginMethod public void pinDollarWidget(PluginCall call) {
+        pin(call, DollarWidgetProvider.class);
+    }
+
     @PluginMethod public void pinSummaryWidget(PluginCall call) {
         pin(call, FinanceSummaryWidgetProvider.class);
     }
