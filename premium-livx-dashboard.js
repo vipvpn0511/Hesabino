@@ -386,7 +386,7 @@ document.addEventListener('click',e=>{
  const p=e.target.closest('[data-hes-palette]');if(p){setPalette(p.dataset.hesPalette);return}
 },true);
 const oldSetSheet=window.setSheet;
-if(typeof oldSetSheet==='function'&&!oldSetSheet.__hesPalette){window.setSheet=function(){oldSetSheet();const sh=$('#sh');if(sh&&!sh.querySelector('[data-hes-palette]')){const box=document.createElement('div');box.innerHTML='<h3 style="font-size:14px;margin:14px 0 7px">رنگ‌بندی حسابینو</h3><div class="hes-theme-row"><button data-hes-palette="gold">مشکی و طلایی</button><button data-hes-palette="blue">آبی و سفید</button></div>';sh.appendChild(box);syncThemeButtons()}};window.setSheet.__hesPalette=true}
+if(typeof oldSetSheet==='function'&&!oldSetSheet.__hesPalette){window.setSheet=function(){oldSetSheet();const sh=$('#sh');if(sh&&!sh.querySelector('[data-hes-palette]')){const box=document.createElement('div');box.innerHTML='<h3 style="font-size:14px;margin:14px 0 7px">رنگ‌بندی حسابینو</h3><div class="hes-theme-row"><button data-hes-palette="gold">سفید و طلایی</button><button data-hes-palette="blue">سرمه‌ای و طلایی</button></div>';sh.appendChild(box);syncThemeButtons()}};window.setSheet.__hesPalette=true}
 
 // TGJU market feed. TGJU quotes Iranian market prices in Rial; the app displays Toman.
 let hesMarketBusy=false,hesMarketTimer=null;
@@ -447,4 +447,26 @@ render();
 refreshHesMarket();
 hesMarketTimer=setInterval(()=>{if(!document.hidden)refreshHesMarket()},60000);
 window.addEventListener('online',refreshHesMarket);
+
+/* Hesabino v122: clear, premium dual palettes — champagne white + midnight navy */
+(()=>{const st=document.createElement('style');st.id='hesabino-v122-palettes';st.textContent=`
+html[data-palette="gold"]{--bg1:#f6f2e9!important;--bg2:#fffdf8!important;--g:rgba(255,255,255,.78)!important;--gl:rgba(190,157,91,.25)!important;--tx:#30291d!important;--mu:#786e5d!important;--pr:#a77c2c!important;--gr:#16856a!important;--rd:#d34f61!important;--or:#ad7b28!important;--hero1:#fffdf8!important;--hero2:#f0e4c9!important;--surface:#fffdf8!important;--line:rgba(167,124,44,.16)!important;--sh:0 12px 30px rgba(107,83,39,.09)!important;color-scheme:light}
+html[data-palette="gold"] body{background:radial-gradient(ellipse at 92% -8%,rgba(224,195,135,.22),transparent 44%),radial-gradient(ellipse at 0 42%,rgba(255,255,255,.9),transparent 48%),linear-gradient(180deg,#f6f2e9,#fffdf8)!important}
+html[data-palette="gold"] .hero,html[data-palette="gold"] .hes-balance-card .hero{color:#3a2d18!important;background:linear-gradient(135deg,rgba(255,255,255,.96),rgba(239,225,194,.88))!important;border:1px solid rgba(176,137,62,.32)!important;box-shadow:0 16px 36px rgba(142,111,53,.13),inset 0 1px 0 #fff!important}
+html[data-palette="gold"] .hero .date,html[data-palette="gold"] .hero .sub,html[data-palette="gold"] .hes-balance-card .hero .date,html[data-palette="gold"] .hes-balance-card .hero .sub{color:#786747!important;opacity:1!important}
+html[data-palette="gold"] .hero .sel{color:#49391e!important;background:rgba(255,255,255,.72)!important;border-color:rgba(176,137,62,.28)!important}
+html[data-palette="gold"] .hero .st{color:#44351d!important;background:rgba(255,255,255,.58)!important;border-color:rgba(176,137,62,.2)!important}
+html[data-palette="gold"] .hero .st i,html[data-palette="gold"] .hero .st span{color:#786747!important;opacity:1!important}
+html[data-palette="gold"] .hes-bottom-nav{background:rgba(255,253,248,.88)!important;border-color:rgba(176,137,62,.22)!important}
+html[data-palette="gold"] .hes-bottom-nav button.active{color:#93691f!important;background:rgba(208,174,107,.18)!important}
+html[data-palette="gold"] .btn,html[data-palette="gold"] .tabs button.on{background:linear-gradient(135deg,#b68b3b,#d8b96f)!important;color:#fff!important;border-color:#c49c50!important}
+html[data-palette="blue"]{--bg1:#0c1729!important;--bg2:#13233a!important;--g:rgba(25,43,67,.82)!important;--gl:rgba(221,190,126,.19)!important;--tx:#f5f0e6!important;--mu:#b8b0a0!important;--pr:#e0bd72!important;--gr:#54d5ae!important;--rd:#ff8291!important;--or:#e0bd72!important;--hero1:#152943!important;--hero2:#263f5e!important;--surface:#192b43!important;--line:rgba(221,190,126,.15)!important;--sh:0 16px 38px rgba(0,0,0,.26)!important;color-scheme:dark}
+html[data-palette="blue"] body{background:radial-gradient(ellipse at 92% -8%,rgba(65,111,164,.25),transparent 46%),linear-gradient(180deg,#0c1729,#13233a)!important}
+html[data-palette="blue"] .hero,html[data-palette="blue"] .hes-balance-card .hero{color:#fff8e9!important;background:linear-gradient(135deg,#172b45,#294666)!important;border:1px solid rgba(224,189,114,.25)!important;box-shadow:0 16px 38px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.12)!important}
+html[data-palette="blue"] .hero .date,html[data-palette="blue"] .hero .sub{color:#d7cdb8!important;opacity:1!important}
+html[data-palette="blue"] .btn,html[data-palette="blue"] .tabs button.on{background:linear-gradient(135deg,#9b7535,#d6b66e)!important;color:#171c25!important;border-color:#c49c50!important}
+html[data-palette="blue"] .hes-bottom-nav{background:rgba(18,34,54,.9)!important;border-color:rgba(221,190,126,.2)!important}
+html[data-palette="blue"] .hes-bottom-nav button.active{color:#e6c982!important;background:rgba(224,189,114,.13)!important}
+html[data-palette="gold"] .item,html[data-palette="gold"] .tile,html[data-palette="gold"] .sum,html[data-palette="gold"] .ch,html[data-palette="gold"] .set{border-color:rgba(190,157,91,.2)!important}
+`;document.head.appendChild(st)})();
 })();
