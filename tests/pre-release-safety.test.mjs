@@ -269,10 +269,11 @@ test('TGJU quotes are used for USD and 18k gold, with rial-to-toman conversion a
  assert.match(sw, /hesabino-v118-unified-assistant/);
 });
 
-test('routine site pushes do not create an APK before user approval', async () => {
+test('main pushes build and upload an installable debug APK while signed release remains protected', async () => {
  const workflow = await read('.github/workflows/build.yml');
- assert.match(workflow, /Build debug APK\n\s+if: github\.event_name == 'workflow_dispatch' \|\| startsWith\(github\.ref, 'refs\/tags\/v'\)/);
- assert.match(workflow, /Upload debug APK\n\s+if: github\.event_name == 'workflow_dispatch' \|\| startsWith\(github\.ref, 'refs\/tags\/v'\)/);
+ assert.match(workflow, /- name: Build debug APK\n\s+run: cd android && chmod \+x gradlew && \.\/gradlew assembleDebug/);
+ assert.match(workflow, /- name: Upload debug APK\n\s+uses: actions\/upload-artifact@v4/);
+ assert.match(workflow, /name: hesabino-debug-apk/);
  assert.match(workflow, /Build release APK \+ AAB \(signed\)\n\s+if: steps\.sign\.outputs\.has_sign == 'true' && startsWith\(github\.ref, 'refs\/tags\/v'\)/);
 });
 
