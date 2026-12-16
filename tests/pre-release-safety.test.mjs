@@ -8,7 +8,7 @@ test('premium transaction module is included in web, offline cache, and Android 
   assert.match(html, /premium-transactions\.js/);
   assert.match(html, /data-v="ptx"/);
   assert.match(sw, /premium-transactions\.js/);
-  assert.match(sw, /hesabino-v122-white-gold-fixes/);
+  assert.match(sw, /hesabino-v123-party-preview/);
   assert.match(html, /premium-livx-dashboard\.js/);
   assert.match(sw, /premium-livx-dashboard\.js/);
   assert.match(workflow, /cp premium-livx-dashboard\.js www\/premium-livx-dashboard\.js/);
