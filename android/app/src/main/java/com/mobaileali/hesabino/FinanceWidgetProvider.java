@@ -113,9 +113,11 @@ public class FinanceWidgetProvider extends AppWidgetProvider {
     }
 
     private static void renderAll(Context context, int[] ids) {
-        if (ids == null) return;
         AppWidgetManager manager = AppWidgetManager.getInstance(context);
-        for (int id : ids) manager.updateAppWidget(id, makeViews(context, id));
+        if (ids != null) {
+            for (int id : ids) manager.updateAppWidget(id, makeViews(context, id));
+        }
+        // The dollar-only widget must refresh even when no combined finance widget is installed.
         DollarWidgetProvider.updateAll(context);
     }
 
