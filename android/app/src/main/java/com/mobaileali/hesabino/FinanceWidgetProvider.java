@@ -116,6 +116,7 @@ public class FinanceWidgetProvider extends AppWidgetProvider {
         if (ids == null) return;
         AppWidgetManager manager = AppWidgetManager.getInstance(context);
         for (int id : ids) manager.updateAppWidget(id, makeViews(context, id));
+        DollarWidgetProvider.updateAll(context);
     }
 
     private static RemoteViews makeViews(Context context, int widgetId) {
