@@ -47,6 +47,18 @@
         </receiver>
 
         <receiver
+            android:name=".DollarWidgetProvider"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.mobaileali.hesabino.ACTION_REFRESH_DOLLAR_WIDGET" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_dollar_info" />
+        </receiver>
+
+        <receiver
             android:name=".FinanceSummaryWidgetProvider"
             android:exported="true">
             <intent-filter>
