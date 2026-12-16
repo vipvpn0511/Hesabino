@@ -469,3 +469,4 @@ html[data-palette="blue"] .hes-bottom-nav{background:rgba(18,34,54,.9)!important
 html[data-palette="blue"] .hes-bottom-nav button.active{color:#e6c982!important;background:rgba(224,189,114,.13)!important}
 html[data-palette="gold"] .item,html[data-palette="gold"] .tile,html[data-palette="gold"] .sum,html[data-palette="gold"] .ch,html[data-palette="gold"] .set{border-color:rgba(190,157,91,.2)!important}
 `;document.head.appendChild(st)})();
+})();
