@@ -28,7 +28,7 @@ document.addEventListener('click',e=>{
  if(plus){e.preventDefault();e.stopImmediatePropagation();toggle();return}
  if(e.target===menu||e.target.closest('[data-quick-close]')){close();return}
  const item=e.target.closest('[data-quick-kind]');
- if(item){const kind=item.dataset.quickKind;close();const selector=kind==='debt'?'[data-a="list"][data-k="debt"]':'[data-a="add"][data-k="'+kind+'"]';const target=document.querySelector(selector);if(target)target.click();else if(typeof window.toast==='function')window.toast('این بخش در دسترس نیست');return}
+ if(item){const kind=item.dataset.quickKind;close();if(typeof window.addSheet==='function'){window.addSheet(kind==='debt'?'debt':kind);return}const selector='[data-a="add"][data-k="'+kind+'"]';const target=document.querySelector(selector);if(target)target.click();else if(typeof window.toast==='function')window.toast('فرم ثبت در دسترس نیست؛ برنامه را یک‌بار تازه‌سازی کنید');return}
 },true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 })();
