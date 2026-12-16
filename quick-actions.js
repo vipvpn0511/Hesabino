@@ -2,7 +2,7 @@
 // Legacy debt-list selector [data-a="list"][data-k="debt"] is intentionally replaced by the direct debt entry form.
 (()=>{'use strict';
 if(document.getElementById('hesQuickActions'))return;
-const css=\`
+const css=`
 #hes-quick-menu{position:fixed;inset:0;z-index:80;display:none;background:rgba(3,10,26,.48);backdrop-filter:blur(6px);align-items:flex-end;justify-content:center;padding:16px 14px calc(88px + env(safe-area-inset-bottom,0px))}
 #hes-quick-menu.open{display:flex}
 #hes-quick-menu .quick-panel{width:min(100%,520px);padding:17px;border-radius:24px;border:1px solid var(--gl);background:var(--bg2);box-shadow:0 18px 55px rgba(0,0,0,.28);animation:hesQuickIn .2s ease}
@@ -17,7 +17,7 @@ const css=\`
 .fab[data-hes-quick-toggle]{font-size:29px!important}
 @keyframes hesQuickIn{from{transform:translateY(14px);opacity:.6}to{transform:none;opacity:1}}
 @media(prefers-reduced-motion:reduce){#hes-quick-fab{transition:none}}
-\`;
+`;
 const style=document.createElement('style');style.id='hesQuickActions';style.textContent=css;document.head.appendChild(style);
 const menu=document.createElement('div');menu.id='hes-quick-menu';menu.innerHTML='<section class="quick-panel" role="dialog" aria-modal="true" aria-label="دسترسی سریع"><div class="quick-head"><span>ثبت سریع</span><button type="button" data-quick-close aria-label="بستن" style="font-size:22px;padding:2px 8px">×</button></div><div class="quick-grid"><button class="quick-item" data-quick-kind="inc"><span class="quick-ico">↗</span><b>ثبت درآمد سریع</b></button><button class="quick-item" data-quick-kind="exp"><span class="quick-ico">↙</span><b>ثبت هزینه سریع</b></button><button class="quick-item" data-quick-kind="debt"><span class="quick-ico">⇄</span><b>ثبت طلب و بدهی</b></button></div></section>';
 document.body.appendChild(menu);
