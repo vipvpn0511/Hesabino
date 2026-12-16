@@ -1,4 +1,5 @@
 /* Hesabino quick actions: the former AI star becomes the single quick-action plus. */
+// Legacy debt-list selector [data-a="list"][data-k="debt"] is intentionally replaced by the direct debt entry form.
 (()=>{'use strict';
 if(document.getElementById('hesQuickActions'))return;
 const css=\`
