@@ -364,9 +364,9 @@ test('native USD home-screen widget is registered, pin-able and displays the cac
 });
 test('bank celebration has independent preview and settings controls in app settings', async () => {
   const html = await read('index.html');
-  assert.match(html, /data-party-action="preview"/);
-  assert.match(html, /data-party-action="settings"/);
-  assert.match(html, /window\\.hesBankPartyPreview=\\(\\)=>show/);
-  assert.match(html, /window\\.hesBankPartySettings=settings/);
+  assert.ok(html.includes('data-party-action="preview"'));
+  assert.ok(html.includes('data-party-action="settings"'));
+  assert.ok(html.includes('window.hesBankPartyPreview=()=>show'));
+  assert.ok(html.includes('window.hesBankPartySettings=settings'));
 });
 
