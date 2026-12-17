@@ -66,7 +66,9 @@ test('Telegram VPN subscription approval creates VPN sale and finance income', a
  assert.match(bridge,/S\.vs\.push\(/);
  assert.match(bridge,/فروش VPN:/);
  assert.ok(bridge.includes("tx.telegramCloudId=id+':'+index"));
- assert.match(bridge,/p\.vpnSale\?/);
+ assert.match(bridge,/function isPersisted\(p\)/);
+ assert.match(bridge,/names\.every\(\(name,index\)/);
+ assert.match(bridge,/tx\.some\(x=>String\(x\.telegramCloudId\|\|''\)===id\+':'\+index\)/);
  const isolation = await read('vpn-isolation.js');
  assert.match(isolation,/!!x\.telegramCloudId \|\| !\//);
 });
