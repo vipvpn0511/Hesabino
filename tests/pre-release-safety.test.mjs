@@ -129,7 +129,8 @@ test('Telegram daily report schedule and configured background runner are aligne
 test('Telegram cloud transactions are acknowledged only after the exact record is persisted', async () => {
   const bridge = await read('telegram-ledger.js');
   assert.match(bridge, /if\(save\(\)===false\)throw new Error/);
-  assert.match(bridge, /const persisted=p\.vpn/);
+  assert.match(bridge, /function isPersisted\(p\)/);
+  assert.match(bridge, /if\(save\(\)===false\)throw new Error/);
   assert.match(bridge, /telegramCloudId/);
   assert.match(bridge, /تراکنش ابری در صف باقی می‌ماند/);
 });
@@ -321,7 +322,7 @@ test('Telegram ledger preserves the original server transaction date when syncin
  const bridge=await read('telegram-ledger.js');
  assert.match(bridge,/Date\.parse\(p\.created_at\|\|''\)/);
  assert.match(bridge,/stamp\.getFullYear\(\)/);
- assert.match(bridge,/Hesabino Telegram Cloud v12/);
+ assert.match(bridge,/Hesabino Telegram Cloud v13/);
 });
 
 
@@ -370,3 +371,70 @@ test('bank celebration has independent preview and settings controls in app sett
   assert.ok(html.includes('window.hesBankPartySettings=settings'));
 });
 
+
+
+test('Telegram VPN income and expense are saved to the main ledger before cloud acknowledgement', async () => {
+ const bridge=await read('telegram-ledger.js');
+ const makeContext=(item,done=[])=>{
+  const data={};
+  const calls=[];
+  const storage={
+   getItem:key=>data[key]??null,
+   setItem:(key,value)=>{data[key]=String(value);calls.push('save:'+key)}
+  };
+  const S={tg:{cloudToken:'test-token',incoming:true,cloudDone:done},tx:[],vs:[],vx:[],ba:[]};
+  const context={
+   S,localStorage:storage,
+   save:()=>{storage.setItem('hesabino-v1',JSON.stringify(S));return true},
+   T:(k,t,a,d)=>({id:Math.random(),k,t,a,d}),
+   D:()=> '2026-12-17',mk:()=> '2026-12',
+   document:{hidden:false,addEventListener:()=>{},querySelector:()=>null},
+   window:{addEventListener:()=>{}},
+   fetch:async(url,options={})=>{
+    if(String(url).endsWith('/api/pull'))return {ok:true,json:async()=>({items:[item]})};
+    if(String(url).endsWith('/api/ack')){calls.push('ack');return {ok:true,json:async()=>({ok:true,count:1})}}
+    if(String(url).endsWith('/api/snapshot'))return {ok:true,json:async()=>({ok:true})};
+    throw new Error('Unexpected request '+url);
+   },
+   setTimeout:()=>1,clearTimeout:()=>{},render:()=>{},toast:()=>{},
+   console:{info:()=>{},warn:()=>{},error:()=>{}},
+   Date,Math,JSON,Number,String,Array,Object,Promise,Error
+  };
+  runInNewContext(bridge,context);
+  return {context,calls,data};
+ };
+ for(const item of [
+  {id:'vpn-income-1',kind:'inc',amount:150000,description:'درآمد سرویس VPN',vpn:true,created_at:'2026-12-17T10:00:00.000Z'},
+  {id:'vpn-expense-1',kind:'exp',amount:45000,description:'هزینه سرویس VPN',vpn:true,created_at:'2026-12-17T10:00:00.000Z'}
+ ]){
+  const {context,calls,data}=makeContext(item);
+  await context.window.HesabinoTelegramCloud.syncNow(true);
+  assert.equal(context.S.tx.length,1);
+  assert.equal(context.S.tx[0].telegramCloudId,item.id);
+  assert.equal(context.S.tx[0].k,item.kind);
+  assert.equal(item.kind==='inc'?context.S.vs.length:context.S.vx.length,1);
+  assert.ok(JSON.parse(data['hesabino-v1']).tx.some(x=>x.telegramCloudId===item.id));
+  assert.ok(calls.indexOf('save:hesabino-v1')<calls.indexOf('ack'));
+ }
+});
+
+test('Telegram sync repairs a stale cloudDone marker when its local ledger record is missing', async () => {
+ const bridge=await read('telegram-ledger.js');
+ const item={id:'vpn-repair-1',kind:'inc',amount:99000,description:'فروش VPN',vpn:true,created_at:'2026-12-17T10:00:00.000Z'};
+ const data={};let acked=false;
+ const storage={getItem:key=>data[key]??null,setItem:(key,value)=>{data[key]=String(value)}};
+ const S={tg:{cloudToken:'test-token',incoming:true,cloudDone:['vpn-repair-1']},tx:[],vs:[],vx:[],ba:[]};
+ const context={
+  S,localStorage:storage,save:()=>{storage.setItem('hesabino-v1',JSON.stringify(S));return true},
+  T:(k,t,a,d)=>({id:1,k,t,a,d}),D:()=> '2026-12-17',mk:()=> '2026-12',
+  document:{hidden:false,addEventListener:()=>{},querySelector:()=>null},window:{addEventListener:()=>{}},
+  fetch:async(url)=>{if(String(url).endsWith('/api/pull'))return{ok:true,json:async()=>({items:[item]})};if(String(url).endsWith('/api/ack')){acked=true;return{ok:true,json:async()=>({ok:true})}};return{ok:true,json:async()=>({ok:true})}},
+  setTimeout:()=>1,clearTimeout:()=>{},render:()=>{},toast:()=>{},console:{info:()=>{},warn:()=>{},error:()=>{}},
+  Date,Math,JSON,Number,String,Array,Object,Promise,Error
+ };
+ runInNewContext(bridge,context);
+ await context.window.HesabinoTelegramCloud.syncNow(true);
+ assert.equal(context.S.tx.length,1);
+ assert.equal(context.S.vs.length,1);
+ assert.equal(acked,true);
+});
