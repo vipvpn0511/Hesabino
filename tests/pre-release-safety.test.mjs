@@ -472,3 +472,20 @@ test('IndexedDB recovery accepts only a valid transaction snapshot and rejects m
   assert.equal(api.isValidSnapshot({ tx: 'not-an-array' }), false);
   assert.equal(api.isValidSnapshot(null), false);
 });
+
+
+test('cloud sync backs off after failures, deduplicates persisted items, and throttles snapshot writes', async () => {
+  const bridge = await read('telegram-ledger.js');
+  assert.match(bridge, /retryCount=Math\.min\(8,retryCount\+1\)/);
+  assert.match(bridge, /RETRY_BASE=12000,RETRY_MAX=300000,SNAPSHOT_INTERVAL=60000/);
+  assert.match(bridge, /Math\.pow\(2,Math\.min\(5,retryCount\)\)/);
+  assert.match(bridge, /if\(isPersisted\(item\)\)/);
+  assert.match(bridge, /if\(ack\.length\|\|snapshotDue\)/);
+  assert.match(bridge, /c\.lastSnapshotPushAt=new Date\(\)\.toISOString\(\)/);
+  assert.match(bridge, /timer=setTimeout\(tick,retryCount\?retryDelay\(\):RETRY_BASE\)/);
+});
+
+test('normal Telegram ledger imports are idempotent even if the completion marker is missing', async () => {
+  const bridge = await read('telegram-ledger.js');
+  assert.match(bridge, /if\(!S\.tx\.some\(row=>String\(row\.telegramCloudId\|\|''\)===id\)\)S\.tx\.push\(x\)/);
+});
