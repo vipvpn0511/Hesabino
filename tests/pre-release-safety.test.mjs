@@ -487,5 +487,5 @@ test('cloud sync backs off after failures, deduplicates persisted items, and thr
 
 test('normal Telegram ledger imports are idempotent even if the completion marker is missing', async () => {
   const bridge = await read('telegram-ledger.js');
-  assert.match(bridge, /if\(!S\.tx\.some\(row=>String\(row\.telegramCloudId\|\|' '\)===id\)\)S\.tx\.push\(x\)/);
+  assert.match(bridge, /if\(!S\.tx\.some\(row=>String\(row\.telegramCloudId\|\|''\)===id\)\)S\.tx\.push\(x\)/);
 });
