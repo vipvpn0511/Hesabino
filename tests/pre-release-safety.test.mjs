@@ -489,3 +489,15 @@ test('normal Telegram ledger imports are idempotent even if the completion marke
   const bridge = await read('telegram-ledger.js');
   assert.match(bridge, /if\(!S\.tx\.some\(row=>String\(row\.telegramCloudId\|\|''\)===id\)\)S\.tx\.push\(x\)/);
 });
+
+
+test('paired-device sessions can be listed and revoked from the active account device', async () => {
+  const [worker, bridge] = await Promise.all([read('cloud/telegram-worker/src/index.js'), read('telegram-ledger.js')]);
+  assert.match(worker, /url\.pathname===\"\/api\/devices\"&&req\.method===\"GET\"/);
+  assert.match(worker, /url\.pathname===\"\/api\/devices\/revoke\"&&req\.method===\"POST\"/);
+  assert.match(worker, /UPDATE devices SET active=0 WHERE id=\? AND active=1/);
+  assert.match(worker, /if\(target===deviceId\)return json/);
+  assert.match(bridge, /data-hes-tg=\"devices\"/);
+  assert.match(bridge, /data-hes-tg-revoke=/);
+  assert.match(bridge, /call\('\/api\/devices\/revoke','POST'/);
+});
