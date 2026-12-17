@@ -75,6 +75,7 @@ jobs:
           cp premium-business-tools.js www/premium-business-tools.js
           cp finance-calendar.js www/finance-calendar.js
           cp quick-actions.js www/quick-actions.js
+          cp hesabino-storage.js www/hesabino-storage.js
           cp telegram-ledger.js www/telegram-ledger.js
           mkdir -p www/bank-logos
           cp bank-logos/*.svg www/bank-logos/
@@ -87,6 +88,7 @@ jobs:
           node --check vpn-isolation.js
           node --check smart-center.js
           node --check quick-actions.js
+          node --check hesabino-storage.js
           node --check finance-upgrades.js
           node --check finance-intelligence.js
           node --check premium-budget.js
