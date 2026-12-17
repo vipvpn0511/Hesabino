@@ -129,7 +129,8 @@ test('Telegram daily report schedule and configured background runner are aligne
 test('Telegram cloud transactions are acknowledged only after the exact record is persisted', async () => {
   const bridge = await read('telegram-ledger.js');
   assert.match(bridge, /if\(save\(\)===false\)throw new Error/);
-  assert.match(bridge, /const persisted=p\.vpn/);
+  assert.match(bridge, /function isPersisted\(p\)/);
+  assert.match(bridge, /if\(save\(\)===false\)throw new Error/);
   assert.match(bridge, /telegramCloudId/);
   assert.match(bridge, /تراکنش ابری در صف باقی می‌ماند/);
 });
@@ -321,7 +322,7 @@ test('Telegram ledger preserves the original server transaction date when syncin
  const bridge=await read('telegram-ledger.js');
  assert.match(bridge,/Date\.parse\(p\.created_at\|\|''\)/);
  assert.match(bridge,/stamp\.getFullYear\(\)/);
- assert.match(bridge,/Hesabino Telegram Cloud v12/);
+ assert.match(bridge,/Hesabino Telegram Cloud v13/);
 });
 
 
