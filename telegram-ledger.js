@@ -1,10 +1,10 @@
-/* Hesabino Telegram Cloud bridge v11
+/* Hesabino Telegram Cloud bridge v13
    Cloudflare Worker webhook is the only Telegram update receiver.
    The app pairs once, pulls approved transactions, saves locally, then ACKs.
 */
 (()=>{'use strict';
 if(typeof S==='undefined'||typeof save!=='function')return;
-const TAG='[Hesabino Telegram Cloud v12]';
+const TAG='[Hesabino Telegram Cloud v13]';
 const API='https://hesabino-telegram-cloud.aliboysad2021.workers.dev';
 const $=s=>document.querySelector(s);
 const cfg=()=>{S.tg=S.tg||{};const c=S.tg;if(c.incoming===undefined)c.incoming=true;if(c.daily===undefined)c.daily=true;if(!Array.isArray(c.cloudDone))c.cloudDone=[];return c};
@@ -13,6 +13,20 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const today=()=>typeof D==='function'?D():new Date().toISOString().slice(0,10);
 const month=()=>typeof mk==='function'?mk(today()):today().slice(0,7);
 const validPair=s=>String(s||'').trim().length>=6;
+function isPersisted(p){
+ const id=String(p&&p.id||'');if(!id)return false;
+ let stored;try{stored=JSON.parse(localStorage.getItem('hesabino-v1')||'{}')}catch(_){stored={}}
+ const tx=Array.isArray(stored.tx)?stored.tx:[];
+ if(p.vpnSale){
+  const names=Array.isArray(p.usernames)&&p.usernames.length?p.usernames:['فروش تلگرامی'];
+  return names.every((name,index)=>(stored.vs||[]).some(x=>String(x.telegramCloudId||'')===id&&String(x.cn)===String(name).slice(0,64)))&&names.every((_,index)=>tx.some(x=>String(x.telegramCloudId||'')===id+':'+index));
+ }
+ if(p.vpn){
+  const moduleRows=p.kind==='inc'?(stored.vs||[]):(stored.vx||[]);
+  return moduleRows.some(x=>String(x.telegramCloudId||'')===id)&&tx.some(x=>String(x.telegramCloudId||'')===id);
+ }
+ return tx.some(x=>String(x.telegramCloudId||'')===id);
+}
 let busy=false,timer=0,lastErr='';
 async function call(path,method='GET',body){
  const c=cfg();if(!c.cloudToken)throw new Error('ابتدا حسابینو را با کد اتصال ابری جفت‌سازی کن.');
@@ -23,7 +37,8 @@ async function call(path,method='GET',body){
 }
 function addApproved(p){
  const c=cfg(),id=String(p.id||'');if(!id)throw new Error('شناسه تراکنش ابری نامعتبر است.');
- if(c.cloudDone.includes(id))return false;
+ if(c.cloudDone.includes(id)&&isPersisted(p))return false;
+ if(c.cloudDone.includes(id))c.cloudDone=c.cloudDone.filter(x=>x!==id);
  const amount=Math.round(Number(p.amount)||0);if(!(amount>0))throw new Error('مبلغ تراکنش ابری نامعتبر است.');
  const kind=p.kind==='inc'?'inc':p.kind==='exp'?'exp':'';
  if(!kind)throw new Error('نوع تراکنش ابری نامعتبر است.');
@@ -55,9 +70,17 @@ function addApproved(p){
   });
  }else if(p.vpn){
   if(kind==='inc'){
-   S.vs=S.vs||[];S.vs.push({id:Date.now()+Math.floor(Math.random()*10000),ci:null,cn:'ثبت تلگرامی',pi:null,pn:desc,service:'other',sale:amount,cost:0,d:date,e:date,paid:amount,telegram:true,telegramCloudId:id});
+   S.vs=S.vs||[];
+   if(!S.vs.some(x=>String(x.telegramCloudId||'')===id))S.vs.push({id:Date.now()+Math.floor(Math.random()*10000),ci:null,cn:'ثبت تلگرامی',pi:null,pn:desc,service:'other',sale:amount,cost:0,d:date,e:date,paid:amount,telegram:true,telegramCloudId:id});
   }else{
-   S.vx=S.vx||[];S.vx.push({id:Date.now()+Math.floor(Math.random()*10000),t:desc,a:amount,d:date,service:'other',telegram:true,telegramCloudId:id});
+   S.vx=S.vx||[];
+   if(!S.vx.some(x=>String(x.telegramCloudId||'')===id))S.vx.push({id:Date.now()+Math.floor(Math.random()*10000),t:desc,a:amount,d:date,service:'other',telegram:true,telegramCloudId:id});
+  }
+  // VPN-category transactions must also appear in the main accounting ledger.
+  S.tx=S.tx||[];
+  if(!S.tx.some(x=>String(x.telegramCloudId||'')===id)){
+   const tx=typeof T==='function'?T(kind,desc,amount,date):{id:Date.now(),k:kind,t:desc,a:amount,d:date};
+   tx.telegram=true;tx.telegramCloudId=id;tx.vpn=true;S.tx.push(tx);
   }
  }else{
   S.tx=S.tx||[];
@@ -67,9 +90,7 @@ function addApproved(p){
  }
  c.cloudDone.push(id);c.cloudDone=c.cloudDone.slice(-500);
  if(save()===false)throw new Error('ذخیره محلی حسابینو ناموفق بود؛ تراکنش ابری تأیید نمی‌شود.');
- let stored;try{stored=JSON.parse(localStorage.getItem('hesabino-v1')||'{}')}catch(_){stored={}}
- const persisted=p.vpnSale?(stored.vs||[]).some(x=>String(x.telegramCloudId||'')===id)&&(stored.tx||[]).some(x=>String(x.telegramCloudId||'').startsWith(id+':')):p.vpn?(kind==='inc'?(stored.vs||[]):(stored.vx||[])).some(x=>String(x.telegramCloudId||'')===id):(stored.tx||[]).some(x=>String(x.telegramCloudId||'')===id);
- if(!persisted)throw new Error('ثبت تراکنش در حافظه دستگاه تأیید نشد؛ تراکنش ابری در صف باقی می‌ماند.');
+ if(!isPersisted(p))throw new Error('ثبت تراکنش در حافظه دستگاه تأیید نشد؛ تراکنش ابری در صف باقی می‌ماند.');
  return true;
 }
 async function pushSnapshot(){
@@ -91,8 +112,8 @@ async function syncNow(silent=false){
   const ack=[];
   for(const item of items){
    const id=String(item.id||'');if(!id)continue;
-   if(c.cloudDone.includes(id)){ack.push(id);continue}
-   addApproved(item);ack.push(id);
+   if(c.cloudDone.includes(id)&&isPersisted(item)){ack.push(id);continue}
+   addApproved(item);if(!isPersisted(item))throw new Error('تراکنش '+id+' هنوز در دفتر مالی ذخیره نشده است؛ تأیید ابری انجام نشد.');ack.push(id);
   }
   if(ack.length)await call('/api/ack','POST',{ids:ack});
   await pushSnapshot();
