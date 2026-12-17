@@ -55,7 +55,7 @@ test('financial enhancement modules fail closed when core app globals are absent
 test('Telegram subscription sales are parsed safely and exclude credentials', async () => {
  const worker = await read('cloud/telegram-worker/src/index.js');
  assert.match(worker,/function parseSubscription\(text\)/);
- assert.match(worker,/const unitPrice=moneyMatch\?amountOf\(moneyMatch\[0\]\):200000/);
+ assert.match(worker,/const unitPrice=moneyMatch\?amountOf\(moneyMatch\[0\]\):0/);\n assert.match(worker,/if\(!unitPrice\)return \{error:/);
  assert.match(worker,/password\)\\s\*:/i);
  assert.match(worker,/usernames:unique/);
  assert.match(worker,/محل ثبت: .*پنل فروش VPN و درآمد حسابینو/s);
