@@ -10,6 +10,9 @@ const hash=async s=>hex(await crypto.subtle.digest("SHA-256",te.encode(s)));
 const norm=s=>String(s||"").replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776)).replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/\s+/g," ").trim();
 const fa=n=>Math.round(Number(n)||0).toLocaleString("fa-IR");
 const now=()=>new Date().toISOString();
+// Telegram conversation state must be isolated per chat; a single global mode lets
+// one user's 'register income/expense' button affect another user's next message.
+const modeKey=chat=>`mode_${String(chat||'').replace(/[^0-9-]/g,'').slice(0,24)}`;
 async function tg(env,method,data={}) {
   const r=await fetch("https://api.telegram.org/bot"+env.BOT_TOKEN+"/"+method,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
   const j=await r.json();if(!j.ok)throw new Error(j.description||"Telegram API error");return j.result;
@@ -41,7 +44,8 @@ function parseSubscription(text){
   const durationDays=daysMatch?Number(daysMatch[1]):30;
   const platform=/اندروید|android/i.test(s)?"اندروید":/ios|آیفون|iphone/i.test(s)?"آیفون":"نامشخص";
   const moneyMatch=s.match(/\d[\d,٬.]*\s*(?:تومان|تومن|ریال)/);
-  const unitPrice=moneyMatch?amountOf(moneyMatch[0]):200000;
+  const unitPrice=moneyMatch?amountOf(moneyMatch[0]):0;
+  if(!unitPrice)return {error:"مبلغ فروش در متن رسید مشخص نیست. مبلغ دقیق را با واحد تومان اضافه کن تا درآمد اشتباه ثبت نشود."};
   const safeDescription="فروش اشتراک "+(service==="tunnelino"?"تونلینو":service==="saronet"?"سارونت":"VPN")+" · "+durationDays+" روز · "+platform;
   return {kind:"inc",amount:unitPrice*Math.max(1,unique.length),unitPrice,description:safeDescription,vpn:true,vpnSale:true,service,durationDays,platform,usernames:unique,created_at:now()};
 }
@@ -205,10 +209,10 @@ async function processUpdate(u,env,id){
   if(/^\/search(?:\s+|$)/i.test(text)){if(limited){await tg(env,"sendMessage",{chat_id:chat,text:"جستجو فقط برای مدیر اصلی فعال است."});return new Response("ok")}await searchHistory(env,chat,text.replace(/^\/search(?:@\w+)?\s*/i,""));return new Response("ok")}
   if(text==="📊 گزارش روزانه"||/^\/report$/i.test(text)){if(limited){await tg(env,"sendMessage",{chat_id:chat,text:"این بخش برای ادمین اصلی فعال است."});return new Response("ok")}await report(env,chat);return new Response("ok")}
   if(text==="➕ ثبت درآمد"||text==="➖ ثبت هزینه"||text==="📦 ثبت اشتراک VPN"){if(limited&&text==="➖ ثبت هزینه"){await tg(env,"sendMessage",{chat_id:chat,text:"اجازه ثبت هزینه را نداری."});return new Response("ok") }
-    await setting(env.DB,"mode",text.includes("درآمد")?"inc":"exp");
+    await setting(env.DB,modeKey(chat),text.includes("درآمد")?"inc":"exp");
     await tg(env,"sendMessage",{chat_id:chat,text:"مبلغ و شرح را بفرست؛ نمونه: ۵۰۰۰۰۰ تومان بابت تعمیر گوشی"});return new Response("ok");
   }
-  let p=parseMessage(text);const mode=await setting(env.DB,"mode");
+  let p=parseMessage(text);const mode=await setting(env.DB,modeKey(chat));
   if(msg.photo?.length)p.photo_file_id=msg.photo[msg.photo.length-1].file_id;
   if(limited&&p.kind==="exp"){await tg(env,"sendMessage",{chat_id:chat,text:"⛔ دسترسی ثبت هزینه برای این حساب فعال نیست."});return new Response("ok")}
   if(p.error&&mode&&p.error.includes("نوع تراکنش"))p=parseMessage((mode==="inc"?"درآمد ":"هزینه ")+text);
@@ -334,4 +338,4 @@ export default {
   },
   async scheduled(event,env,ctx){ctx.waitUntil(scheduled(env))}
 };
-export { parseMessage, parseSubscription, parseTgjuMarketFeed };
+export { parseMessage, parseSubscription, parseTgjuMarketFeed, modeKey };
