@@ -149,18 +149,6 @@
     return { status: 'no-valid-local-snapshot', restored: false };
   }
 
-  function attachSaveHook() {
-    const original = window.save;
-    if (typeof original !== 'function' || original.__hesabinoDurabilityWrapped) return;
-    const wrapped = function (...args) {
-      const result = original.apply(this, args);
-      if (result !== false && typeof S !== 'undefined') writeSnapshot(S).catch(() => {});
-      return result;
-    };
-    wrapped.__hesabinoDurabilityWrapped = true;
-    window.save = wrapped;
-  }
-
   const api = {
     isValidSnapshot,
     readSnapshot,
@@ -176,7 +164,6 @@
     bootstrap
   };
   window.HesabinoStorage = api;
-  attachSaveHook();
   bootstrap().catch(error => {
     lastError = String(error && error.message || error);
     console.warn('Hesabino IndexedDB mirror unavailable; LocalStorage remains active.', error);
