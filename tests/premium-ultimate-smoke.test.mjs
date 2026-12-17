@@ -55,7 +55,8 @@ test('financial enhancement modules fail closed when core app globals are absent
 test('Telegram subscription sales are parsed safely and exclude credentials', async () => {
  const worker = await read('cloud/telegram-worker/src/index.js');
  assert.match(worker,/function parseSubscription\(text\)/);
- assert.match(worker,/const unitPrice=moneyMatch\?amountOf\(moneyMatch\[0\]\):0/);\n assert.match(worker,/if\(!unitPrice\)return \{error:/);
+ assert.match(worker,/const unitPrice=moneyMatch\?amountOf\(moneyMatch\[0\]\):0/);
+ assert.match(worker,/if\(!unitPrice\)return \{error:/);
  assert.match(worker,/password\)\\s\*:/i);
  assert.match(worker,/usernames:unique/);
  assert.match(worker,/محل ثبت: .*پنل فروش VPN و درآمد حسابینو/s);
@@ -78,6 +79,7 @@ test('structured Saronet package receipt without success phrase is accepted', ()
   '📦 بسته: اشتـراک 1 مـاهـه (30 روز)',
   '👤 نام کاربری: saronet179727613665',
   '🔐 رمز عبور: [redacted]',
+  '💵 مبلغ: ۲۰۰۰۰۰ تومان',
   '📱 پلتفرم: اندروید'
  ].join('\n');
  const order = parseMessage(message);
@@ -116,7 +118,8 @@ test('forwarded Tunnelino create and renewal notices create one safe priced orde
   'تمدید با موفقیت انجام شد!',
   'اکانت: tunnelino2195657',
   'بسته: یک ماهه',
-  'مدت اعتبار: 30 روز'
+  'مدت اعتبار: 30 روز',
+  'مبلغ هر اکانت: ۲۰۰۰۰۰ تومان'
  ].join('\n');
  const order = parseMessage(message);
  assert.equal(order.vpnSale,true);
