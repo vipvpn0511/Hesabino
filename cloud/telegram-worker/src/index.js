@@ -13,6 +13,7 @@ const now=()=>new Date().toISOString();
 // Telegram conversation state must be isolated per chat; a single global mode lets
 // one user's 'register income/expense' button affect another user's next message.
 const modeKey=chat=>`mode_${String(chat||'').replace(/[^0-9-]/g,'').slice(0,24)}`;
+const canApprovePending=(pending,chat,owner)=>String(chat)===String(owner)||String(pending?.chat_id||'')===String(chat);
 async function tg(env,method,data={}) {
   const r=await fetch("https://api.telegram.org/bot"+env.BOT_TOKEN+"/"+method,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
   const j=await r.json();if(!j.ok)throw new Error(j.description||"Telegram API error");return j.result;
@@ -178,6 +179,8 @@ async function processUpdate(u,env,id){
     if(!m)return new Response("ok");
     const row=await env.DB.prepare("SELECT * FROM pending WHERE id=? AND status='pending'").bind(m[2]).first();
     if(!row){await tg(env,"sendMessage",{chat_id:chat,text:"این پیش‌نمایش قبلاً بررسی شده است."});return new Response("ok")}
+    let pendingPayload={};try{pendingPayload=JSON.parse(row.payload||"{}")}catch(_){}
+    if(!canApprovePending(pendingPayload,chat,owner)){await tg(env,"sendMessage",{chat_id:chat,text:"⛔ فقط ثبت‌کننده یا مدیر اصلی می‌تواند این پیش‌نمایش را تأیید یا لغو کند."});return new Response("ok")}
     if(m[1]==="cancel"){
       const cancelled=await env.DB.prepare("UPDATE pending SET status='cancelled' WHERE id=? AND status='pending'").bind(m[2]).run();
       if(!(Number(cancelled.meta?.changes)>0)){await tg(env,"sendMessage",{chat_id:chat,text:"این پیش‌نمایش قبلاً بررسی شده است."});return new Response("ok")}
@@ -189,7 +192,7 @@ async function processUpdate(u,env,id){
       env.DB.prepare("INSERT OR IGNORE INTO approved(id,payload,status,created_at) SELECT id,payload,'ready',? FROM pending WHERE id=? AND status='approved'").bind(now(),m[2])
     ]);
     if(!(Number(claimed?.[0]?.meta?.changes)>0)){await tg(env,"sendMessage",{chat_id:chat,text:"این پیش‌نمایش قبلاً بررسی شده است."});return new Response("ok")}
-    const p=JSON.parse(row.payload);
+    const p=pendingPayload;
     await audit(env,chat,"approved",p,q.from?.first_name||q.from?.username||"");
     if(p.vpnSale){const end=new Date(Date.now()+Math.max(1,Number(p.durationDays)||30)*86400000).toISOString().slice(0,10);for(const username of (p.usernames||[])){await env.DB.prepare("INSERT INTO vpn_subscriptions(id,username,service,end_date,owner_chat,actor_chat,created_at) VALUES(?,?,?,?,?,?,?)").bind(crypto.randomUUID(),String(username).slice(0,64),String(p.service||"vpn"),end,String(owner),String(chat),now()).run()}}
     if(chat!==owner)await tg(env,"sendMessage",{chat_id:owner,text:"🔔 همکار یک ثبت را تأیید کرد: "+fa(p.amount)+" تومان · "+String(p.description||"").slice(0,100)}).catch(()=>{});
@@ -218,7 +221,7 @@ async function processUpdate(u,env,id){
   if(p.error&&mode&&p.error.includes("نوع تراکنش"))p=parseMessage((mode==="inc"?"درآمد ":"هزینه ")+text);
   if(p.error){await tg(env,"sendMessage",{chat_id:chat,text:"⚠️ "+p.error});return new Response("ok")}
   if(limited&&p.kind!=="inc"){await tg(env,"sendMessage",{chat_id:chat,text:"⛔ فقط ثبت درآمد و اشتراک VPN مجاز است."});return new Response("ok")}
-  await setting(env.DB,"mode","");
+  await setting(env.DB,modeKey(chat),"");
   const uuid=crypto.randomUUID();p.id=uuid;p.chat_id=chat;p.source_update_id=id;
   await env.DB.prepare("INSERT INTO pending(id,source_update_id,payload,status,created_at) VALUES(?,?,?,'pending',?)").bind(uuid,id,JSON.stringify(p),now()).run();
   await audit(env,chat,"submitted",p,msg.from?.first_name||msg.from?.username||"");
@@ -326,7 +329,7 @@ export default {
     const url=new URL(req.url);
     if(req.method==="OPTIONS")return new Response(null,{headers:cors});
     try{
-      if(url.pathname==="/admin/status"&&req.method==="GET"){const keys=Object.keys(env);return json({available_binding_names:keys,admin_key_property_present:Object.prototype.hasOwnProperty.call(env,"ADMIN_KEY"),bot_token_property_present:Object.prototype.hasOwnProperty.call(env,"BOT_TOKEN"),webhook_secret_property_present:Object.prototype.hasOwnProperty.call(env,"TG_WEBHOOK_SECRET"),pair_code_property_present:Object.prototype.hasOwnProperty.call(env,"PAIR_CODE"),database_bound:!!env.DB});}
+      if(url.pathname==="/admin/status"&&req.method==="GET"){return json({admin_key_property_present:Object.prototype.hasOwnProperty.call(env,"ADMIN_KEY"),bot_token_property_present:Object.prototype.hasOwnProperty.call(env,"BOT_TOKEN"),webhook_secret_property_present:Object.prototype.hasOwnProperty.call(env,"TG_WEBHOOK_SECRET"),pair_code_property_present:Object.prototype.hasOwnProperty.call(env,"PAIR_CODE"),database_bound:!!env.DB});}
       if(url.pathname==="/admin"&&req.method==="GET")return new Response(`<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>اتصال تلگرام حسابینو</title><body style="font-family:sans-serif;max-width:520px;margin:40px auto;padding:20px;background:#f4f7fb;color:#172033"><h2>فعال‌سازی ربات تلگرام حسابینو</h2><p>کلید ADMIN_KEY را وارد کن. این مقدار فقط به همین سرور ارسال می‌شود.</p><input id="k" type="password" placeholder="ADMIN_KEY" style="box-sizing:border-box;width:100%;padding:14px;margin:12px 0;border:1px solid #ccd3df;border-radius:10px"><button id="b" style="padding:13px 20px;border:0;border-radius:10px;background:#1769e0;color:white">فعال‌سازی Webhook</button><pre id="o" style="white-space:pre-wrap"></pre><script>document.getElementById('b').onclick=async()=>{const o=document.getElementById('o');o.textContent='در حال اتصال...';try{const r=await fetch('/admin/set-webhook',{method:'POST',headers:{'X-Admin-Key':document.getElementById('k').value}});const t=await r.text();o.textContent=r.ok?'اتصال انجام شد: '+t:'خطا ('+r.status+'): '+t}catch(e){o.textContent='خطا در ارتباط: '+e.message}}</script></body></html>`,{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store"}});
       if(url.pathname==="/health")return json({ok:true,service:"hesabino-telegram-cloud",time:now()});
       if(url.pathname==="/market"&&req.method==="GET")return await publicMarket(req,url);
@@ -338,4 +341,4 @@ export default {
   },
   async scheduled(event,env,ctx){ctx.waitUntil(scheduled(env))}
 };
-export { parseMessage, parseSubscription, parseTgjuMarketFeed, modeKey };
+export { parseMessage, parseSubscription, parseTgjuMarketFeed, modeKey, canApprovePending };
