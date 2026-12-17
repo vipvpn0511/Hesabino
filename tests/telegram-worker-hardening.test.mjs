@@ -71,7 +71,7 @@ test('Cloud pairing limits invalid attempts and stores only hashed IPs with shor
   const migration = await (await import('node:fs/promises')).readFile(new URL('../cloud/telegram-worker/migrations/0004_pair_rate_limits.sql', import.meta.url), 'utf8');
   assert.match(worker, /CF-Connecting-IP/);
   assert.match(worker, /const ipHash=await hash\(ip\)/);
-  assert.match(worker, /attempts>8/);
+  assert.match(worker, /Number\(rate\?\.attempts\|\|0\)>8/);
   assert.match(worker, /-15 minutes/);
   assert.match(worker, /DELETE FROM pair_attempts WHERE window_started/);
   assert.match(migration, /ip_hash TEXT PRIMARY KEY/);
