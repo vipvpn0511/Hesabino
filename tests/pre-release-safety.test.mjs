@@ -8,7 +8,7 @@ test('premium transaction module is included in web, offline cache, and Android 
   assert.match(html, /premium-transactions\.js/);
   assert.match(html, /data-v="ptx"/);
   assert.match(sw, /premium-transactions\.js/);
-  assert.match(sw, /hesabino-v123-party-preview/);
+  assert.match(sw, /hesabino-v124-telegram-sync/);
   assert.match(html, /premium-livx-dashboard\.js/);
   assert.match(sw, /premium-livx-dashboard\.js/);
   assert.match(workflow, /cp premium-livx-dashboard\.js www\/premium-livx-dashboard\.js/);
@@ -156,7 +156,7 @@ test('premium dashboard uses fixed six-item vector navigation and safe horizonta
  assert.match(js, /<svg viewBox="0 0 24 24"/);
  assert.match(js, /Stable horizontal swipe between primary sections/);
  assert.match(js, /Math\.abs\(dy\)>48/);
- assert.match(sw, /hesabino-v123-party-preview/);
+ assert.match(sw, /hesabino-v124-telegram-sync/);
 });
 
 
@@ -168,7 +168,7 @@ test('bank tab opens bank accounts, checks and installments inside a single sect
  assert.match(js, /listSheet\('ins'\)/);
  assert.match(js, /chqSheet\(\)/);
  assert.match(js, /prefers-reduced-motion:reduce/);
- assert.match(sw, /hesabino-v123-party-preview/);
+ assert.match(sw, /hesabino-v124-telegram-sync/);
 });
 
 test('bank opens as a true full-screen workspace with a working close control', async () => {
@@ -185,7 +185,7 @@ test('accounting ledger uses the available screen width and requires exact time 
  assert.match(html, /برای ثبت دقیق، ساعت و دقیقه و ثانیه را وارد کنید/);
  assert.match(html, /id="ftime" type="time" step="1"/);
  assert.match(js, /toLocaleTimeString\('fa-IR'.*second:'2-digit'/);
- assert.match(sw, /hesabino-v123-party-preview/);
+ assert.match(sw, /hesabino-v124-telegram-sync/);
 });
 
 test('home dashboard uses refined personal/shop cards and premium financial charts', async () => {
@@ -196,7 +196,7 @@ test('home dashboard uses refined personal/shop cards and premium financial char
  assert.match(js, /hes-balance-card \.heroSlide \.hero/);
  assert.match(home, /accountPager/);
  assert.match(home, /حساب مغازه/);
- assert.match(sw, /hesabino-v123-party-preview/);
+ assert.match(sw, /hesabino-v124-telegram-sync/);
 });
 
 
@@ -267,7 +267,7 @@ test('TGJU quotes are used for USD and 18k gold, with rial-to-toman conversion a
  assert.doesNotMatch(js, /persiantoolbox\.ir/);
  assert.match(html, /window\.refreshHesMarket\(\)/);
  assert.doesNotMatch(html, /render\(\);pxAuto\(\)/);
- assert.match(sw, /hesabino-v123-party-preview/);
+ assert.match(sw, /hesabino-v124-telegram-sync/);
 });
 
 test('main pushes build and upload an installable debug APK while signed release remains protected', async () => {
@@ -285,7 +285,7 @@ test('TGJU timestamps remain numeric for date formatting while human-readable up
  assert.match(js, /function marketStamp\(t\)/);
  assert.match(html, /واحد نمایش: تومان/);
  assert.match(html, /g\?\{g18:g,gold:g\}/);
- assert.match(sw, /hesabino-v123-party-preview/);
+ assert.match(sw, /hesabino-v124-telegram-sync/);
 });
 
 test('financial calendar is shipped to web, offline cache and Android build', async () => {
@@ -361,7 +361,7 @@ test('native USD home-screen widget is registered, pin-able and displays the cac
  assert.match(info,/widget_dollar/);
  assert.match(index,/data-v="widgetpinusd"/);
  assert.match(worker,/DollarWidgetProvider\.updateAll/);
- assert.match(sw,/hesabino-v123-party-preview/);
+ assert.match(sw,/hesabino-v124-telegram-sync/);
 });
 test('bank celebration has independent preview and settings controls in app settings', async () => {
   const html = await read('index.html');
