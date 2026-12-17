@@ -150,6 +150,7 @@ function panel(){
  '<small style="display:block;color:var(--mu);margin-top:8px">وضعیت: '+(c.lastCloudError?'<span style="color:var(--rd)">'+esc(c.lastCloudError)+'</span>':c.lastCloudSync?'متصل · آخرین همگام‌سازی '+esc(c.lastCloudSync):paired?'اتصال برقرار است؛ در انتظار همگام‌سازی':'هنوز جفت‌سازی نشده')+'</small>'+
  '<small style="display:block;color:var(--mu);margin-top:5px">گزارش روزانه ابری طبق زمان‌بندی سرور ارسال می‌شود. حسابینو برای دریافت تراکنش‌ها باید گاهی باز باشد.</small></section>';
 }
+window.HesabinoTelegramCloud={syncNow:(silent=false)=>syncNow(silent),isPersisted};
 window.tgHTML=panel;
 document.addEventListener('click',async e=>{
  const b=e.target.closest('[data-hes-tg]');if(!b)return;
