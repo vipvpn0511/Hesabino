@@ -27,7 +27,9 @@ function isPersisted(p){
  }
  return tx.some(x=>String(x.telegramCloudId||'')===id);
 }
-let busy=false,timer=0,lastErr='';
+let busy=false,timer=0,lastErr='',retryCount=0;
+const RETRY_BASE=12000,RETRY_MAX=300000,SNAPSHOT_INTERVAL=60000;
+const retryDelay=()=>Math.min(RETRY_MAX,RETRY_BASE*Math.pow(2,Math.min(5,retryCount)));
 async function call(path,method='GET',body){
  const c=cfg();if(!c.cloudToken)throw new Error('ابتدا حسابینو را با کد اتصال ابری جفت‌سازی کن.');
  const r=await fetch(API+path,{method,headers:{'Authorization':'Bearer '+c.cloudToken,'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body),cache:'no-store'});
@@ -86,7 +88,7 @@ function addApproved(p){
   S.tx=S.tx||[];
   const x=typeof T==='function'?T(kind,desc,amount,date):{id:Date.now(),k:kind,t:desc,a:amount,d:date};
   x.telegram=true;x.telegramCloudId=id;
-  S.tx.push(x);
+  if(!S.tx.some(row=>String(row.telegramCloudId||'')===id))S.tx.push(x);
  }
  c.cloudDone.push(id);c.cloudDone=c.cloudDone.slice(-500);
  if(save()===false)throw new Error('ذخیره محلی حسابینو ناموفق بود؛ تراکنش ابری تأیید نمی‌شود.');
@@ -109,26 +111,41 @@ async function syncNow(silent=false){
  try{
   const result=await call('/api/pull');
   const items=Array.isArray(result.items)?result.items:[];
-  const ack=[];
+  const ack=[];let localChanged=false;
   for(const item of items){
    const id=String(item.id||'');if(!id)continue;
-   if(c.cloudDone.includes(id)&&isPersisted(item)){ack.push(id);continue}
-   addApproved(item);if(!isPersisted(item))throw new Error('تراکنش '+id+' هنوز در دفتر مالی ذخیره نشده است؛ تأیید ابری انجام نشد.');ack.push(id);
+   if(isPersisted(item)){
+    if(!c.cloudDone.includes(id)){c.cloudDone.push(id);c.cloudDone=c.cloudDone.slice(-500);localChanged=true}
+    ack.push(id);continue;
+   }
+   addApproved(item);
+   if(!isPersisted(item))throw new Error('تراکنش '+id+' هنوز در دفتر مالی ذخیره نشده است؛ تأیید ابری انجام نشد.');
+   ack.push(id);localChanged=true;
   }
   if(ack.length)await call('/api/ack','POST',{ids:ack});
-  await pushSnapshot();
-  c.lastCloudSync=new Date().toISOString();c.lastCloudError='';lastErr='';
-  save();
+  if(localChanged&&typeof save==='function')save();
+  const snapshotAt=Date.parse(c.lastSnapshotPushAt||'')||0;
+  const snapshotDue=Date.now()-snapshotAt>=SNAPSHOT_INTERVAL;
+  if(ack.length||snapshotDue){
+   await pushSnapshot();
+   c.lastSnapshotPushAt=new Date().toISOString();
+   c.lastCloudSync=c.lastSnapshotPushAt;
+   c.lastCloudError='';lastErr='';
+   save();
+  }else if(c.lastCloudError){
+   c.lastCloudError='';lastErr='';save();
+  }
+  retryCount=0;
   if(ack.length&&typeof render==='function')render();
   if(!silent&&typeof toast==='function')toast(ack.length?'همگام‌سازی موفق؛ '+fa(ack.length)+' تراکنش وارد حسابینو شد.':'حسابینو به‌روز است؛ تراکنش تأییدنشده‌ای در صف نیست.');
  }catch(e){
   c.lastCloudError=String(e&&e.message||e).slice(0,200);
+  retryCount=Math.min(8,retryCount+1);
   if(!silent&&typeof toast==='function')toast('همگام‌سازی: '+c.lastCloudError);
-  if(c.lastCloudError!==lastErr)console.warn(TAG,e);
-  lastErr=c.lastCloudError;save();
+  if(c.lastCloudError!==lastErr){console.warn(TAG,e);lastErr=c.lastCloudError;save()}
  }finally{busy=false}
 }
-function start(){clearTimeout(timer);const tick=async()=>{if(!document.hidden&&cfg().cloudToken&&cfg().incoming)await syncNow(true);timer=setTimeout(tick,12000)};timer=setTimeout(tick,1500)}
+function start(){clearTimeout(timer);const tick=async()=>{if(!document.hidden&&cfg().cloudToken&&cfg().incoming){await syncNow(true);timer=setTimeout(tick,retryCount?retryDelay():RETRY_BASE);return}timer=setTimeout(tick,RETRY_BASE)};timer=setTimeout(tick,1500)}
 async function pair(){
  const c=cfg(),code=String(($('#hes-tg-pair')||{}).value||'').trim();
  if(!validPair(code))throw new Error('کد اتصال ابری را وارد کن.');
