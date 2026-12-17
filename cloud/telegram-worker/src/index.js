@@ -282,7 +282,14 @@ async function authorized(req,env){
 }
 async function api(req,env,url){
   if(url.pathname==="/api/pair"&&req.method==="POST"){
-    const b=await req.json();if(!env.PAIR_CODE||b.code!==env.PAIR_CODE)return json({error:"کد اتصال نادرست است."},401);
+    let b={};try{b=await req.json()}catch(_){return json({error:"درخواست اتصال معتبر نیست."},400)}
+    if(!env.PAIR_CODE||typeof b.code!=="string"||b.code!==env.PAIR_CODE){
+      const ip=req.headers.get("CF-Connecting-IP")||"unknown";
+      const ipHash=await hash(ip);
+      const rate=await env.DB.prepare("INSERT INTO pair_attempts(ip_hash,window_started,attempts) VALUES(?,datetime('now'),1) ON CONFLICT(ip_hash) DO UPDATE SET attempts=CASE WHEN pair_attempts.window_started<=datetime('now','-15 minutes') THEN 1 ELSE pair_attempts.attempts+1 END,window_started=CASE WHEN pair_attempts.window_started<=datetime('now','-15 minutes') THEN datetime('now') ELSE pair_attempts.window_started END RETURNING attempts").bind(ipHash).first();
+      if(Number(rate?.attempts||0)>8)return json({error:"تعداد تلاش‌های اتصال زیاد است. ۱۵ دقیقه دیگر دوباره امتحان کن."},429);
+      return json({error:"کد اتصال نادرست است."},401);
+    }
     const token=hex(crypto.getRandomValues(new Uint8Array(32)));await env.DB.prepare("INSERT INTO devices(id,token_hash,created_at,active) VALUES(?,?,?,1)").bind(crypto.randomUUID(),await hash(token),now()).run();
     return json({token});
   }
