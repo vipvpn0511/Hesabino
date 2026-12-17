@@ -155,6 +155,12 @@ async function pair(){
  c.cloudToken=j.token;c.cloudPairedAt=new Date().toISOString();c.lastCloudError='';
  save();await syncNow(true);start();
 }
+async function showDevices(){
+ const result=await call('/api/devices');
+ const rows=Array.isArray(result.devices)?result.devices:[];
+ const body=rows.length?rows.map(d=>'<div class="item g" style="display:flex;align-items:center;gap:8px;margin:8px 0"><div style="flex:1;min-width:0"><b>'+(d.current?'این دستگاه':'دستگاه متصل')+'</b><small style="display:block;color:var(--mu);direction:ltr;text-align:right">'+esc(d.created_at||'')+'</small></div>'+(d.current?'<span class="tag">فعلی</span>':'<button class="btn s" data-hes-tg-revoke="'+esc(d.id)+'">قطع دسترسی</button>')+'</div>').join(''):'<div class="empty">دستگاه فعالی متصل نیست.</div>';
+ if(typeof open==='function')open('<h2>مدیریت دستگاه‌های متصل</h2><p class="empty">با قطع دسترسی، دستگاه انتخاب‌شده دیگر نمی‌تواند اطلاعات حسابینو را همگام کند.</p>'+body);
+}
 function panel(){
  const c=cfg(),paired=!!c.cloudToken;
  return '<section class="item g" style="display:block;margin-top:12px"><b>🤖 اتصال ابری تلگرام حسابینو</b>'+
@@ -162,7 +168,7 @@ function panel(){
  (paired?'<div class="tag" style="display:inline-block;margin:7px 0">اتصال ابری جفت‌سازی شده</div>':'<input class="f" id="hes-tg-pair" type="password" autocomplete="off" placeholder="کد اتصال ابری (PAIR_CODE)" style="direction:ltr;margin:6px 0">')+
  '<label style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="checkbox" id="hes-tg-in" '+(c.incoming?'checked':'')+'> دریافت و ثبت تراکنش‌های تأییدشده</label>'+
  '<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:10px">'+
- (paired?'<button class="btn s" data-hes-tg="sync">همگام‌سازی همین حالا</button><button class="btn s" data-hes-tg="unlink">قطع اتصال این دستگاه</button>':'<button class="btn s" data-hes-tg="pair">اتصال حسابینو</button>')+
+ (paired?'<button class="btn s" data-hes-tg="sync">همگام‌سازی همین حالا</button><button class="btn s" data-hes-tg="devices">مدیریت دستگاه‌ها</button><button class="btn s" data-hes-tg="unlink">قطع اتصال این دستگاه</button>':'<button class="btn s" data-hes-tg="pair">اتصال حسابینو</button>')+
  '</div>'+
  '<small style="display:block;color:var(--mu);margin-top:8px">وضعیت: '+(c.lastCloudError?'<span style="color:var(--rd)">'+esc(c.lastCloudError)+'</span>':c.lastCloudSync?'متصل · آخرین همگام‌سازی '+esc(c.lastCloudSync):paired?'اتصال برقرار است؛ در انتظار همگام‌سازی':'هنوز جفت‌سازی نشده')+'</small>'+
  '<small style="display:block;color:var(--mu);margin-top:5px">گزارش روزانه ابری طبق زمان‌بندی سرور ارسال می‌شود. حسابینو برای دریافت تراکنش‌ها باید گاهی باز باشد.</small></section>';
@@ -175,12 +181,23 @@ document.addEventListener('click',async e=>{
  const c=cfg(),action=b.dataset.hesTg;
  try{
   if(action==='pair'){b.disabled=true;await pair();if(typeof toast==='function')toast('اتصال ابری حسابینو برقرار شد.');if(typeof render==='function')render();return}
+  if(action==='devices'){b.disabled=true;await showDevices();return}
   if(action==='sync'){b.disabled=true;await syncNow(false);return}
   if(action==='unlink'){
    if(!confirm('اتصال ابری این دستگاه قطع شود؟ اطلاعات مالی محلی حذف نمی‌شود.'))return;
    c.cloudToken='';c.cloudPairedAt='';c.lastCloudError='';save();if(typeof render==='function')render();if(typeof toast==='function')toast('اتصال این دستگاه قطع شد.');return;
   }
  }catch(err){c.lastCloudError=String(err&&err.message||err);save();if(typeof toast==='function')toast(c.lastCloudError);console.warn(TAG,err)}
+ finally{b.disabled=false}
+},true);
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-hes-tg-revoke]');if(!b)return;
+ e.preventDefault();e.stopImmediatePropagation();
+ const id=b.dataset.hesTgRevoke;
+ if(!confirm('دسترسی این دستگاه به حسابینو قطع شود؟'))return;
+ b.disabled=true;
+ try{await call('/api/devices/revoke','POST',{id});if(typeof toast==='function')toast('دسترسی دستگاه قطع شد.');await showDevices()}
+ catch(err){if(typeof toast==='function')toast(String(err&&err.message||err))}
  finally{b.disabled=false}
 },true);
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='hes-tg-in'){const c=cfg();c.incoming=!!e.target.checked;save();if(c.incoming){start();syncNow(true)}else clearTimeout(timer);if(typeof toast==='function')toast(c.incoming?'دریافت تراکنش‌های تأییدشده فعال شد.':'دریافت خودکار متوقف شد.')}});

@@ -295,6 +295,18 @@ async function api(req,env,url){
   }
   const deviceId=await authorized(req,env);
   if(!deviceId)return json({error:"دسترسی غیرمجاز؛ ابتدا اتصال ابری را جفت‌سازی کن."},401);
+  if(url.pathname==="/api/devices"&&req.method==="GET"){
+    const r=await env.DB.prepare("SELECT id,created_at,active FROM devices WHERE active=1 ORDER BY created_at DESC LIMIT 50").all();
+    return json({devices:(r.results||[]).map(x=>({id:x.id,created_at:x.created_at,current:x.id===deviceId}))});
+  }
+  if(url.pathname==="/api/devices/revoke"&&req.method==="POST"){
+    let b={};try{b=await req.json()}catch(_){return json({error:"درخواست نامعتبر است."},400)}
+    const target=String(b.id||"");
+    if(!/^[a-f0-9-]{36}$/i.test(target))return json({error:"شناسه دستگاه معتبر نیست."},400);
+    if(target===deviceId)return json({error:"برای قطع اتصال همین دستگاه از گزینه قطع اتصال استفاده کن."},400);
+    const result=await env.DB.prepare("UPDATE devices SET active=0 WHERE id=? AND active=1").bind(target).run();
+    return json({ok:Number(result.meta?.changes)>0});
+  }
   if(url.pathname==="/api/pull"&&req.method==="GET"){
     const r=await env.DB.prepare("SELECT a.id,a.payload,a.created_at FROM approved a LEFT JOIN approved_device_acks d ON d.approved_id=a.id AND d.device_id=? WHERE d.approved_id IS NULL ORDER BY a.created_at LIMIT 100").bind(deviceId).all();
     return json({items:(r.results||[]).map(x=>({id:x.id,...JSON.parse(x.payload),created_at:x.created_at}))});
