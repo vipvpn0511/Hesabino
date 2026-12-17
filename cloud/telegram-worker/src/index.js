@@ -323,6 +323,7 @@ async function setupWebhook(req,env,url){
   return json({ok:!!result});
 }
 async function scheduled(env){
+  await env.DB.prepare("DELETE FROM pair_attempts WHERE window_started<datetime('now','-1 day')").run().catch(e=>console.error("Pair-rate cleanup error",e));
   await vpnReminders(env).catch(e=>console.error("VPN reminder error",e));
   const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Tehran",hour:"2-digit",minute:"2-digit",year:"numeric",month:"2-digit",day:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
   const get=t=>parts.find(p=>p.type===t)?.value;const hh=Number(get("hour")),mm=Number(get("minute")),date=get("year")+"-"+get("month")+"-"+get("day");
