@@ -438,3 +438,37 @@ test('Telegram sync repairs a stale cloudDone marker when its local ledger recor
  assert.equal(context.S.vs.length,1);
  assert.equal(acked,true);
 });
+
+
+test('IndexedDB durability mirror is loaded, cached, and included in Android builds', async () => {
+  const [html, sw, workflow, storage] = await Promise.all([
+    read('index.html'), read('sw.js'), read('.github/workflows/build.yml'), read('hesabino-storage.js')
+  ]);
+  assert.match(html, /hesabino-storage\.js\?v=1/);
+  assert.match(html, /HesabinoStorage\.writeSnapshot\(S\)/);
+  assert.match(sw, /hesabino-v125-indexeddb-mirror/);
+  assert.match(sw, /'hesabino-storage\.js'/);
+  assert.match(workflow, /cp hesabino-storage\.js www\/hesabino-storage\.js/);
+  assert.match(workflow, /node --check hesabino-storage\.js/);
+  assert.match(storage, /const LEGACY_KEY = 'hesabino-v1'/);
+  assert.match(storage, /const PREVIOUS_ID = 'previous'/);
+  assert.match(storage, /schemaVersion: 1/);
+  assert.doesNotMatch(storage, /localStorage\.removeItem|localStorage\.clear/);
+});
+
+test('IndexedDB recovery accepts only a valid transaction snapshot and rejects malformed payloads', async () => {
+  const { runInNewContext } = await import('node:vm');
+  const storage = await read('hesabino-storage.js');
+  const context = {
+    window: {},
+    localStorage: { getItem: () => JSON.stringify({ tx: [] }) },
+    console: { warn: () => {} }
+  };
+  runInNewContext(storage, context);
+  const api = context.window.HesabinoStorage;
+  assert.equal(api.isValidSnapshot({ tx: [] }), true);
+  assert.equal(api.isValidSnapshot({ tx: [{ id: 1, a: 10 }] }), true);
+  assert.equal(api.isValidSnapshot({ transactions: [] }), false);
+  assert.equal(api.isValidSnapshot({ tx: 'not-an-array' }), false);
+  assert.equal(api.isValidSnapshot(null), false);
+});
