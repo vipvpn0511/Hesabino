@@ -1254,13 +1254,15 @@ document.addEventListener('click',e=>{
 (()=>{'use strict';
 if(window.__hesAutoUpdateV1)return;window.__hesAutoUpdateV1=true;
 let stamp='',notice=null;
+const tracked=['index.html','manifest.json','sw.js','home-redesign.js','vpn-isolation.js','smart-center.js','finance-upgrades.js','telegram-ledger.js','finance-intelligence.js','hesabino-ai.js','premium-budget.js','premium-transactions.js','premium-livx-dashboard.js','premium-business-tools.js','finance-calendar.js','quick-actions.js','hesabino-storage.js','offline-banking.js'];
 const check=async()=>{
  try{
-  const u='./index.html?hes_update_check='+Date.now();
-  const r=await fetch(u,{method:'HEAD',cache:'no-store',credentials:'same-origin'});
-  if(!r.ok)return;
-  const next=r.headers.get('etag')||r.headers.get('last-modified')||r.headers.get('content-length')||'';
-  if(!next)return;
+  const parts=await Promise.all(tracked.map(async path=>{
+   const r=await fetch('./'+path+'?hes_update_check='+Date.now()+'_'+encodeURIComponent(path),{method:'HEAD',cache:'no-store',credentials:'same-origin'});
+   if(!r.ok)return path+':unavailable';
+   return path+':'+(r.headers.get('etag')||r.headers.get('last-modified')||r.headers.get('content-length')||'');
+  }));
+  const next=parts.join('|');
   if(!stamp){stamp=next;return}
   if(next!==stamp)showNotice();
  }catch(_){}
