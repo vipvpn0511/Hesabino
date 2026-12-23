@@ -352,7 +352,7 @@ async function api(req,env,url){
       const result=await env.AI.run("@cf/zai-org/glm-4.7-flash",{messages:[{role:"system",content:system},{role:"user",content:user}],max_tokens:700,temperature:0.25});
       const answer=String(result?.response||result?.output_text||"").trim().slice(0,7000);
       if(!answer)return json({error:"مدل هوش مصنوعی پاسخ متنی برنگرداند."},502);
-      return json({ok:true,answer,model:"@cf/meta/llama-3.1-8b-instruct",generated_at:now()});
+      return json({ok:true,answer,model:"@cf/zai-org/glm-4.7-flash",generated_at:now()});
     }catch(error){console.error("Hesabino AI request failed",String(error?.message||error));return json({error:"ارتباط با موتور هوش مصنوعی ناموفق بود؛ کمی بعد دوباره تلاش کن."},502)}
   }
   if(url.pathname==="/api/snapshot"&&req.method==="POST"){
