@@ -4,13 +4,18 @@ concurrency:
   cancel-in-progress: true
 
 on:
-  push:
-    branches: [main, pre-release-hardening]
-    tags: ['v*']
+  # APK builds are deliberately manual and require explicit confirmation.
   workflow_dispatch:
+    inputs:
+      confirm_apk_build:
+        description: "Only enable after website and API testing is approved"
+        required: true
+        type: boolean
+        default: false
 
 jobs:
   build:
+    if: github.event_name == 'workflow_dispatch' && inputs.confirm_apk_build == true
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
