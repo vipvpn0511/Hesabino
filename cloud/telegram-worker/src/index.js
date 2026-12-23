@@ -323,6 +323,32 @@ async function api(req,env,url){
     }
     return json({ok:true,count:ids.length,device_id:deviceId});
   }
+  if(url.pathname==="/api/ai/chat"&&req.method==="POST"||url.pathname==="/api/ai/analyze"&&req.method==="POST"){
+    if(!env.AI||typeof env.AI.run!=="function")return json({error:"موتور هوش مصنوعی روی Worker فعال نشده است؛ Binding هوش مصنوعی را بررسی کن."},503);
+    let b={};try{b=await req.json()}catch(_){return json({error:"درخواست نامعتبر است."},400)}
+    const summary=b.summary&&typeof b.summary==="object"?b.summary:{};
+    const safe={
+      currency:"تومان",today:String(summary.today||"").slice(0,20),month:String(summary.month||"").slice(0,20),
+      transactionsCount:Math.max(0,Math.min(100000,Number(summary.transactionsCount)||0)),
+      incomeToday:Math.max(0,Number(summary.incomeToday)||0),expenseToday:Math.max(0,Number(summary.expenseToday)||0),
+      incomeMonth:Math.max(0,Number(summary.incomeMonth)||0),expenseMonth:Math.max(0,Number(summary.expenseMonth)||0),
+      estimatedBalance:Number(summary.estimatedBalance)||0,
+      expenseCategories:Array.isArray(summary.expenseCategories)?summary.expenseCategories.slice(0,10).map(x=>({category:String(x.category||"سایر").slice(0,40),amount:Math.max(0,Number(x.amount)||0)})) : [],
+      dailyTrend:Array.isArray(summary.dailyTrend)?summary.dailyTrend.slice(-31).map(x=>({date:String(x.date||"").slice(0,20),income:Math.max(0,Number(x.income)||0),expense:Math.max(0,Number(x.expense)||0)})) : [],
+      upcomingInstallments:Array.isArray(summary.upcomingInstallments)?summary.upcomingInstallments.slice(0,8).map(x=>({date:String(x.date||"").slice(0,20),amount:Math.max(0,Number(x.amount)||0)})) : [],
+      debtsCount:Math.max(0,Math.min(10000,Number(summary.debtsCount)||0))
+    };
+    const daily=url.pathname==="/api/ai/analyze";
+    const question=String(b.question||"").slice(0,1200);
+    const system="تو دستیار مالی فارسی حسابینو هستی. فقط بر اساس داده‌های ساختاریافته زیر تحلیل کن؛ هیچ عدد یا واقعیتی را جعل نکن. واحد همه مبالغ تومان است. انتقال داخلی درآمد یا هزینه نیست. موجودی اعلام‌شده تخمینی است و نباید آن را موجودی قطعی بانکی بنامی. اگر داده کافی نیست، محدودیت را بگو. شرح تراکنش، شماره حساب و اطلاعات هویتی در اختیار تو نیست. پیشنهادها آموزشی و محتاطانه باشند و هیچ انتقال وجه یا عملیات مالی انجام نده. پاسخ روشن، کوتاه و فارسی با تیترهای مناسب بده. داده‌ها: "+JSON.stringify(safe);
+    const user=daily?"گزارش روزانه شامل جمع‌بندی، مقایسه روند روزانه، هزینه‌های برجسته، هشدارهای محتمل و حداکثر سه پیشنهاد عملی تهیه کن. اگر داده ناکافی است، صریح اعلام کن.":question;
+    try{
+      const result=await env.AI.run("@cf/meta/llama-3.1-8b-instruct",{messages:[{role:"system",content:system},{role:"user",content:user}],max_tokens:700,temperature:0.25});
+      const answer=String(result?.response||result?.output_text||"").trim().slice(0,7000);
+      if(!answer)return json({error:"مدل هوش مصنوعی پاسخ متنی برنگرداند."},502);
+      return json({ok:true,answer,model:"@cf/meta/llama-3.1-8b-instruct",generated_at:now()});
+    }catch(error){console.error("Hesabino AI request failed",String(error?.message||error));return json({error:"ارتباط با موتور هوش مصنوعی ناموفق بود؛ کمی بعد دوباره تلاش کن."},502)}
+  }
   if(url.pathname==="/api/snapshot"&&req.method==="POST"){
     const b=await req.json();const safe={income_today:Number(b.income_today)||0,expense_today:Number(b.expense_today)||0,income_month:Number(b.income_month)||0,expense_month:Number(b.expense_month)||0,balance:Number(b.balance)||0,updated_at:now()};
     await env.DB.prepare("INSERT INTO snapshots(id,payload,updated_at) VALUES(1,?,?) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload,updated_at=excluded.updated_at").bind(JSON.stringify(safe),now()).run();return json({ok:true});
