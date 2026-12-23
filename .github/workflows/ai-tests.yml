@@ -1,4 +1,5 @@
 name: Hesabino AI checks
+# Dedicated CI: no Android APK build is run by this workflow.
 on:
   push:
     branches: [feature/hesabino-ai-engine]
