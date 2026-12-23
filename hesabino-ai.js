@@ -29,7 +29,7 @@ const history=[];
 function panel(){
  const c=cfg();
  open('<h2>🤖 هوش مصنوعی حسابینو</h2><p class="empty">تحلیل واقعی با مدل هوش مصنوعی ابری؛ فقط جمع مبالغ، دسته‌بندی هزینه‌ها و روند روزانه ارسال می‌شود، نه شرح تراکنش‌ها یا اطلاعات بانکی.</p>'+
- '<div id="hes-ai-chat" class="item g" style="display:block;max-height:42vh;overflow:auto;min-height:110px">'+(history.length?history.map(x=>'<div style="margin:9px 0"><small>'+esc(x.role)+'</small><div style="white-space:pre-wrap;line-height:1.9">'+esc(x.text)+'</div></div>').join(''):'<div class="empty">می‌توانی درباره هزینه‌ها، درآمد، روند ماهانه و پیشنهادهای بهبود مالی سؤال کنی.</div>')+'</div>'+
+ '<div id="hes-ai-chat" class="item g" style="display:block;max-height:42vh;overflow:auto;min-height:110px">'+(cfg().lastDailyText?'<div style="margin:8px 0"><b>آخرین تحلیل روزانه</b><div style="white-space:pre-wrap;line-height:1.9">'+esc(cfg().lastDailyText)+'</div></div>':'')+(history.length?history.map(x=>'<div style="margin:9px 0"><small>'+esc(x.role)+'</small><div style="white-space:pre-wrap;line-height:1.9">'+esc(x.text)+'</div></div>').join(''):'<div class="empty">می‌توانی درباره هزینه‌ها، درآمد، روند ماهانه و پیشنهادهای بهبود مالی سؤال کنی.</div>')+'</div>'+
  '<textarea class="f" id="hes-ai-question" rows="2" placeholder="مثلاً چرا هزینه‌هایم این ماه بیشتر شده؟"></textarea>'+
  '<div class="row" style="gap:8px"><button class="btn" data-hes-ai="ask" style="flex:1">ارسال سؤال</button><button class="btn s" data-hes-ai="daily">تحلیل امروز</button></div>'+
  '<label style="display:flex;align-items:center;gap:8px;margin:12px 2px;font-size:12px"><input type="checkbox" id="hes-ai-auto" '+(c.dailyAuto?'checked':'')+'> اجرای تحلیل روزانه خودکار هنگام باز کردن برنامه</label>'+
@@ -46,7 +46,7 @@ async function ask(){
 }
 async function daily(silent=false){
  const b=document.querySelector('[data-hes-ai="daily"]');if(b)b.disabled=true;
- try{const a=await request('/api/ai/analyze','گزارش تحلیلی روزانه بساز. درآمد و هزینه امروز، مقایسه روند ۳۰ روزه، دسته‌های پرهزینه، موارد غیرعادی و سه پیشنهاد عملی را بررسی کن. اگر داده کافی نیست، صریح بگو و چیزی حدس نزن.');showResult('تحلیل روزانه حسابینو',a);cfg().lastDailyAnalysis=typeof D==='function'?D():new Date().toISOString().slice(0,10);save()}
+ try{const a=await request('/api/ai/analyze','گزارش تحلیلی روزانه بساز. درآمد و هزینه امروز، مقایسه روند ۳۰ روزه، دسته‌های پرهزینه، موارد غیرعادی و سه پیشنهاد عملی را بررسی کن. اگر داده کافی نیست، صریح بگو و چیزی حدس نزن.');if(silent){cfg().lastDailyText=a;cfg().lastDailyAnalysis=typeof D==='function'?D():new Date().toISOString().slice(0,10);save();if(typeof toast==='function')toast('تحلیل روزانه هوشمند آماده شد؛ در بخش هوش مصنوعی قابل مشاهده است.')}else showResult('تحلیل روزانه حسابینو',a);cfg().lastDailyAnalysis=typeof D==='function'?D():new Date().toISOString().slice(0,10);save()}
  catch(e){if(!silent)showResult('خطا',String(e.message||e));else console.warn('[Hesabino AI]',e)}
  finally{const x=document.querySelector('[data-hes-ai="daily"]');if(x)x.disabled=false}
 }
@@ -55,7 +55,7 @@ document.addEventListener('change',e=>{if(e.target?.id==='hes-ai-auto'){cfg().da
 if(typeof window.settingsTilesHTML==='function'){const old=window.settingsTilesHTML;window.settingsTilesHTML=function(){return old()+'<div class="set g"><span>🤖 هوش مصنوعی واقعی حسابینو</span><button class="btn s" data-hes-ai-open>گفت‌وگو و تحلیل</button></div>'}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-hes-ai-open]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();panel()},true);
 let autoTimer=0;
-function maybeDaily(){const c=cfg(),today=typeof D==='function'?D():new Date().toISOString().slice(0,10);if(!c.dailyAuto||!c.cloudToken||c.lastDailyAnalysis===today||document.hidden)return;clearTimeout(autoTimer);autoTimer=setTimeout(()=>{if(!document.hidden)daily(true)},5000)}
+function maybeDaily(){const c=cfg(),today=typeof D==='function'?D():new Date().toISOString().slice(0,10);if(!c.dailyAuto||!(c.cloudToken||S.tg?.cloudToken)||c.lastDailyAnalysis===today||document.hidden)return;clearTimeout(autoTimer);autoTimer=setTimeout(()=>{if(!document.hidden)daily(true)},5000)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)maybeDaily()});window.addEventListener('online',maybeDaily);maybeDaily();
 window.HesabinoAI={summary,analyze:()=>daily(false)};
 })();
