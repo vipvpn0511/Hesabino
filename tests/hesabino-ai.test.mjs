@@ -21,7 +21,9 @@ test('Worker AI endpoints require a paired device and Workers AI binding', async
  assert.match(worker,/\/api\/ai\/chat/);
  assert.match(worker,/\/api\/ai\/analyze/);
  assert.match(worker,/if\(!env\.AI\|\|typeof env\.AI\.run!==\"function\"\)/);
- assert.match(worker,/const deviceId=await authorized\(req,env\)/);\n assert.match(worker,/rate.count>12/);\n assert.match(worker,/ai_binding_configured:!!env.AI/);
+ assert.match(worker,/const deviceId=await authorized\(req,env\)/);
+ assert.match(worker,/rate.count>12/);
+ assert.match(worker,/ai_binding_configured:!!env.AI/);
  assert.match(worker,/@cf\/zai-org\/glm-4\.7-flash/);
  assert.match(wrangler,/\[ai\][\s\S]*binding = \"AI\"/);
 });
