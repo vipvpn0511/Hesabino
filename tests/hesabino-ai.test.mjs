@@ -9,6 +9,9 @@ test('Hesabino AI is loaded, cached offline and included in Android web assets',
  assert.match(sw,/hesabino-ai\.js/);
  assert.match(workflow,/cp hesabino-ai\.js www\/hesabino-ai\.js/);
  assert.match(workflow,/node --check hesabino-ai\.js/);
+ assert.match(workflow,/confirm_apk_build/);
+ assert.match(workflow,/inputs\.confirm_apk_build == true/);
+ assert.doesNotMatch(workflow,/^  push:/m);
  assert.match(module,/\/api\/ai\/chat/);
  assert.match(module,/\/api\/ai\/analyze/);
  assert.match(module,/S\.tg\?\.cloudToken/);
