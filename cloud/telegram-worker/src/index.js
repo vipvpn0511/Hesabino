@@ -10,6 +10,7 @@ const hash=async s=>hex(await crypto.subtle.digest("SHA-256",te.encode(s)));
 const norm=s=>String(s||"").replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776)).replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/\s+/g," ").trim();
 const fa=n=>Math.round(Number(n)||0).toLocaleString("fa-IR");
 const now=()=>new Date().toISOString();
+const aiRate=new Map();
 // Telegram conversation state must be isolated per chat; a single global mode lets
 // one user's 'register income/expense' button affect another user's next message.
 const modeKey=chat=>`mode_${String(chat||'').replace(/[^0-9-]/g,'').slice(0,24)}`;
@@ -323,7 +324,12 @@ async function api(req,env,url){
     }
     return json({ok:true,count:ids.length,device_id:deviceId});
   }
-  if(url.pathname==="/api/ai/chat"&&req.method==="POST"||url.pathname==="/api/ai/analyze"&&req.method==="POST"){
+  if((url.pathname==="/api/ai/chat"||url.pathname==="/api/ai/analyze")&&req.method==="POST"){
+    const stamp=Date.now(),rate=aiRate.get(deviceId)||{start:stamp,count:0};
+    if(stamp-rate.start>=60000){rate.start=stamp;rate.count=0}
+    rate.count++;aiRate.set(deviceId,rate);
+    if(rate.count>12)return json({error:"برای حفظ امنیت و کنترل هزینه، حداکثر ۱۲ درخواست هوش مصنوعی در دقیقه مجاز است."},429);
+    if(Number(req.headers.get("Content-Length")||0)>16000)return json({error:"حجم درخواست بیش از حد مجاز است."},413);
     if(!env.AI||typeof env.AI.run!=="function")return json({error:"موتور هوش مصنوعی روی Worker فعال نشده است؛ Binding هوش مصنوعی را بررسی کن."},503);
     let b={};try{b=await req.json()}catch(_){return json({error:"درخواست نامعتبر است."},400)}
     const summary=b.summary&&typeof b.summary==="object"?b.summary:{};
@@ -343,7 +349,7 @@ async function api(req,env,url){
     const system="تو دستیار مالی فارسی حسابینو هستی. فقط بر اساس داده‌های ساختاریافته زیر تحلیل کن؛ هیچ عدد یا واقعیتی را جعل نکن. واحد همه مبالغ تومان است. انتقال داخلی درآمد یا هزینه نیست. موجودی اعلام‌شده تخمینی است و نباید آن را موجودی قطعی بانکی بنامی. اگر داده کافی نیست، محدودیت را بگو. شرح تراکنش، شماره حساب و اطلاعات هویتی در اختیار تو نیست. پیشنهادها آموزشی و محتاطانه باشند و هیچ انتقال وجه یا عملیات مالی انجام نده. پاسخ روشن، کوتاه و فارسی با تیترهای مناسب بده. داده‌ها: "+JSON.stringify(safe);
     const user=daily?"گزارش روزانه شامل جمع‌بندی، مقایسه روند روزانه، هزینه‌های برجسته، هشدارهای محتمل و حداکثر سه پیشنهاد عملی تهیه کن. اگر داده ناکافی است، صریح اعلام کن.":question;
     try{
-      const result=await env.AI.run("@cf/meta/llama-3.1-8b-instruct",{messages:[{role:"system",content:system},{role:"user",content:user}],max_tokens:700,temperature:0.25});
+      const result=await env.AI.run("@cf/zai-org/glm-4.7-flash",{messages:[{role:"system",content:system},{role:"user",content:user}],max_tokens:700,temperature:0.25});
       const answer=String(result?.response||result?.output_text||"").trim().slice(0,7000);
       if(!answer)return json({error:"مدل هوش مصنوعی پاسخ متنی برنگرداند."},502);
       return json({ok:true,answer,model:"@cf/meta/llama-3.1-8b-instruct",generated_at:now()});
@@ -375,7 +381,7 @@ export default {
     const url=new URL(req.url);
     if(req.method==="OPTIONS")return new Response(null,{headers:cors});
     try{
-      if(url.pathname==="/admin/status"&&req.method==="GET"){return json({admin_key_property_present:Object.prototype.hasOwnProperty.call(env,"ADMIN_KEY"),bot_token_property_present:Object.prototype.hasOwnProperty.call(env,"BOT_TOKEN"),webhook_secret_property_present:Object.prototype.hasOwnProperty.call(env,"TG_WEBHOOK_SECRET"),pair_code_property_present:Object.prototype.hasOwnProperty.call(env,"PAIR_CODE"),database_bound:!!env.DB});}
+      if(url.pathname==="/admin/status"&&req.method==="GET"){return json({admin_key_property_present:Object.prototype.hasOwnProperty.call(env,"ADMIN_KEY"),bot_token_property_present:Object.prototype.hasOwnProperty.call(env,"BOT_TOKEN"),webhook_secret_property_present:Object.prototype.hasOwnProperty.call(env,"TG_WEBHOOK_SECRET"),ai_binding_configured:!!env.AI,pair_code_property_present:Object.prototype.hasOwnProperty.call(env,"PAIR_CODE"),database_bound:!!env.DB});}
       if(url.pathname==="/admin"&&req.method==="GET")return new Response(`<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>اتصال تلگرام حسابینو</title><body style="font-family:sans-serif;max-width:520px;margin:40px auto;padding:20px;background:#f4f7fb;color:#172033"><h2>فعال‌سازی ربات تلگرام حسابینو</h2><p>کلید ADMIN_KEY را وارد کن. این مقدار فقط به همین سرور ارسال می‌شود.</p><input id="k" type="password" placeholder="ADMIN_KEY" style="box-sizing:border-box;width:100%;padding:14px;margin:12px 0;border:1px solid #ccd3df;border-radius:10px"><button id="b" style="padding:13px 20px;border:0;border-radius:10px;background:#1769e0;color:white">فعال‌سازی Webhook</button><pre id="o" style="white-space:pre-wrap"></pre><script>document.getElementById('b').onclick=async()=>{const o=document.getElementById('o');o.textContent='در حال اتصال...';try{const r=await fetch('/admin/set-webhook',{method:'POST',headers:{'X-Admin-Key':document.getElementById('k').value}});const t=await r.text();o.textContent=r.ok?'اتصال انجام شد: '+t:'خطا ('+r.status+'): '+t}catch(e){o.textContent='خطا در ارتباط: '+e.message}}</script></body></html>`,{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store"}});
       if(url.pathname==="/health")return json({ok:true,service:"hesabino-telegram-cloud",time:now()});
       if(url.pathname==="/market"&&req.method==="GET")return await publicMarket(req,url);
