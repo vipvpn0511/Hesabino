@@ -1249,5 +1249,60 @@ document.addEventListener('click',e=>{
 },true);
 })();
 </script>
+
+<script id="hesabino-auto-update-v1">
+(()=>{'use strict';
+if(window.__hesAutoUpdateV1)return;window.__hesAutoUpdateV1=true;
+let stamp='',notice=null;
+const check=async()=>{
+ try{
+  const u='./index.html?hes_update_check='+Date.now();
+  const r=await fetch(u,{method:'HEAD',cache:'no-store',credentials:'same-origin'});
+  if(!r.ok)return;
+  const next=r.headers.get('etag')||r.headers.get('last-modified')||r.headers.get('content-length')||'';
+  if(!next)return;
+  if(!stamp){stamp=next;return}
+  if(next!==stamp)showNotice();
+ }catch(_){}
+};
+function showNotice(){
+ if(notice||!document.body)return;
+ notice=document.createElement('div');
+ notice.id='hes-auto-update-notice';
+ notice.dir='rtl';
+ notice.innerHTML='<span>نسخه جدید حسابینو آماده است</span><button type="button" data-hes-update-now>به‌روزرسانی</button><button type="button" data-hes-update-later aria-label="بعداً">×</button>';
+ Object.assign(notice.style,{position:'fixed',zIndex:'10050',top:'calc(10px + env(safe-area-inset-top,0px))',left:'12px',right:'12px',maxWidth:'520px',margin:'auto',display:'flex',alignItems:'center',gap:'10px',padding:'11px 13px',borderRadius:'16px',background:'#10264b',color:'#fff',boxShadow:'0 8px 28px #0004',fontFamily:'Vazirmatn,Tahoma,sans-serif',fontSize:'13px'});
+ const b=notice.querySelector('[data-hes-update-now]');
+ Object.assign(b.style,{background:'#4c8cff',color:'#fff',border:'0',borderRadius:'10px',padding:'8px 12px',font:'inherit',fontWeight:'700'});
+ const later=notice.querySelector('[data-hes-update-later]');
+ Object.assign(later.style,{marginInlineStart:'auto',background:'transparent',color:'#fff',border:'0',fontSize:'20px'});
+ b.addEventListener('click',async()=>{
+  b.disabled=true;b.textContent='در حال به‌روزرسانی…';
+  try{
+   const reg=await navigator.serviceWorker?.getRegistration('./');
+   if(reg?.waiting){
+    const changed=new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true}));
+    reg.waiting.postMessage('skip');
+    await Promise.race([changed,new Promise(resolve=>setTimeout(resolve,2500))]);
+   }
+  }catch(_){}
+  location.reload();
+ });
+ later.addEventListener('click',()=>{notice.remove();notice=null});
+ document.body.appendChild(notice);
+}
+async function boot(){
+ try{
+  if('serviceWorker'in navigator){
+   const reg=await navigator.serviceWorker.register('./sw.js',{scope:'./'});
+   reg.update().catch(()=>{});
+   setInterval(()=>{reg.update().catch(()=>{});check()},120000);
+  }else setInterval(check,120000);
+  await check();
+ }catch(_){setInterval(check,120000)}
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
+})();
+</script>
 </body>
 </html>
