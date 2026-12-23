@@ -10,3 +10,7 @@ binding = "DB"
 database_name = "hesabino-d"
 database_id = "96ad0e97-de6b-4d1a-b6c2-28204aff1538"
 migrations_dir = "migrations"
+
+[ai]
+binding = "AI"
+remote = true
