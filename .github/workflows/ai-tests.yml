@@ -1,0 +1,27 @@
+name: Hesabino AI checks
+on:
+  push:
+    branches: [feature/hesabino-ai-engine]
+  pull_request:
+    branches: [main]
+    paths:
+      - 'hesabino-ai.js'
+      - 'cloud/telegram-worker/**'
+      - 'tests/**'
+      - 'index.html'
+      - 'sw.js'
+      - '.github/workflows/ai-tests.yml'
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Run Hesabino smoke tests
+        run: node --test tests/*.test.mjs
+      - name: Validate AI module
+        run: node --check hesabino-ai.js
+      - name: Validate Worker
+        run: node --input-type=module --check < cloud/telegram-worker/src/index.js
