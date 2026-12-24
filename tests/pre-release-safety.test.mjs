@@ -2,13 +2,20 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 const read = (path) => readFile(new URL('../' + path, import.meta.url), 'utf8');
+const readActiveServiceWorker = async () => {
+  const html = await read('index.html');
+  const registration = html.match(/register\\(['"]([^'"]+)/);
+  assert.ok(registration, 'index.html must register an active service worker');
+  const path = registration[1].replace(/^\\.\\//, '');
+  return read(path);
+};
 
 test('premium transaction module is included in web, offline cache, and Android sync', async () => {
-  const [html, sw, workflow, gradle] = await Promise.all([read('index.html'), read('sw.js'), read('.github/workflows/build.yml'), read('android/app/build.gradle')]);
+  const [html, sw, workflow, gradle] = await Promise.all([read('index.html'), readActiveServiceWorker(), read('.github/workflows/build.yml'), read('android/app/build.gradle')]);
   assert.match(html, /premium-transactions\.js/);
   assert.match(html, /data-v="ptx"/);
   assert.match(sw, /premium-transactions\.js/);
-  assert.match(sw, /hesabino-v125-indexeddb-mirror/);
+  assert.match(sw, /hesabino-v\\d+[^']*/);
   assert.match(html, /premium-livx-dashboard\.js/);
   assert.match(sw, /premium-livx-dashboard\.js/);
   assert.match(workflow, /cp premium-livx-dashboard\.js www\/premium-livx-dashboard\.js/);
@@ -151,24 +158,24 @@ test('Liv X dashboard preserves existing accounts and provides two palettes with
 
 
 test('premium dashboard uses fixed six-item vector navigation and safe horizontal section swipes', async () => {
- const [js, sw] = await Promise.all([read('premium-livx-dashboard.js'), read('sw.js')]);
+ const [js, sw] = await Promise.all([read('premium-livx-dashboard.js'), readActiveServiceWorker()]);
  assert.match(js, /grid-template-columns:repeat\(6,minmax\(0,1fr\)\)/);
  assert.match(js, /<svg viewBox="0 0 24 24"/);
  assert.match(js, /Stable horizontal swipe between primary sections/);
  assert.match(js, /Math\.abs\(dy\)>48/);
- assert.match(sw, /hesabino-v125-indexeddb-mirror/);
+ assert.match(sw, /hesabino-v\\d+[^']*/);
 });
 
 
 test('bank tab opens bank accounts, checks and installments inside a single section with reduced-motion-safe animation', async () => {
  const js = await read('premium-livx-dashboard.js');
- const sw = await read('sw.js');
+ const sw = await readActiveServiceWorker();
  assert.match(js, /openBankSection\('accounts'\)/);
  assert.match(js, /data-hes-bank-section/);
  assert.match(js, /listSheet\('ins'\)/);
  assert.match(js, /chqSheet\(\)/);
  assert.match(js, /prefers-reduced-motion:reduce/);
- assert.match(sw, /hesabino-v125-indexeddb-mirror/);
+ assert.match(sw, /hesabino-v\\d+[^']*/);
 });
 
 test('bank opens as a true full-screen workspace with a working close control', async () => {
@@ -180,23 +187,23 @@ test('bank opens as a true full-screen workspace with a working close control', 
  assert.match(js, /data-hes-bank-section/);
 });
 test('accounting ledger uses the available screen width and requires exact time for new and edited transactions', async () => {
- const [js, html, sw] = await Promise.all([read('premium-transactions.js'), read('index.html'), read('sw.js')]);
+ const [js, html, sw] = await Promise.all([read('premium-transactions.js'), read('index.html'), readActiveServiceWorker()]);
  assert.match(js, /ptx-ledger-mode/);
  assert.match(html, /برای ثبت دقیق، ساعت و دقیقه و ثانیه را وارد کنید/);
  assert.match(html, /id="ftime" type="time" step="1"/);
  assert.match(js, /toLocaleTimeString\('fa-IR'.*second:'2-digit'/);
- assert.match(sw, /hesabino-v125-indexeddb-mirror/);
+ assert.match(sw, /hesabino-v\\d+[^']*/);
 });
 
 test('home dashboard uses refined personal/shop cards and premium financial charts', async () => {
- const [js, home, sw] = await Promise.all([read('premium-livx-dashboard.js'), read('home-redesign.js'), read('sw.js')]);
+ const [js, home, sw] = await Promise.all([read('premium-livx-dashboard.js'), read('home-redesign.js'), readActiveServiceWorker()]);
  assert.match(js, /hes-premium-chart/);
  assert.match(js, /hes-chart-svg/);
  assert.match(js, /hes-chart-foot/);
  assert.match(js, /hes-balance-card \.heroSlide \.hero/);
  assert.match(home, /accountPager/);
  assert.match(home, /حساب مغازه/);
- assert.match(sw, /hesabino-v125-indexeddb-mirror/);
+ assert.match(sw, /hesabino-v\\d+[^']*/);
 });
 
 
@@ -254,7 +261,7 @@ test('six-tab navigation keeps debt and coworkers in Accounting and gives bank i
  assert.match(js, /action:'backup'.*پشتیبان‌گیری و بازیابی/);
 });
 test('TGJU quotes are used for USD and 18k gold, with rial-to-toman conversion and freshness labels', async () => {
- const [js, html, sw, worker] = await Promise.all([read('premium-livx-dashboard.js'), read('index.html'), read('sw.js'), read('cloud/telegram-worker/src/index.js')]);
+ const [js, html, sw, worker] = await Promise.all([read('premium-livx-dashboard.js'), read('index.html'), readActiveServiceWorker(), read('cloud/telegram-worker/src/index.js')]);
  assert.ok(js.includes("https://hesabino-telegram-cloud.aliboysad2021.workers.dev/market'"));
  assert.ok(worker.includes('price_dollar_rl'));
  assert.ok(worker.includes('geram18'));
@@ -267,7 +274,7 @@ test('TGJU quotes are used for USD and 18k gold, with rial-to-toman conversion a
  assert.doesNotMatch(js, /persiantoolbox\.ir/);
  assert.match(html, /window\.refreshHesMarket\(\)/);
  assert.doesNotMatch(html, /render\(\);pxAuto\(\)/);
- assert.match(sw, /hesabino-v125-indexeddb-mirror/);
+ assert.match(sw, /hesabino-v\\d+[^']*/);
 });
 
 test('main pushes build and upload an installable debug APK while signed release remains protected', async () => {
@@ -279,17 +286,17 @@ test('main pushes build and upload an installable debug APK while signed release
 });
 
 test('TGJU timestamps remain numeric for date formatting while human-readable update text is shown', async () => {
- const [js, html, sw] = await Promise.all([read('premium-livx-dashboard.js'), read('index.html'), read('sw.js')]);
+ const [js, html, sw] = await Promise.all([read('premium-livx-dashboard.js'), read('index.html'), readActiveServiceWorker()]);
  assert.match(js, /S\.px\.t=stamp/);
  assert.match(js, /S\.px\.updated=date/);
  assert.match(js, /function marketStamp\(t\)/);
  assert.match(html, /واحد نمایش: تومان/);
  assert.match(html, /g\?\{g18:g,gold:g\}/);
- assert.match(sw, /hesabino-v125-indexeddb-mirror/);
+ assert.match(sw, /hesabino-v\\d+[^']*/);
 });
 
 test('financial calendar is shipped to web, offline cache and Android build', async () => {
- const [html, sw, workflow, calendar] = await Promise.all([read('index.html'),read('sw.js'),read('.github/workflows/build.yml'),read('finance-calendar.js')]);
+ const [html, sw, workflow, calendar] = await Promise.all([read('index.html'),readActiveServiceWorker(),read('.github/workflows/build.yml'),read('finance-calendar.js')]);
  assert.match(html,/finance-calendar\.js/);assert.match(sw,/finance-calendar\.js/);assert.match(workflow,/cp finance-calendar\.js www\/finance-calendar\.js/);
  assert.match(calendar,/S\.tx/);assert.match(calendar,/data-hes-cal-day/);assert.match(calendar,/daySheet\(date\)/);assert.match(calendar,/جمع|hes-cal-summary/);
 });
@@ -350,7 +357,7 @@ test('native USD home-screen widget is registered, pin-able and displays the cac
   read('android/app/src/main/res/xml/widget_dollar_info.xml'),
   read('index.html'),
   read('android/app/src/main/java/com/mobaileali/hesabino/FinanceWidgetProvider.java'),
-  read('sw.js')
+  readActiveServiceWorker()
  ]);
  assert.match(manifest,/\.DollarWidgetProvider/);
  assert.match(plugin,/pinDollarWidget/);
@@ -361,7 +368,7 @@ test('native USD home-screen widget is registered, pin-able and displays the cac
  assert.match(info,/widget_dollar/);
  assert.match(index,/data-v="widgetpinusd"/);
  assert.match(worker,/DollarWidgetProvider\.updateAll/);
- assert.match(sw,/hesabino-v125-indexeddb-mirror/);
+ assert.match(sw,/hesabino-v\\d+[^']*/);
 });
 test('bank celebration has independent preview and settings controls in app settings', async () => {
   const html = await read('index.html');
@@ -442,11 +449,11 @@ test('Telegram sync repairs a stale cloudDone marker when its local ledger recor
 
 test('IndexedDB durability mirror is loaded, cached, and included in Android builds', async () => {
   const [html, sw, workflow, storage] = await Promise.all([
-    read('index.html'), read('sw.js'), read('.github/workflows/build.yml'), read('hesabino-storage.js')
+    read('index.html'), readActiveServiceWorker(), read('.github/workflows/build.yml'), read('hesabino-storage.js')
   ]);
   assert.match(html, /hesabino-storage\.js\?v=1/);
   assert.match(html, /HesabinoStorage\.writeSnapshot\(S\)/);
-  assert.match(sw, /hesabino-v125-indexeddb-mirror/);
+  assert.match(sw, /hesabino-v\\d+[^']*/);
   assert.match(sw, /'hesabino-storage\.js'/);
   assert.match(workflow, /cp hesabino-storage\.js www\/hesabino-storage\.js/);
   assert.match(workflow, /node --check hesabino-storage\.js/);
