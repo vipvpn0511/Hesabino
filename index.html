@@ -1246,20 +1246,18 @@ document.addEventListener('click',e=>{
 (()=>{'use strict';
 if(!('serviceWorker' in navigator)||location.protocol==='file:')return;
 const KEY='hesabino-v131-reload';
-const path=location.pathname;
-const isHesabinoScope=reg=>{try{return new URL(reg.scope).pathname.startsWith(path.replace(/[^/]*$/,''))}catch(_){return false}};
+const reloadOnce=()=>{
+ try{if(sessionStorage.getItem(KEY)==='1')return;sessionStorage.setItem(KEY,'1')}catch(_){}
+ const u=new URL(location.href);u.searchParams.set('_hesfresh','131');location.replace(u.href);
+};
 const install=async()=>{
  try{
-  const regs=await navigator.serviceWorker.getRegistrations();
+  const current=navigator.serviceWorker.controller;
+  if(!current||!current.scriptURL.endsWith('/sw-v131.js')){
+   navigator.serviceWorker.addEventListener('controllerchange',reloadOnce,{once:true});
+  }
   const reg=await navigator.serviceWorker.register('./sw-v131.js',{scope:'./',updateViaCache:'none'});
   await reg.update().catch(()=>{});
-  // Ensure the newly activated worker takes control before refreshing the app shell.
-  if(navigator.serviceWorker.controller){
-   navigator.serviceWorker.addEventListener('controllerchange',()=>{
-    try{if(sessionStorage.getItem(KEY)==='1')return;sessionStorage.setItem(KEY,'1')}catch(_){}
-    const u=new URL(location.href);u.searchParams.set('_hesfresh','131');location.replace(u.href);
-   },{once:true});
-  }
  }catch(_){}
 };
 if(document.readyState==='complete')install();else window.addEventListener('load',install,{once:true});
