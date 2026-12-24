@@ -1107,7 +1107,7 @@ else if(a==='back')invSheet(n)},true);
  const cap=window.Capacitor;
  const native=!!(cap&&typeof cap.isNativePlatform==='function'&&cap.isNativePlatform());
  if(!native&&'serviceWorker' in navigator&&location.protocol!=='file:'){
-  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=129',{scope:'./',updateViaCache:'none'}).catch(()=>{}),{once:true});
+  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw-v130.js',{scope:'./',updateViaCache:'none'}).catch(()=>{}),{once:true});
  }
 }catch(_){}})();
 </script>
@@ -1254,7 +1254,7 @@ document.addEventListener('click',e=>{
 <script id="hesabino-auto-update-v2">
 (()=>{'use strict';
 if(!('serviceWorker'in navigator))return;
-const register=()=>navigator.serviceWorker.register('./sw.js?v=129',{scope:'./',updateViaCache:'none'}).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
+const register=()=>navigator.serviceWorker.register('./sw-v130.js',{scope:'./',updateViaCache:'none'}).then(reg=>reg.update().catch(()=>{})).catch(()=>{});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',register,{once:true});else register();
 window.addEventListener('pageshow',register);
 })();
