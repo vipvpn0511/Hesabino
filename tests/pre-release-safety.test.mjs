@@ -508,3 +508,31 @@ test('paired-device sessions can be listed and revoked from the active account d
   assert.match(bridge, /data-hes-tg-revoke=/);
   assert.match(bridge, /call\('\/api\/devices\/revoke','POST'/);
 });
+
+
+test('v132 service worker refreshes the old app shell without clearing financial storage', async () => {
+  const [html, sw, workflow] = await Promise.all([
+    read('index.html'), read('sw-v132.js'), read('.github/workflows/build.yml')
+  ]);
+  assert.match(html, /register\('\.\/sw-v132\.js'/);
+  assert.match(html, /updateViaCache:'none'/);
+  assert.match(html, /_hesfresh','132'/);
+  assert.match(sw, /hesabino-v132-network-first/);
+  assert.match(sw, /cache:'no-store'/);
+  assert.match(sw, /self\.skipWaiting\(\)/);
+  assert.match(sw, /self\.clients\.claim\(\)/);
+  assert.match(sw, /key\.startsWith\('hesabino-'\)/);
+  assert.match(workflow, /cp sw-v132\.js www\/sw-v132\.js/);
+  assert.match(workflow, /cp sw-v132\.js www\/sw\.js/);
+  assert.doesNotMatch(sw, /localStorage\.clear|localStorage\.removeItem/);
+});
+
+test('v132 HTML metadata contains real lines and activation listener is registered before skip', async () => {
+  const html = await read('index.html');
+  const head = html.slice(0, html.indexOf('</head>'));
+  assert.doesNotMatch(head, /\\n/);
+  const listener = html.indexOf("addEventListener('controllerchange',reloadOnce");
+  const skip = html.indexOf("reg.waiting.postMessage('skip')");
+  assert.ok(listener >= 0 && skip >= 0 && listener < skip,
+    'controllerchange listener must be attached before asking the waiting worker to skip');
+});

@@ -5,7 +5,7 @@ concurrency:
 
 on:
   push:
-    branches: [main, premium-ultimate, pre-release-hardening]
+    branches: [main, premium-ultimate, premium-ultimate-2026, pre-release-hardening]
   pull_request:
     branches: [main]
 
