@@ -101,6 +101,31 @@ const assert = require('node:assert/strict');
  assert.deepEqual(errors,[]);
  await page.locator('.mobile-nav [data-page="home"]').click();
  await page.screenshot({path:'nextgen-smoke-mobile.png',fullPage:true});
+ const legacyPage=await browser.newPage({viewport:{width:390,height:844},locale:'fa-IR'});
+ const legacyFixture={version:1,settings:{personalName:'شخصی قدیمی',shopName:'مغازه قدیمی',dark:true,pin:'1234'},accounts:{
+  personal:{transactions:[{id:'p1',type:'income',amount:1200000,date:'2026-12-10',note:'حقوق',category:'درآمد'},{id:'p2',type:'expense',amount:200000,date:'2026-12-11',note:'خرید',category:'خرید'}],debts:[{id:'d1',name:'مشتری قدیمی',phone:'09120000000',total:500000,paid:100000,due:'2026-12-30',note:'تعمیر گوشی'}],savings:[{id:'s1',amount:300000,date:'2026-12-12',note:'پس‌انداز',goalId:'g1'}],goals:[{id:'g1',name:'خرید ابزار',target:2000000,saved:300000,created:'2026-01-01'}],budgets:[{id:'b1',category:'خرید',limit:700000,month:'2026-12'}],loans:[{id:'l1',bank:'بانک ملت',title:'وام تعمیرگاه',principal:5000000,totalPayable:6000000,installment:500000,count:12,due:'2026-12-20',note:'وام قدیمی',payments:[{id:'lp1',amount:500000,date:'2026-12-01',note:'قسط اول'}]}]},
+  shop:{transactions:[{id:'sht1',type:'income',amount:2500000,date:'2026-12-13',note:'فروش قطعه',category:'فروش'},{id:'sht2',type:'expense',amount:400000,date:'2026-12-14',note:'خرید قطعه',category:'قطعات'}],debts:[],savings:[],goals:[],budgets:[],loans:[]}
+ }};
+ await legacyPage.addInitScript(({key,value})=>localStorage.setItem(key,JSON.stringify(value)),{key:'financial-manager-pro-v1',value:legacyFixture});
+ await legacyPage.route('https://nerkhara.com/api/v1/latest.json',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({generated_utc:'2026-12-25T12:00:00',items:[{id:'usd',price:290000,change_pct:0.4},{id:'gold-18k',price:25000000,change_pct:-0.2}]})}));
+ await legacyPage.goto('http://127.0.0.1:4173/nextgen/',{waitUntil:'networkidle'});
+ await legacyPage.locator('.mobile-nav [data-page="settings"]').click();
+ legacyPage.once('dialog',dialog=>dialog.accept());
+ await legacyPage.locator('#legacy-import').click();
+ await legacyPage.locator('.mobile-nav [data-page="accounts"]').click();
+ assert.equal(await legacyPage.locator('#accounts-grid .account-card').count(),2);
+ await legacyPage.locator('.mobile-nav [data-page="transactions"]').click();
+ assert.equal(await legacyPage.locator('#all-transactions .transaction-card').count(),5);
+ await legacyPage.locator('.mobile-nav [data-page="debts"]').click();
+ assert.match(await legacyPage.locator('#debts-table').innerText(),/مشتری قدیمی/);
+ await legacyPage.locator('.mobile-nav [data-page="plans"]').click();
+ assert.match(await legacyPage.locator('#installments-list').innerText(),/وام تعمیرگاه/);
+ await legacyPage.locator('.mobile-nav [data-page="budget"]').click();
+ assert.match(await legacyPage.locator('#budgets-list').innerText(),/خرید/);
+ assert.equal(await legacyPage.evaluate(()=>localStorage.getItem('financial-manager-pro-v1')!==null),true);
+ assert.equal(await legacyPage.evaluate(()=>JSON.parse(localStorage.getItem('hesabino-nextgen-legacy-archive-v1')).accounts.personal.transactions.length),2);
+ assert.equal(await legacyPage.evaluate(()=>JSON.parse(localStorage.getItem('hesabino-nextgen-v1')).legacyMeta.source),'financial-manager-pro-v1');
+ await legacyPage.close();
  await browser.close();
  console.log('PASS: account, income, expense, partial debt payment, balance ledger, reports, calendar and mobile navigation.');
 })().catch(e=>{console.error(e);process.exit(1)});
