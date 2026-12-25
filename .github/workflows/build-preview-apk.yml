@@ -39,6 +39,7 @@ jobs:
           cp manifest.json www/manifest.json
           cp *.css www/
           cp home-redesign.js www/home-redesign.js
+          cp hesabino-home-v3.js www/hesabino-home-v3.js
           cp vpn-isolation.js www/vpn-isolation.js
           cp smart-center.js www/smart-center.js
           cp finance-upgrades.js www/finance-upgrades.js
@@ -65,6 +66,7 @@ jobs:
           test -s www/premium-visual-v2.css
           npm run test:smoke
           node --check home-redesign.js
+          node --check hesabino-home-v3.js
           node --check hesabino-storage.js
           node --check finance-upgrades.js
           node --check finance-intelligence.js
