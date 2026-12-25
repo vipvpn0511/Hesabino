@@ -530,7 +530,7 @@ test('v132 service worker refreshes the old app shell without clearing financial
 test('v132 HTML metadata contains real lines and activation listener is registered before skip', async () => {
   const html = await read('index.html');
   const head = html.slice(0, html.indexOf('</head>'));
-  assert.doesNotMatch(head, /\\\\n/);
+  assert.doesNotMatch(head, /\\n/);
   const listener = html.indexOf("addEventListener('controllerchange',reloadOnce");
   const skip = html.indexOf("reg.waiting.postMessage('skip')");
   assert.ok(listener >= 0 && skip >= 0 && listener < skip,
