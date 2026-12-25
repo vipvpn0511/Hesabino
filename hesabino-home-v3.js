@@ -1,7 +1,7 @@
 /* Hesabino V3.1: genuine home-screen composition refresh.
    Keeps the existing finance state/actions; rebuilds only the home presentation. */
 (()=>{'use strict';
-if(typeof render!=='function'||!document.querySelector('#app'))return;
+if(typeof window.__hesabinoGetRender!=='function'||typeof window.__hesabinoSetRender!=='function'||!document.querySelector('#app'))return;
 const $=s=>document.querySelector(s);
 const style=document.createElement('style');
 style.id='hesabino-home-v3-style';
@@ -60,13 +60,13 @@ function decorate(){
  }
  const hero=app.querySelector('.hero');if(hero)hero.classList.add('hv3-balance');
 }
-const previousRender=render;
-render=function(){const result=previousRender.apply(this,arguments);decorate();return result};
+const previousRender=window.__hesabinoGetRender();
+window.__hesabinoSetRender(function(){const result=previousRender.apply(this,arguments);decorate();return result});
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-hv3-more]');if(!b)return;
  const grid=b.nextElementSibling;if(!grid||!grid.classList.contains('hv3-extra'))return;
  const opened=grid.classList.toggle('hv3-open');b.querySelector('span:last-child').textContent=opened?'⌃':'⌄';
 });
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{render();decorate()},{once:true});
-else{render();decorate()}
+else{window.__hesabinoGetRender()();decorate()}
 })();
