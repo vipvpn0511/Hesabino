@@ -1,6 +1,6 @@
 {
-  "appId": "com.mobaileali.hesabino",
-  "appName": "حسابینو",
+  "appId": "com.mobaileali.hesabino.preview",
+  "appName": "حسابینو آزمایشی",
   "webDir": "www",
   "plugins": {
     "CapacitorHttp": {
