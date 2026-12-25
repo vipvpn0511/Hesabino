@@ -1,8 +1,8 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">حسابینو</string>
-    <string name="title_activity_main">حسابینو</string>
-    <string name="package_name">com.mobaileali.hesabino</string>
+    <string name="app_name">حسابینو آزمایشی</string>
+    <string name="title_activity_main">حسابینو آزمایشی</string>
+    <string name="package_name">com.mobaileali.hesabino.preview</string>
     <string name="custom_url_scheme">com.mobaileali.hesabino</string>
     <string name="widget_finance_description">نمایش خلاصه مالی حسابینو شامل موجودی، درآمد و هزینه ماه</string>
     <string name="widget_dollar_description">نمایش زنده قیمت دلار آمریکا به تومان روی صفحه اصلی گوشی</string>
