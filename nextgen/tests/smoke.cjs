@@ -6,6 +6,8 @@ const assert = require('node:assert/strict');
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('http://127.0.0.1:4173/nextgen/',{waitUntil:'networkidle'});
  assert.match(await page.title(),/حسابینو/);
+ assert.equal(await page.locator('#page-home .quick-grid').count(),0);
+ assert.equal(await page.locator('#page-home .ai-star').count(),1);
  await page.locator('#mobile-add').click();
  assert.equal(await page.locator('#quick-menu').getAttribute('aria-hidden'),'false');
  await page.locator('#quick-menu-close').click();
