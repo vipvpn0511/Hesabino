@@ -107,7 +107,7 @@ function convertFinancialManager(raw){
  if(!root||!root.accounts||typeof root.accounts!=='object'||!root.accounts.personal||!root.accounts.shop)throw new Error('نسخه پشتیبان حسابینو قبلی شناسایی نشد.');
  const next=fresh(),accountIds={};
  const settings=root.settings||{};
- const safeDate=d=>/^\\d{4}-\\d{2}-\\d{2}$/.test(String(d||'').slice(0,10))?String(d).slice(0,10):today();
+ const safeDate=d=>/^\d{4}-\d{2}-\d{2}$/.test(String(d||'').slice(0,10))?String(d).slice(0,10):today();
  const amount=v=>Math.abs(num(v));
  for(const scope of ['personal','shop']){
   const old=root.accounts[scope]||{},id='legacy-'+scope;
@@ -125,7 +125,7 @@ function convertFinancialManager(raw){
   });
   (Array.isArray(old.savings)?old.savings:[]).forEach((x,i)=>{
    if(!x||!amount(x.amount))return;
-   next.assets.push({id:'fm-'+scope+'-saving-'+String(x.id??i),title:'پس‌انداز قدیمی'+(x.note?' · '+x.note:''),kind:'saving',quantity:1,amount:amount(x.amount),date:safeDate(x.date),goalId:x.goalId||'',legacyScope:scope});
+   next.assets.push({id:'fm-'+scope+'-saving-'+String(x.id??i),title:'پس‌انداز قدیمی'+(x.note?' · '+x.note:''),kind:'other',quantity:1,amount:amount(x.amount),date:safeDate(x.date),goalId:x.goalId||'',legacyScope:scope,legacySaving:{id:x.id??i,amount:amount(x.amount),date:safeDate(x.date),note:x.note||'',goalId:x.goalId||''}});
    next.transactions.push({id:'fm-'+scope+'-saving-balance-'+String(x.id??i),kind:'expense',title:'انتقال به پس‌انداز',amount:amount(x.amount),category:'پس‌انداز',account:id,date:safeDate(x.date),time:'00:00',note:x.note||'پس‌انداز منتقل‌شده از نسخه قبلی',legacyScope:scope});
   });
   (Array.isArray(old.goals)?old.goals:[]).forEach((x,i)=>{
