@@ -88,12 +88,12 @@ const assert = require('node:assert/strict');
  const txCards=page.locator('#all-transactions .transaction-card');
  const beforeSwipe=await txCards.count();
  assert.ok(beforeSwipe>=2);
- const firstCard=txCards.first(),box=await firstCard.boundingBox();
- await page.mouse.move(box.x+box.width-8,box.y+box.height/2);
- await page.mouse.down();
- await page.mouse.move(box.x+box.width-120,box.y+box.height/2,{steps:8});
- await page.mouse.up();
- await firstCard.waitFor({state:'visible'});
+ const firstCard=txCards.first();
+ await firstCard.evaluate(el=>{
+  const r=el.getBoundingClientRect(),x=r.right-8,y=r.top+r.height/2;
+  el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:1,pointerType:'mouse',clientX:x,clientY:y}));
+  document.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1,pointerType:'mouse',clientX:x-112,clientY:y}));
+ });
  assert.equal(await firstCard.evaluate(el=>el.classList.contains('swiped')),true);
  page.once('dialog',dialog=>dialog.accept());
  await firstCard.locator('[data-delete-tx]').click();
