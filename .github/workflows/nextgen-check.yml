@@ -23,7 +23,9 @@ jobs:
         with:
           node-version: '20'
       - name: Validate JavaScript syntax
-        run: node --check nextgen/app.js
+        run: |
+          node --check nextgen/app.js
+          node --check nextgen/sw.js
       - name: Install browser test runner
         run: npm install --no-save playwright
       - name: Install Chromium
