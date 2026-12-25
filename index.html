@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta http-equiv="Expires" content="0">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Expires" content="0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>حسابینو | مدیریت مالی</title>
 <link rel="manifest" href="./manifest.json"><link rel="icon" type="image/svg+xml" href="./icon.svg?v=5"><link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png"><link rel="apple-touch-icon" href="./icon.svg?v=5"><meta name="theme-color" content="#0b1220">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap">
@@ -448,8 +449,12 @@ body{
 :root[data-theme="light"] .hero .bal{letter-spacing:-.7px;font-weight:800}
 
 </style>
-\n<style id="hes-pinned-save-style">#sh .hes-pinned-save{background:linear-gradient(110deg,#e7bd62,#f3d991)!important;color:#142033!important;border:1px solid rgba(255,255,255,.28)!important;border-radius:14px!important;font-weight:900!important;letter-spacing:0!important}#sh .hes-pinned-save:active{transform:scale(.99)}</style>\n<link rel="stylesheet" href="./premium-redesign.css?v=2">\n<link rel="stylesheet" href="./premium-visual-v2.css?v=1">
-<link rel="stylesheet" href="./hesabino-rebuild.css?v=1">\n</head>
+
+<style id="hes-pinned-save-style">#sh .hes-pinned-save{background:linear-gradient(110deg,#e7bd62,#f3d991)!important;color:#142033!important;border:1px solid rgba(255,255,255,.28)!important;border-radius:14px!important;font-weight:900!important;letter-spacing:0!important}#sh .hes-pinned-save:active{transform:scale(.99)}</style>
+<link rel="stylesheet" href="./premium-redesign.css?v=2">
+<link rel="stylesheet" href="./premium-visual-v2.css?v=1">
+<link rel="stylesheet" href="./hesabino-rebuild.css?v=1">
+</head>
 <body>
 <div class="app" id="app"></div>
 <nav><div class="nb g">
@@ -704,9 +709,20 @@ open(`<h2>حساب همکار</h2><button class="btn" style="width:100%;margin:8
 function colLines(n){LK='col';const l=S.tx.filter(x=>x.k==='col'&&x.t===n).sort((a,b)=>a.d<b.d?1:-1),t=cn(l);
 open(`<button class="link" data-v="colb">‹ همه همکارها</button><h2>${esc(n)}</h2><div class="row" style="gap:8px;margin-bottom:12px"><button class="btn s" style="flex:1" data-v="inv" data-n="${esc(n)}">🧾 فاکتور و ارسال</button><button class="btn s" style="flex:1;background:var(--gr)" data-v="settle" data-n="${esc(n)}">تسویه حساب</button></div><div class="item g"><div class="m"><b>مانده حساب</b></div><b style="color:${t<0?'var(--rd)':'var(--gr)'}">${fa(Math.abs(t))} ${t<0?'بدهی من':'طلب من'}</b></div>${l.map(x=>item(x)).join('')}<button class="btn" data-a="add" data-k="col">+ ثبت کار جدید</button>`)}
 function invText(n){const l=S.tx.filter(x=>x.k==='col'&&x.t===n).sort((a,b)=>a.d<b.d?-1:1),sh=shop(),t=cn(l);
-let o=`🧾 فاکتور تعمیرات\n${sh.n}\n\nهمکار گرامی: ${n}\nتاریخ فاکتور: ${jf(D(),{weekday:'long',day:'numeric',month:'long',year:'numeric'})}\n──────────\n`;
-l.forEach((x,i)=>{o+=`${(i+1).toLocaleString('fa-IR')}) ${x.w||'کار انجام‌شده'}\n   ${jf(x.d,{day:'numeric',month:'long',year:'numeric'})} — ${x.s<0?'کسر: ':''}${fa(x.a)} تومان\n`});
-return o+`──────────\n${t>=0?'جمع کل قابل پرداخت':'مانده طلب شما'}: ${fa(Math.abs(t))} تومان\n\n📍 آدرس مغازه: ${sh.a}`}
+let o=`🧾 فاکتور تعمیرات
+${sh.n}
+
+همکار گرامی: ${n}
+تاریخ فاکتور: ${jf(D(),{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
+──────────
+`;
+l.forEach((x,i)=>{o+=`${(i+1).toLocaleString('fa-IR')}) ${x.w||'کار انجام‌شده'}
+   ${jf(x.d,{day:'numeric',month:'long',year:'numeric'})} — ${x.s<0?'کسر: ':''}${fa(x.a)} تومان
+`});
+return o+`──────────
+${t>=0?'جمع کل قابل پرداخت':'مانده طلب شما'}: ${fa(Math.abs(t))} تومان
+
+📍 آدرس مغازه: ${sh.a}`}
 function shr(t,ph){SHT=t;const e=encodeURIComponent(t);let w=dig(ph||'');w=w?(w[0]==='0'?'98'+w.slice(1):w):'';const L='class="btn s" style="flex:1;text-align:center;text-decoration:none;color:#fff;background:';
 return `<div class="item g" style="display:block;white-space:pre-wrap;line-height:1.9;font-size:14px;margin:10px 0">${esc(t)}</div><div class="row" style="gap:6px"><a ${L}#229ed9" href="https://t.me/share/url?url=%20&text=${e}" target="_blank" rel="noopener">تلگرام</a><a ${L}#25d366" href="https://wa.me/${w}?text=${e}" target="_blank" rel="noopener">واتساپ</a><button class="btn s" style="flex:1" data-v="cpt">کپی</button><button class="btn s" style="flex:1" data-v="nsh">سایر</button></div>`}
 function repSheet(m,scope){m=m||cur;scope=scope||'shop';const[y,mo]=m.split('-').map(Number),accounts=S.ba||[],ascope=id=>{const a=accounts.find(x=>x.id===id);if(!a)return 'personal';return (a.bank==='بلو'||a.bank==='پست بانک'||/بلو|blu|پست بانک|post bank/i.test((a.n||'')+' '+(a.bank||'')))?'shop':(a.scope||'personal')},tx=S.tx.filter(x=>mk(x.d)===m&&ascope(x.acc)===scope),transfers=typeof TFS==='function'?TFS().filter(x=>mk(x.d)===m&&(ascope(x.f)===scope||ascope(x.t)===scope)):[],transferIn=transfers.filter(x=>ascope(x.t)===scope).reduce((a,x)=>a+(+x.a||0),0),transferOut=transfers.filter(x=>ascope(x.f)===scope).reduce((a,x)=>a+(+x.a||0),0),transferTotal=transferIn+transferOut,sm=k=>tx.filter(x=>x.k===k).reduce((a,x)=>a+x.a,0),inc=sm('inc'),exp=sm('exp');
@@ -718,7 +734,13 @@ const es=Object.entries(ct).sort((a,b)=>b[1]-a[1]),CL=['#2f6fe4','#ef4466','#f59
 const dn=es.map(([c,a],i)=>{const l=a/exp*226.2,r=`<circle cx="50" cy="50" r="36" fill="none" stroke="${CL[i%6]}" stroke-width="13" stroke-dasharray="${l} 226.2" stroke-dashoffset="${-off}"/>`;off+=l;return r}).join('');
 const card=(l,v,c)=>`<div class="item g" style="display:block;margin:0;padding:12px"><small style="color:var(--mu)">${l}</small><b style="display:block;margin-top:4px;color:${c}">${v}</b></div>`;
 const dE=dl(exp,pe),rate=inc?Math.round((inc-exp)/inc*100):0,ml=(months().find(o=>o.m===m)||{}).l||m;
-const txt=`📊 گزارش ${scope==='shop'?'مغازه':'شخصی'} · ${ml}\nواریز بانکی: ${fa(inc+transferIn)} تومان\nبرداشت بانکی: ${fa(exp+transferOut)} تومان\nدرآمد واقعی: ${fa(inc)} تومان\nهزینه واقعی: ${fa(exp)} تومان\nمانده: ${fa(inc-exp)} تومان${es[0]?'\nبیشترین هزینه: '+es[0][0]:''}`;
+const txt=`📊 گزارش ${scope==='shop'?'مغازه':'شخصی'} · ${ml}
+واریز بانکی: ${fa(inc+transferIn)} تومان
+برداشت بانکی: ${fa(exp+transferOut)} تومان
+درآمد واقعی: ${fa(inc)} تومان
+هزینه واقعی: ${fa(exp)} تومان
+مانده: ${fa(inc-exp)} تومان${es[0]?'
+بیشترین هزینه: '+es[0][0]:''}`;
 open(`<h2>گزارش ماهانه</h2><div class="reportPager" style="display:flex;gap:8px;margin:0 0 12px;touch-action:pan-y"><button class="btn s" data-report-scope="shop" style="flex:1">مغازه</button><button class="btn s" data-report-scope="personal" style="flex:1">شخصی</button></div><select class="f" id="reportMonth" aria-label="ماه">${months().map(o=>`<option value="${o.m}"${o.m===m?' selected':''}>${o.l}</option>`).join('')}</select>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">${card('کل واریز بانکی',fa(inc+transferIn),'var(--gr)')}${card('کل برداشت بانکی',fa(exp+transferOut),'var(--rd)')}${card('درآمد واقعی',fa(inc),'var(--gr)')}${card('هزینه واقعی',fa(exp),'var(--rd)')}${card('مانده درآمد و هزینه',fa(inc-exp),'var(--pr)')}${card('بیشترین روز درآمد',bi?fa(dayIncome[bi])+' · روز '+fa(bi):'—','var(--gr)')}${card('بیشترین روز هزینه',be?fa(dayExpense[be])+' · روز '+fa(be):'—','var(--rd)')}${card('نرخ پس‌انداز',rate.toLocaleString('fa-IR')+'٪','var(--tx)')}${card('میانگین هزینه روزانه',fa(exp/nd),'var(--tx)')}${card('هزینه نسبت به ماه قبل',dE===null?'—':(dE>0?'▲ ':'▼ ')+Math.abs(dE).toLocaleString('fa-IR')+'٪',dE>0?'var(--rd)':'var(--gr)')}</div>
 <div class="ch g" style="margin-bottom:12px"><div class="row"><h3>نمودار روزانه واریز و برداشت</h3><div class="lg"><span><i style="background:var(--gr)"></i>واریز</span><span><i style="background:var(--rd)"></i>برداشت</span></div></div><div style="overflow-x:auto;direction:ltr;scrollbar-width:thin;margin-top:8px"><svg viewBox="0 0 920 180" style="display:block;width:920px;height:180px" role="img" aria-label="نمودار روزانه واریز و برداشت"><line x1="8" x2="912" y1="145" y2="145" stroke="var(--gl)"/>${bars}${ticks}</svg></div><small style="color:var(--mu)">برای دیدن جزئیات روزها نمودار را افقی بکشید؛ روزهای بدون تراکنش هم نمایش داده می‌شوند. لمس هر ستون مبلغ دقیق را نشان می‌دهد.</small></div>
@@ -776,7 +798,8 @@ CK().filter(x=>x.st==='open'&&x.due<=t3).sort((a,b)=>a.due<b.due?-1:1).forEach(x
 if(new Date().getHours()>=18&&!CC().some(x=>x.d===t))A.push({c:'var(--pr)',t:'صندوق امروز هنوز بسته نشده',s:'موجودی را بشمارید و ثبت کنید',b:'بستن صندوق',at:'data-v="cash"'});
 return A}
 function bellBtn(){const q=(S.smsq||[]).length,n=alerts().length+q,active=Date.now()-(S.smsAlertAt||0)<3500;return `<button class="ib g ${active?'bell-alert':''}" data-v="bell" aria-label="اعلان‌ها" title="اعلان‌ها" style="position:relative">${ic2('bell','currentColor')}${n?`<span style="position:absolute;top:3px;right:3px;min-width:17px;height:17px;border-radius:9px;background:var(--rd);color:#fff;font-size:10px;line-height:17px;font-weight:700;padding:0 4px">${n.toLocaleString('fa-IR')}</span>`:''}</button>`}
-function notify(f){try{if(Notification.permission!=='granted'||(S.ln===D()&&!f))return;const A=alerts().filter(a=>a.c!=='var(--pr)');if(!A.length)return;S.ln=D();save();const o={body:A.slice(0,3).map(a=>a.t.replace(/&amp;/g,'&')+' - '+a.s).join('\n'),icon:'icon-192.png',dir:'rtl',lang:'fa'};if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r?r.showNotification('حسابینو',o):new Notification('حسابینو',o));else new Notification('حسابینو',o)}catch(_){}}
+function notify(f){try{if(Notification.permission!=='granted'||(S.ln===D()&&!f))return;const A=alerts().filter(a=>a.c!=='var(--pr)');if(!A.length)return;S.ln=D();save();const o={body:A.slice(0,3).map(a=>a.t.replace(/&amp;/g,'&')+' - '+a.s).join('
+'),icon:'icon-192.png',dir:'rtl',lang:'fa'};if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r?r.showNotification('حسابینو',o):new Notification('حسابینو',o));else new Notification('حسابینو',o)}catch(_){}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;const a=b.dataset.v,n=b.dataset.n,id=b.dataset.i,X=()=>S.tx.find(z=>z.id==id);
 if(a==='bell'){const A=alerts(),Q=S.smsq||[],queued=Q.length?`<div class="item g" style="display:block;border-right:4px solid var(--rd);margin-bottom:10px"><b>📨 پیامک‌های در انتظار بررسی (${fa(Q.length)})</b><p class="empty" style="padding:5px 0;font-size:12px">این پیامک‌ها خودکار ثبت نشده‌اند و برای جلوگیری از اشتباه منتظر تأیید شما هستند.</p>${Q.slice(0,3).map((raw,i)=>`<div style="font-size:11px;line-height:1.8;padding:7px 0;border-top:1px solid var(--gl);white-space:pre-wrap;overflow-wrap:anywhere">${esc(String(raw).slice(0,150))}</div>`).join('')}<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn s" data-v="smsopen" style="flex:1">بررسی و ثبت پیامک‌ها</button><button class="btn s" data-v="smsdiscardall" style="background:var(--rd)">حذف همه نامعتبرها</button></div></div>`:'';
 open(`<h2>🔔 اعلان‌ها</h2>${queued}${A.length?A.map(z=>`<div class="item g" style="border-right:4px solid ${z.c}"><div class="m"><b>${z.t}</b><small>${z.s}</small></div><button class="btn s" ${z.at}>${z.b}</button></div>`).join(''):'<div class="empty">اعلان مهمی ندارید ✅</div>'}<div class="item g" style="display:block"><b>اعلان روی گوشی</b><p class="empty" style="padding:4px 0 8px;font-size:12px">با فعال‌سازی، خلاصه‌ی سررسیدها به‌صورت اعلان گوشی هم می‌آید.</p><button class="btn s" data-v="perm">فعال‌سازی اعلان</button></div>`)}
@@ -786,7 +809,12 @@ else if(a==='dg')debtLines(n);else if(a==='db')debtSheet();
 else if(a==='dsave'){const t=val('dn'),am=+dig(val('da')),d=jv(),du=$('#dh').checked?jv2('u'):'';if(!d||du===null)return;if(!t||!am)return['dn','da'].forEach(q=>val(q)||bad(q));const o={k:'debt',t,w:val('dw'),ph:dig(val('dp')),a:am,s:+$('#ds').value,d,due:du},ed=X();if(ed)Object.assign(ed,o);else{const x=T('debt',t,am,d);Object.assign(x,o);S.tx.push(x)}save();render();toast('ذخیره شد');debtSheet()}
 else if(a==='dpay'){const x=X();open(`<button class="link" data-v="dg" data-n="${esc(x.t)}">‹ بازگشت</button><h2>${x.s<0?'ثبت پرداخت':'ثبت دریافت'} - ${esc(x.t)}</h2>${inp('pm','مبلغ (تومان)',1,dr(x))}<small style="color:var(--mu)">مانده: ${fa(dr(x))} تومان. مبلغ کمتر یعنی پرداخت بخشی.</small><br><br><button class="btn" data-v="dpay2" data-i="${x.id}">ثبت</button>`)}
 else if(a==='dpay2'){const x=X(),m=Math.min(+dig(val('pm'))||0,dr(x));if(!m)return bad('pm');x.paid=(x.paid||0)+m;S.tx.push(T(x.s<0?'exp':'inc',(x.s<0?'پرداخت بدهی به ':'دریافت از ')+x.t,m,D()));save();render();toast('ثبت شد');dr(x)>0?debtLines(x.t):debtSheet()}
-else if(a==='drem'){const x=X();open(`<button class="link" data-v="dg" data-n="${esc(x.t)}">‹ بازگشت</button><h2>پیام یادآوری</h2>`+shr(`سلام ${x.t} عزیز 🌹\nیادآوری مانده‌ی حساب شما بابت «${x.w||'کار انجام‌شده'}»: ${fa(dr(x))} تومان${x.due?'\nسررسید: '+jf(x.due,{day:'numeric',month:'long',year:'numeric'}):''}\nلطفاً در اولین فرصت اقدام فرمایید. با تشکر\n${shop().n}\n📍 ${shop().a}`,x.ph))}});
+else if(a==='drem'){const x=X();open(`<button class="link" data-v="dg" data-n="${esc(x.t)}">‹ بازگشت</button><h2>پیام یادآوری</h2>`+shr(`سلام ${x.t} عزیز 🌹
+یادآوری مانده‌ی حساب شما بابت «${x.w||'کار انجام‌شده'}»: ${fa(dr(x))} تومان${x.due?'
+سررسید: '+jf(x.due,{day:'numeric',month:'long',year:'numeric'}):''}
+لطفاً در اولین فرصت اقدام فرمایید. با تشکر
+${shop().n}
+📍 ${shop().a}`,x.ph))}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)notify()});
 render();notify();
 </script>
@@ -813,7 +841,16 @@ else if(a==='cbad'){F().st='bad';save();chqSheet()}
 else if(a==='cre'){F().st='open';S.tx=S.tx.filter(x=>x.sid!=id);save();render();chqSheet()}
 else if(a==='cdel'){S.ck=CK().filter(z=>z.id!=id);S.tx=S.tx.filter(x=>x.sid!=id);save();render();chqSheet()}
 else if(a==='cclose'){const cv=val('cc');if(cv==='')return bad('cc');const o=+dig(val('co'))||0,c=+dig(cv),w=+dig(val('cw'))||0,e=o+CI-CE,rec={id:Date.now(),d:D(),open:o,inc:CI,exp:CE,counted:c,diff:c-e,wd:w,next:Math.max(0,c-w)},C=CC(),i=C.findIndex(x=>x.d===D());if(i>=0)C[i]={...rec,id:C[i].id};else C.push(rec);save();render();toast('صندوق بسته شد');
-open(`<button class="link" data-v="cash">‹ بازگشت</button><h2>صندوق بسته شد</h2>`+shr(`🧾 بستن صندوق — ${jf(D(),{day:'numeric',month:'long',year:'numeric'})}\n${shop().n}\nموجودی اول روز: ${fa(o)}\nدرآمد: ${fa(CI)}\nخرج: ${fa(CE)}\nمورد انتظار: ${fa(e)}\nشمرده‌شده: ${fa(c)}\nاختلاف: ${c-e===0?'ندارد':fa(Math.abs(c-e))+(c<e?' کسری':' اضافی')}\nبرداشت: ${fa(w)}\nموجودی فردا: ${fa(rec.next)}`))}});
+open(`<button class="link" data-v="cash">‹ بازگشت</button><h2>صندوق بسته شد</h2>`+shr(`🧾 بستن صندوق — ${jf(D(),{day:'numeric',month:'long',year:'numeric'})}
+${shop().n}
+موجودی اول روز: ${fa(o)}
+درآمد: ${fa(CI)}
+خرج: ${fa(CE)}
+مورد انتظار: ${fa(e)}
+شمرده‌شده: ${fa(c)}
+اختلاف: ${c-e===0?'ندارد':fa(Math.abs(c-e))+(c<e?' کسری':' اضافی')}
+برداشت: ${fa(w)}
+موجودی فردا: ${fa(rec.next)}`))}});
 render();
 </script>
 <script>
@@ -1102,7 +1139,27 @@ else if(a==='back')invSheet(n)},true);
 </script>
 <script src="offline-banking.js?v=58"></script>
 <script>
-(()=>{try{if(typeof S==='undefined'||typeof save!=='function')return;if(S.welcomeSeenV===5)return;const style=document.createElement('style');style.textContent="\n#hes-welcome{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;overflow:auto;padding:16px;color:#fff;background:radial-gradient(ellipse at 18% 0%,rgba(0,132,255,.42),transparent 38%),radial-gradient(ellipse at 88% 42%,rgba(0,89,255,.22),transparent 38%),linear-gradient(155deg,#020b20,#061b43 48%,#020b1c);opacity:1;transition:opacity .3s}\n#hes-welcome:before{content:\"\";position:absolute;inset:0;pointer-events:none;opacity:.2;background-image:radial-gradient(circle,rgba(70,160,255,.8) 1px,transparent 1.5px);background-size:9px 9px;mask-image:radial-gradient(ellipse at 72% 25%,#000,transparent 62%)}\n#hes-welcome.out{opacity:0;pointer-events:none}\n#hes-welcome .welcome-card{position:relative;width:min(100%,430px);max-height:calc(100dvh - 28px);overflow:auto;text-align:center;padding:20px;border:1px solid rgba(107,177,255,.28);border-radius:30px;background:linear-gradient(155deg,rgba(9,39,91,.76),rgba(2,15,42,.9));box-shadow:0 28px 90px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.12);backdrop-filter:blur(20px)}\n#hes-welcome .welcome-logo{width:108px;height:108px;object-fit:contain;filter:drop-shadow(0 0 24px rgba(0,144,255,.55))}\n#hes-welcome h1{font-size:30px;line-height:1.4;margin:0;font-weight:900;background:linear-gradient(180deg,#fff,#a9d8ff);-webkit-background-clip:text;background-clip:text;color:transparent}\n#hes-welcome .welcome-sub{font-size:14px;color:#c7e4ff;margin:0 auto 10px}\n#hes-welcome .welcome-copy{font-size:14px;line-height:2;color:#dcecff;margin:0 auto}\n#hes-welcome .welcome-copy strong{color:#39caff}\n#hes-welcome .welcome-art{width:100%;height:auto;max-height:215px;display:block;margin:4px auto 10px;filter:drop-shadow(0 12px 24px rgba(0,100,255,.24))}\n#hes-welcome .welcome-start{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;border:1px solid rgba(179,226,255,.45);border-radius:18px;padding:14px;background:linear-gradient(110deg,#087dff,#12c5f4 52%,#1262e9);color:#fff;font:inherit;font-weight:900;font-size:17px;box-shadow:0 10px 28px rgba(0,111,255,.4)}\n#hes-welcome .welcome-arrow{font-size:24px}\n#hes-welcome .welcome-dots{display:flex;justify-content:center;gap:9px;margin:12px}\n#hes-welcome .welcome-dots i{width:7px;height:7px;border-radius:50%;background:#168cff}\n#hes-welcome .welcome-features{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 8px;border:1px solid rgba(93,169,255,.22);border-radius:20px;background:rgba(7,35,82,.48)}\n#hes-welcome .welcome-feature{display:grid;justify-items:center;gap:6px;color:#c9e2ff;font-size:11px}\n#hes-welcome .welcome-feature svg{width:24px;height:24px;stroke:#21c9ff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}\n#hes-welcome .welcome-note{display:block;color:#86aeda;font-size:10px;margin-top:12px}\n@media(max-height:740px){#hes-welcome .welcome-card{padding:12px 16px}#hes-welcome .welcome-logo{width:72px;height:72px}#hes-welcome h1{font-size:24px}#hes-welcome .welcome-art{max-height:145px;margin:0 auto 6px}#hes-welcome .welcome-dots{margin:7px}}\n";document.head.appendChild(style);const el=document.createElement('div');el.id='hes-welcome';el.innerHTML="<div class=\"welcome-card\"><img class=\"welcome-logo\" src=\"./icon.svg?v=5\" alt=\"لوگوی حسابینو\"><h1>حسابینو</h1><div class=\"welcome-sub\">مدیریت هوشمند مالی</div><p class=\"welcome-copy\">به <strong>حسابینو</strong> خوش آمدید</p><svg class=\"welcome-art\" viewBox=\"0 0 360 205\" role=\"img\" aria-label=\"کیف پول، سکه و نمودار رشد مالی\"><defs><linearGradient id=\"wa\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop stop-color=\"#b9edff\"/><stop offset=\".45\" stop-color=\"#168bff\"/><stop offset=\"1\" stop-color=\"#073cba\"/></linearGradient><linearGradient id=\"wb\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop stop-color=\"#176ee8\"/><stop offset=\"1\" stop-color=\"#061c55\"/></linearGradient></defs><ellipse cx=\"180\" cy=\"181\" rx=\"157\" ry=\"13\" fill=\"none\" stroke=\"#168bff\" stroke-width=\"2\"/><ellipse cx=\"180\" cy=\"181\" rx=\"132\" ry=\"7\" fill=\"none\" stroke=\"#42d9ff\"/><g stroke=\"#a9eaff\" stroke-width=\"2\"><path d=\"M206 75l18-15 17 10v83h-35z\" fill=\"url(#wb)\"/><path d=\"M250 96l18-20 18 7v70h-36z\" fill=\"url(#wb)\"/><path d=\"M294 119l17-26 17 5v55h-34z\" fill=\"url(#wb)\"/></g><g><rect x=\"76\" y=\"76\" width=\"151\" height=\"91\" rx=\"18\" fill=\"url(#wb)\" stroke=\"#9fe7ff\" stroke-width=\"3\"/><path d=\"M94 79V63q0-12 12-12h92q13 0 13 13v13\" fill=\"#0b347d\" stroke=\"#8bdcff\" stroke-width=\"3\"/><rect x=\"187\" y=\"103\" width=\"57\" height=\"38\" rx=\"12\" fill=\"#0b4eb4\" stroke=\"#a8eaff\" stroke-width=\"3\"/><circle cx=\"200\" cy=\"122\" r=\"6\" fill=\"#d8f8ff\"/></g><g fill=\"url(#wa)\" stroke=\"#d7f6ff\" stroke-width=\"2\"><ellipse cx=\"51\" cy=\"137\" rx=\"22\" ry=\"8\"/><path d=\"M29 137v29q22 15 44 0v-29q-22 14-44 0z\"/><ellipse cx=\"51\" cy=\"166\" rx=\"22\" ry=\"8\"/><ellipse cx=\"98\" cy=\"154\" rx=\"17\" ry=\"6\"/><path d=\"M81 154v19q17 11 34 0v-19q-17 10-34 0z\"/><ellipse cx=\"98\" cy=\"173\" rx=\"17\" ry=\"6\"/></g><path d=\"M226 81c31-5 50-25 73-53l-18 1m18-1-7 23\" fill=\"none\" stroke=\"#20d9ff\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg><button type=\"button\" class=\"welcome-start\" id=\"hes-welcome-start\"><span>شروع کنیم</span><span class=\"welcome-arrow\">‹</span></button><div class=\"welcome-dots\"><i></i><i></i><i></i></div><div class=\"welcome-features\"><div class=\"welcome-feature\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 20h18M6 17v-5h3v5m3 0V7h3v10m3 0V3h3v14\"/></svg><span>گزارش‌های پیشرفته</span></div><div class=\"welcome-feature\"><svg viewBox=\"0 0 24 24\"><path d=\"M13 2L4 14h7l-1 8 10-13h-7z\"/></svg><span>سریع و هوشمند</span></div><div class=\"welcome-feature\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z\"/><path d=\"m9 12 2 2 4-4\"/></svg><span>امن و مطمئن</span></div></div><small class=\"welcome-note\">اطلاعات مالی شما روی همین دستگاه نگهداری می‌شود</small></div>";document.body.appendChild(el);el.querySelector('#hes-welcome-start').addEventListener('click',()=>{S.welcomeSeenV=5;save();el.classList.add('out');setTimeout(()=>{el.remove();style.remove()},320)});}catch(_){}})();
+(()=>{try{if(typeof S==='undefined'||typeof save!=='function')return;if(S.welcomeSeenV===5)return;const style=document.createElement('style');style.textContent="
+#hes-welcome{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;overflow:auto;padding:16px;color:#fff;background:radial-gradient(ellipse at 18% 0%,rgba(0,132,255,.42),transparent 38%),radial-gradient(ellipse at 88% 42%,rgba(0,89,255,.22),transparent 38%),linear-gradient(155deg,#020b20,#061b43 48%,#020b1c);opacity:1;transition:opacity .3s}
+#hes-welcome:before{content:\"\";position:absolute;inset:0;pointer-events:none;opacity:.2;background-image:radial-gradient(circle,rgba(70,160,255,.8) 1px,transparent 1.5px);background-size:9px 9px;mask-image:radial-gradient(ellipse at 72% 25%,#000,transparent 62%)}
+#hes-welcome.out{opacity:0;pointer-events:none}
+#hes-welcome .welcome-card{position:relative;width:min(100%,430px);max-height:calc(100dvh - 28px);overflow:auto;text-align:center;padding:20px;border:1px solid rgba(107,177,255,.28);border-radius:30px;background:linear-gradient(155deg,rgba(9,39,91,.76),rgba(2,15,42,.9));box-shadow:0 28px 90px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.12);backdrop-filter:blur(20px)}
+#hes-welcome .welcome-logo{width:108px;height:108px;object-fit:contain;filter:drop-shadow(0 0 24px rgba(0,144,255,.55))}
+#hes-welcome h1{font-size:30px;line-height:1.4;margin:0;font-weight:900;background:linear-gradient(180deg,#fff,#a9d8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+#hes-welcome .welcome-sub{font-size:14px;color:#c7e4ff;margin:0 auto 10px}
+#hes-welcome .welcome-copy{font-size:14px;line-height:2;color:#dcecff;margin:0 auto}
+#hes-welcome .welcome-copy strong{color:#39caff}
+#hes-welcome .welcome-art{width:100%;height:auto;max-height:215px;display:block;margin:4px auto 10px;filter:drop-shadow(0 12px 24px rgba(0,100,255,.24))}
+#hes-welcome .welcome-start{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;border:1px solid rgba(179,226,255,.45);border-radius:18px;padding:14px;background:linear-gradient(110deg,#087dff,#12c5f4 52%,#1262e9);color:#fff;font:inherit;font-weight:900;font-size:17px;box-shadow:0 10px 28px rgba(0,111,255,.4)}
+#hes-welcome .welcome-arrow{font-size:24px}
+#hes-welcome .welcome-dots{display:flex;justify-content:center;gap:9px;margin:12px}
+#hes-welcome .welcome-dots i{width:7px;height:7px;border-radius:50%;background:#168cff}
+#hes-welcome .welcome-features{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 8px;border:1px solid rgba(93,169,255,.22);border-radius:20px;background:rgba(7,35,82,.48)}
+#hes-welcome .welcome-feature{display:grid;justify-items:center;gap:6px;color:#c9e2ff;font-size:11px}
+#hes-welcome .welcome-feature svg{width:24px;height:24px;stroke:#21c9ff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#hes-welcome .welcome-note{display:block;color:#86aeda;font-size:10px;margin-top:12px}
+@media(max-height:740px){#hes-welcome .welcome-card{padding:12px 16px}#hes-welcome .welcome-logo{width:72px;height:72px}#hes-welcome h1{font-size:24px}#hes-welcome .welcome-art{max-height:145px;margin:0 auto 6px}#hes-welcome .welcome-dots{margin:7px}}
+";document.head.appendChild(style);const el=document.createElement('div');el.id='hes-welcome';el.innerHTML="<div class=\"welcome-card\"><img class=\"welcome-logo\" src=\"./icon.svg?v=5\" alt=\"لوگوی حسابینو\"><h1>حسابینو</h1><div class=\"welcome-sub\">مدیریت هوشمند مالی</div><p class=\"welcome-copy\">به <strong>حسابینو</strong> خوش آمدید</p><svg class=\"welcome-art\" viewBox=\"0 0 360 205\" role=\"img\" aria-label=\"کیف پول، سکه و نمودار رشد مالی\"><defs><linearGradient id=\"wa\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop stop-color=\"#b9edff\"/><stop offset=\".45\" stop-color=\"#168bff\"/><stop offset=\"1\" stop-color=\"#073cba\"/></linearGradient><linearGradient id=\"wb\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop stop-color=\"#176ee8\"/><stop offset=\"1\" stop-color=\"#061c55\"/></linearGradient></defs><ellipse cx=\"180\" cy=\"181\" rx=\"157\" ry=\"13\" fill=\"none\" stroke=\"#168bff\" stroke-width=\"2\"/><ellipse cx=\"180\" cy=\"181\" rx=\"132\" ry=\"7\" fill=\"none\" stroke=\"#42d9ff\"/><g stroke=\"#a9eaff\" stroke-width=\"2\"><path d=\"M206 75l18-15 17 10v83h-35z\" fill=\"url(#wb)\"/><path d=\"M250 96l18-20 18 7v70h-36z\" fill=\"url(#wb)\"/><path d=\"M294 119l17-26 17 5v55h-34z\" fill=\"url(#wb)\"/></g><g><rect x=\"76\" y=\"76\" width=\"151\" height=\"91\" rx=\"18\" fill=\"url(#wb)\" stroke=\"#9fe7ff\" stroke-width=\"3\"/><path d=\"M94 79V63q0-12 12-12h92q13 0 13 13v13\" fill=\"#0b347d\" stroke=\"#8bdcff\" stroke-width=\"3\"/><rect x=\"187\" y=\"103\" width=\"57\" height=\"38\" rx=\"12\" fill=\"#0b4eb4\" stroke=\"#a8eaff\" stroke-width=\"3\"/><circle cx=\"200\" cy=\"122\" r=\"6\" fill=\"#d8f8ff\"/></g><g fill=\"url(#wa)\" stroke=\"#d7f6ff\" stroke-width=\"2\"><ellipse cx=\"51\" cy=\"137\" rx=\"22\" ry=\"8\"/><path d=\"M29 137v29q22 15 44 0v-29q-22 14-44 0z\"/><ellipse cx=\"51\" cy=\"166\" rx=\"22\" ry=\"8\"/><ellipse cx=\"98\" cy=\"154\" rx=\"17\" ry=\"6\"/><path d=\"M81 154v19q17 11 34 0v-19q-17 10-34 0z\"/><ellipse cx=\"98\" cy=\"173\" rx=\"17\" ry=\"6\"/></g><path d=\"M226 81c31-5 50-25 73-53l-18 1m18-1-7 23\" fill=\"none\" stroke=\"#20d9ff\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg><button type=\"button\" class=\"welcome-start\" id=\"hes-welcome-start\"><span>شروع کنیم</span><span class=\"welcome-arrow\">‹</span></button><div class=\"welcome-dots\"><i></i><i></i><i></i></div><div class=\"welcome-features\"><div class=\"welcome-feature\"><svg viewBox=\"0 0 24 24\"><path d=\"M3 20h18M6 17v-5h3v5m3 0V7h3v10m3 0V3h3v14\"/></svg><span>گزارش‌های پیشرفته</span></div><div class=\"welcome-feature\"><svg viewBox=\"0 0 24 24\"><path d=\"M13 2L4 14h7l-1 8 10-13h-7z\"/></svg><span>سریع و هوشمند</span></div><div class=\"welcome-feature\"><svg viewBox=\"0 0 24 24\"><path d=\"M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z\"/><path d=\"m9 12 2 2 4-4\"/></svg><span>امن و مطمئن</span></div></div><small class=\"welcome-note\">اطلاعات مالی شما روی همین دستگاه نگهداری می‌شود</small></div>";document.body.appendChild(el);el.querySelector('#hes-welcome-start').addEventListener('click',()=>{S.welcomeSeenV=5;save();el.classList.add('out');setTimeout(()=>{el.remove();style.remove()},320)});}catch(_){}})();
 </script>
 <script src="./home-redesign.js?v=6"></script>
 <script src="./vpn-isolation.js?v=1"></script>
@@ -1141,7 +1198,8 @@ try{
 <script src="./finance-upgrades.js?v=3"></script>
 <script src="./telegram-ledger.js?v=13"></script>
 <script src="./finance-intelligence.js?v=3"></script>
-<script src="./hesabino-ai.js?v=1"></script>\n<script src="./premium-visual-v2.js?v=1"></script>
+<script src="./hesabino-ai.js?v=1"></script>
+<script src="./premium-visual-v2.js?v=1"></script>
 <script src="./premium-budget.js?v=1"></script>
 <script src="./premium-transactions.js?v=2"></script>
 <script src="./premium-livx-dashboard.js?v=6"></script>
@@ -1258,12 +1316,11 @@ const reloadOnce=()=>{
 const install=async()=>{
  try{
   const reg=await navigator.serviceWorker.register('./sw-v132.js',{scope:'./',updateViaCache:'none'});
-  if(reg.waiting)reg.waiting.postMessage('skip');
-  if(!navigator.serviceWorker.controller){
-   navigator.serviceWorker.addEventListener('controllerchange',reloadOnce,{once:true});
-  }else if(!navigator.serviceWorker.controller.scriptURL.endsWith('/sw-v132.js')){
+  // Attach the controller listener before requesting activation to avoid a race.
+  if(!navigator.serviceWorker.controller || !navigator.serviceWorker.controller.scriptURL.endsWith('/sw-v132.js')){
    navigator.serviceWorker.addEventListener('controllerchange',reloadOnce,{once:true});
   }
+  if(reg.waiting)reg.waiting.postMessage('skip');
   await reg.update().catch(()=>{});
  }catch(_){}
 };
