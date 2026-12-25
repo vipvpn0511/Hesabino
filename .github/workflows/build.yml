@@ -86,7 +86,8 @@ jobs:
           mkdir -p www/bank-logos
           cp bank-logos/*.svg www/bank-logos/
           cp offline-banking.js www/offline-banking.js
-          cp sw.js www/sw.js
+          cp sw-v132.js www/sw-v132.js
+          cp sw-v132.js www/sw.js
 
       - name: Validate JavaScript assets
         run: |
@@ -105,6 +106,7 @@ jobs:
           node --check finance-calendar.js
           node --check telegram-ledger.js
           node --check offline-banking.js
+          node --check sw-v132.js
           node --check tools/gen-icons.js
           node --input-type=module --check < cloud/telegram-worker/src/index.js
           python3 - <<'PY'
