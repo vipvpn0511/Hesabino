@@ -1261,6 +1261,9 @@ const install=async()=>{
  }catch(_){}
 };
 if(document.readyState==='complete')install();else window.addEventListener('load',install,{once:true});
+// Expose the private renderer to the separately loaded home redesign.
+window.__hesabinoGetRender=()=>render;
+window.__hesabinoSetRender=fn=>{render=fn;};
 })();
 </script>
 <script src="./hesabino-home-v3.js?v=1"></script>
