@@ -1,0 +1,118 @@
+name: Build Hesabino Preview APK
+
+on:
+  push:
+    branches:
+      - "build/test-apk-preview"
+
+permissions:
+  contents: read
+
+jobs:
+  preview-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Prepare latest web interface and styles
+        shell: bash
+        run: |
+          mkdir -p www
+          cp index.html www/index.html
+          cp icon.svg www/icon.svg
+          cp manifest.json www/manifest.json
+          cp *.css www/
+          cp home-redesign.js www/home-redesign.js
+          cp vpn-isolation.js www/vpn-isolation.js
+          cp smart-center.js www/smart-center.js
+          cp finance-upgrades.js www/finance-upgrades.js
+          cp finance-intelligence.js www/finance-intelligence.js
+          cp hesabino-ai.js www/hesabino-ai.js
+          cp premium-budget.js www/premium-budget.js
+          cp premium-transactions.js www/premium-transactions.js
+          cp premium-livx-dashboard.js www/premium-livx-dashboard.js
+          cp premium-business-tools.js www/premium-business-tools.js
+          cp finance-calendar.js www/finance-calendar.js
+          cp quick-actions.js www/quick-actions.js
+          cp hesabino-storage.js www/hesabino-storage.js
+          cp telegram-ledger.js www/telegram-ledger.js
+          mkdir -p www/bank-logos
+          cp bank-logos/*.svg www/bank-logos/
+          cp offline-banking.js www/offline-banking.js
+          cp sw.js www/sw.js
+
+      - name: Validate assets and smoke tests
+        run: |
+          test -s www/index.html
+          test -s www/hesabino-rebuild.css
+          test -s www/premium-redesign.css
+          test -s www/premium-visual-v2.css
+          npm run test:smoke
+          node --check home-redesign.js
+          node --check hesabino-storage.js
+          node --check finance-upgrades.js
+          node --check finance-intelligence.js
+          node --check hesabino-ai.js
+          node --check premium-budget.js
+          node --check premium-transactions.js
+          node --check premium-livx-dashboard.js
+          node --check premium-business-tools.js
+          node --check finance-calendar.js
+          node --check telegram-ledger.js
+          node --check offline-banking.js
+
+      - name: Sync Capacitor
+        run: npx cap sync android
+
+      - name: Register native SMS plugin
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          p = 'android/app/src/main/assets/capacitor.plugins.json'
+          try:
+              with open(p, encoding='utf-8') as f:
+                  plugins = json.load(f)
+          except (FileNotFoundError, json.JSONDecodeError):
+              plugins = []
+          entry = {
+              "pkg": "hesabino-native-sms",
+              "classpath": "com.mobaileali.hesabino.SmsSyncPlugin"
+          }
+          plugins = [x for x in plugins if x.get("classpath") != entry["classpath"]]
+          plugins.append(entry)
+          with open(p, 'w', encoding='utf-8') as f:
+              json.dump(plugins, f, ensure_ascii=False, indent=2)
+          PY
+
+      - name: Build standalone debug APK
+        run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+
+      - name: Verify APK package identity
+        run: |
+          test -s android/app/build/outputs/apk/debug/app-debug.apk
+          echo "Preview applicationId: com.mobaileali.hesabino.preview.test"
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: hesabino-preview-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
