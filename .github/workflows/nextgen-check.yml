@@ -1,5 +1,11 @@
 name: Hesabino NextGen checks
 on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'nextgen/**'
+      - '.github/workflows/nextgen-check.yml'
   push:
     branches:
       - nextgen/hesabino-finance-platform
