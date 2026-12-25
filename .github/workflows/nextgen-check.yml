@@ -1,0 +1,45 @@
+name: Hesabino NextGen checks
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'nextgen/**'
+      - '.github/workflows/nextgen-check.yml'
+  push:
+    branches:
+      - nextgen/hesabino-finance-platform
+    paths:
+      - 'nextgen/**'
+      - '.github/workflows/nextgen-check.yml'
+  workflow_dispatch:
+jobs:
+  browser-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Validate JavaScript syntax
+        run: node --check nextgen/app.js
+      - name: Install browser test runner
+        run: npm install --no-save playwright
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Start preview server
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 >/tmp/hesabino-nextgen-server.log 2>&1 &
+          echo $! >/tmp/hesabino-nextgen-server.pid
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/nextgen/ >/dev/null && exit 0; sleep 1; done
+          cat /tmp/hesabino-nextgen-server.log
+          exit 1
+      - name: Run real-browser smoke test
+        run: node nextgen/tests/smoke.cjs
+      - name: Upload browser screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hesabino-nextgen-browser-proof
+          path: nextgen-smoke-mobile.png
+          if-no-files-found: ignore
