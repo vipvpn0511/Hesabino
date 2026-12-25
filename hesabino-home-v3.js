@@ -1,4 +1,4 @@
-/* Hesabino V3: genuine home-screen composition refresh.
+/* Hesabino V3.1: genuine home-screen composition refresh.
    Keeps the existing finance state/actions; rebuilds only the home presentation. */
 (()=>{'use strict';
 if(typeof render!=='function'||!document.querySelector('#app'))return;
