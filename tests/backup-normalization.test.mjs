@@ -60,3 +60,11 @@ test('missing or malformed legacy dates receive the current local app date fallb
   const result = normalize({ transactions: [{ type: 'income', amount: 1000, date: 'bad-date' }] });
   assert.equal(result.tx[0].d, '2026-12-25');
 });
+
+test('coworker ledger rows retain their category and unknown types are rejected', async () => {
+  const normalize = await getNormalizer();
+  const coworker = normalize({ transactions: [{ type: 'coworker', amount: 45000, date: '2026-12-22', title: 'سهم همکار' }] });
+  assert.equal(coworker.tx[0].k, 'col');
+  assert.throws(() => normalize({ transactions: [{ type: 'transfer', amount: 100000, date: '2026-12-22' }] }), /unsupported_transaction_type/);
+  assert.throws(() => normalize({ tx: [{ amount: 100000, date: '2026-12-22' }] }), /unsupported_transaction_type/);
+});
