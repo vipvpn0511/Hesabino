@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101b32">
+<meta name="description" content="حسابینو؛ مدیریت مالی شخصی و کسب‌وکار با تجربه‌ای دقیق، آرام و حرفه‌ای.">
+<title>حسابینو | مدیریت مالی هوشمند</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./brand.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="#" aria-label="حسابینو">
+      <img src="./brand.svg" alt="" class="brand-mark">
+      <span><b>حسابینو</b><small>مدیریت مالی هوشمند</small></span>
+    </a>
+    <div class="workspace-label">فضای کاری</div>
+    <nav class="side-nav" aria-label="ناوبری اصلی">
+      <button class="nav-link active" data-page="home"><i>⌂</i><span>نمای کلی</span></button>
+      <button class="nav-link" data-page="transactions"><i>⇄</i><span>تراکنش‌ها</span></button>
+      <button class="nav-link" data-page="accounts"><i>▤</i><span>حساب‌های من</span></button>
+      <button class="nav-link" data-page="debts"><i>↗</i><span>طلب و بدهی</span></button>
+      <button class="nav-link" data-page="plans"><i>◷</i><span>اقساط و سررسید</span></button>
+      <button class="nav-link" data-page="budget"><i>◉</i><span>بودجه و هدف‌ها</span></button>
+      <button class="nav-link" data-page="calendar"><i>▦</i><span>تقویم مالی</span></button>
+      <button class="nav-link" data-page="reports"><i>▥</i><span>گزارش‌ها</span></button>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="privacy-card"><span class="privacy-icon">◈</span><div><b>اطلاعات مالی، خصوصی</b><small>داده‌ها روی همین دستگاه می‌مانند.</small></div></div>
+      <button class="nav-link" data-page="settings"><i>⚙</i><span>تنظیمات</span></button>
+      <div class="profile-row"><div class="avatar">ع</div><div><b>فضای شخصی</b><small>حساب محلی</small></div><span class="online-dot"></span></div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div class="mobile-brand"><img src="./brand.svg" alt=""><b>حسابینو</b></div>
+      <div class="breadcrumb"><span>فضای مالی</span><strong id="page-title">نمای کلی</strong></div>
+      <div class="top-actions">
+        <span class="today-chip" id="today-label"></span>
+        <button class="icon-button" id="theme-toggle" aria-label="تغییر پوسته" title="تغییر پوسته">☼</button>
+        <button class="icon-button notification-button" id="alerts-button" aria-label="یادآورها" title="یادآورها">♧<em id="alert-count"></em></button>
+        <button class="primary-button compact" id="top-add">＋ ثبت جدید</button>
+      </div>
+    </header>
+
+    <section class="page active" id="page-home">
+      <div class="welcome-row"><div><p class="eyebrow">داشبورد مالی شما</p><h1>آرامش مالی از <span>شفافیت</span> شروع می‌شود.</h1><p class="muted">همه چیز را یک‌جا ببین؛ تصمیم‌های بهتر، با تصویر روشن‌تر.</p></div><div class="welcome-mark">✳</div></div>
+      <div class="overview-grid">
+        <article class="balance-card">
+          <div class="balance-top"><span class="balance-label"><i class="live-dot"></i> مجموع دارایی نقدی</span><button class="ghost-light" id="balance-visibility" aria-label="نمایش یا مخفی کردن موجودی">◉</button></div>
+          <div class="balance-value" id="total-balance">۰ <small>تومان</small></div>
+          <div class="balance-foot"><span id="balance-note">از حساب‌های ثبت‌شده شما</span><span class="balance-trend">● محاسبه بر اساس تراکنش‌ها</span></div>
+          <div class="balance-decoration"></div>
+          <div class="balance-mini"><div><small>درآمد این ماه</small><b class="positive" id="month-income">۰ تومان</b></div><div><small>هزینه این ماه</small><b class="negative" id="month-expense">۰ تومان</b></div><div><small>خالص ماه</small><b id="month-net">۰ تومان</b></div></div>
+        </article>
+        <article class="insight-card">
+          <div class="insight-head"><span class="insight-icon">✧</span><span class="eyebrow">دیدبان مالی</span><span class="soft-pill">هوشمند</span></div>
+          <h3 id="insight-title">تصویر مالی‌ات را بساز</h3>
+          <p id="insight-text">با ثبت اولین درآمد یا هزینه، خلاصه و تحلیل مالی اینجا نمایش داده می‌شود.</p>
+          <button class="text-button" data-go="reports">مشاهده تحلیل‌ها <span>←</span></button>
+          <div class="insight-orbit"></div>
+        </article>
+      </div>
+
+      <div class="section-heading"><div><h2>دسترسی سریع</h2><p>کارهای پرتکرار، بدون پیچیدگی</p></div><button class="text-button" data-page="transactions">همه تراکنش‌ها ←</button></div>
+      <div class="quick-grid">
+        <button class="quick-card income" data-action="income"><span class="quick-icon">↙</span><b>ثبت درآمد</b><small>ورودی جدید</small></button>
+        <button class="quick-card expense" data-action="expense"><span class="quick-icon">↗</span><b>ثبت هزینه</b><small>خروجی جدید</small></button>
+        <button class="quick-card transfer" data-action="transfer"><span class="quick-icon">⇄</span><b>انتقال وجه</b><small>بین حساب‌ها</small></button>
+        <button class="quick-card debt" data-action="debt"><span class="quick-icon">◌</span><b>طلب یا بدهی</b><small>ثبت و پیگیری</small></button>
+      </div>
+
+      <div class="dashboard-columns">
+        <section class="panel chart-panel">
+          <div class="section-heading inside"><div><h2>جریان نقدی</h2><p>مقایسه درآمد و هزینه در ماه جاری</p></div><span class="period-label">ماه جاری</span></div>
+          <div class="chart-legend"><span><i class="legend-income"></i> درآمد</span><span><i class="legend-expense"></i> هزینه</span></div>
+          <div class="chart-area" id="cashflow-chart"><div class="chart-empty">برای نمایش نمودار، تراکنش ثبت کنید.</div></div>
+        </section>
+        <section class="panel accounts-panel">
+          <div class="section-heading inside"><div><h2>حساب‌های من</h2><p>موجودی به تفکیک حساب</p></div><button class="text-button" data-page="accounts">مدیریت ←</button></div>
+          <div id="home-accounts" class="home-account-list"><div class="empty-state compact-empty">هنوز حسابی اضافه نشده است.</div></div>
+          <button class="outline-button full-button" data-action="account">＋ افزودن حساب جدید</button>
+        </section>
+      </div>
+
+      <section class="panel transactions-panel">
+        <div class="section-heading inside"><div><h2>آخرین تراکنش‌ها</h2><p>مرور سریع فعالیت‌های مالی</p></div><button class="text-button" data-page="transactions">مشاهده همه ←</button></div>
+        <div class="table-wrap"><table><thead><tr><th>شرح تراکنش</th><th>دسته‌بندی</th><th>تاریخ</th><th>مبلغ</th></tr></thead><tbody id="recent-transactions"><tr><td colspan="4" class="table-empty">هنوز تراکنشی ثبت نشده است.</td></tr></tbody></table></div>
+      </section>
+    </section>
+
+    <section class="page" id="page-transactions">
+      <div class="page-intro"><div><p class="eyebrow">دفتر مالی</p><h1>تراکنش‌ها</h1><p class="muted">تمام ورودی‌ها، خروجی‌ها و جابه‌جایی‌های مالی در یک دفتر مرتب.</p></div><button class="primary-button" data-action="income">＋ ثبت تراکنش</button></div>
+      <div class="filter-row"><div class="segmented" id="transaction-filter"><button class="selected" data-filter="all">همه</button><button data-filter="income">درآمد</button><button data-filter="expense">هزینه</button><button data-filter="transfer">انتقال</button></div><input class="search-input" id="transaction-search" placeholder="جست‌وجو در تراکنش‌ها…" aria-label="جست‌وجو"></div>
+      <section class="panel"><div class="table-wrap"><table><thead><tr><th>شرح</th><th>نوع</th><th>حساب</th><th>تاریخ و ساعت</th><th>مبلغ</th><th></th></tr></thead><tbody id="all-transactions"><tr><td colspan="6" class="table-empty">هنوز تراکنشی ثبت نشده است.</td></tr></tbody></table></div></section>
+    </section>
+
+    <section class="page" id="page-accounts">
+      <div class="page-intro"><div><p class="eyebrow">دارایی و نقدینگی</p><h1>حساب‌های من</h1><p class="muted">حساب‌های شخصی، کاری، نقدی و کارت‌های بانکی را جداگانه مدیریت کن.</p></div><button class="primary-button" data-action="account">＋ حساب جدید</button></div>
+      <div class="summary-strip" id="accounts-summary"></div><div class="account-grid" id="accounts-grid"><div class="empty-state">برای شروع، اولین حساب خود را بسازید.</div></div>
+    </section>
+
+    <section class="page" id="page-debts">
+      <div class="page-intro"><div><p class="eyebrow">تعهدات و مطالبات</p><h1>طلب و بدهی</h1><p class="muted">مانده هر شخص، پرداخت‌های جزئی و تاریخ پیگیری را شفاف نگه دار.</p></div><button class="primary-button" data-action="debt">＋ ثبت مورد جدید</button></div>
+      <div class="summary-strip" id="debts-summary"></div><section class="panel"><div class="table-wrap"><table><thead><tr><th>شخص / عنوان</th><th>نوع</th><th>مبلغ کل</th><th>پرداخت‌شده</th><th>مانده</th><th>سررسید</th><th>عملیات</th></tr></thead><tbody id="debts-table"><tr><td colspan="7" class="table-empty">موردی ثبت نشده است.</td></tr></tbody></table></div></section>
+    </section>
+
+    <section class="page" id="page-plans">
+      <div class="page-intro"><div><p class="eyebrow">برنامه‌ریزی تعهدات</p><h1>اقساط و سررسیدها</h1><p class="muted">قسط‌ها، چک‌ها و پرداخت‌های پیش‌رو را از قلم نینداز.</p></div><button class="primary-button" data-action="installment">＋ افزودن قسط</button></div>
+      <div class="summary-strip" id="plans-summary"></div><div class="two-panels"><section class="panel"><div class="section-heading inside"><div><h2>اقساط</h2><p>برنامه پرداخت و مانده</p></div></div><div id="installments-list" class="stack-list"><div class="empty-state compact-empty">قسطی ثبت نشده است.</div></div></section><section class="panel"><div class="section-heading inside"><div><h2>چک‌ها</h2><p>دریافتی و پرداختی</p></div><button class="text-button" data-action="check">＋ ثبت چک</button></div><div id="checks-list" class="stack-list"><div class="empty-state compact-empty">چکی ثبت نشده است.</div></div></section></div>
+    </section>
+
+    <section class="page" id="page-budget">
+      <div class="page-intro"><div><p class="eyebrow">هدف‌گذاری مالی</p><h1>بودجه و هدف‌ها</h1><p class="muted">برای هزینه‌ها سقف بگذار و برای خواسته‌هایت قدم‌به‌قدم پس‌انداز کن.</p></div><button class="primary-button" data-action="budget">＋ بودجه جدید</button></div>
+      <div class="two-panels"><section class="panel"><div class="section-heading inside"><div><h2>بودجه‌های ماهانه</h2><p>مصرف‌شده در برابر سقف تعیین‌شده</p></div></div><div id="budgets-list" class="stack-list"><div class="empty-state compact-empty">هنوز بودجه‌ای تعریف نشده است.</div></div></section><section class="panel"><div class="section-heading inside"><div><h2>هدف‌های پس‌انداز</h2><p>پیشرفت تا رسیدن به هدف</p></div><button class="text-button" data-action="goal">＋ هدف</button></div><div id="goals-list" class="stack-list"><div class="empty-state compact-empty">هدف پس‌اندازی ثبت نشده است.</div></div></section></div>
+    </section>
+
+    <section class="page" id="page-calendar">
+      <div class="page-intro"><div><p class="eyebrow">زمان‌بندی مالی</p><h1>تقویم مالی</h1><p class="muted">روزهای دارای تراکنش و سررسید را در نمای ماهانه ببین.</p></div><div class="calendar-controls"><button class="icon-button" id="cal-prev">›</button><b id="calendar-month"></b><button class="icon-button" id="cal-next">‹</button></div></div>
+      <section class="panel calendar-panel"><div class="calendar-weekdays"><span>ش</span><span>ی</span><span>د</span><span>س</span><span>چ</span><span>پ</span><span>ج</span></div><div class="calendar-grid" id="calendar-grid"></div><div class="calendar-legend"><span><i class="legend-income"></i> درآمد</span><span><i class="legend-expense"></i> هزینه</span><span><i class="legend-due"></i> سررسید</span></div></section>
+      <section class="panel day-detail"><div class="section-heading inside"><div><h2 id="selected-day-title">جزئیات روز</h2><p>فعالیت‌های مالی این تاریخ</p></div></div><div id="selected-day-items" class="stack-list"><div class="empty-state compact-empty">روزی را از تقویم انتخاب کنید.</div></div></section>
+    </section>
+
+    <section class="page" id="page-reports">
+      <div class="page-intro"><div><p class="eyebrow">تصویر بزرگ‌تر</p><h1>گزارش‌ها و تحلیل</h1><p class="muted">الگوی درآمد و هزینه را از روی داده‌های واقعی خودت بررسی کن.</p></div><button class="outline-button" id="export-csv">خروجی CSV</button></div>
+      <div class="summary-strip" id="reports-summary"></div><div class="two-panels"><section class="panel"><div class="section-heading inside"><div><h2>ترکیب هزینه‌ها</h2><p>بر اساس دسته‌بندی این ماه</p></div></div><div id="category-breakdown" class="stack-list"><div class="empty-state compact-empty">داده کافی برای تحلیل وجود ندارد.</div></div></section><section class="panel"><div class="section-heading inside"><div><h2>جمع‌بندی هوشمند</h2><p>تحلیل محلی؛ بدون ارسال اطلاعات مالی</p></div></div><div id="smart-summary" class="analysis-copy">با ثبت چند تراکنش، الگوهای مالی اینجا نمایش داده می‌شوند.</div></section></div>
+    </section>
+
+    <section class="page" id="page-settings">
+      <div class="page-intro"><div><p class="eyebrow">کنترل و امنیت</p><h1>تنظیمات</h1><p class="muted">ظاهر برنامه، پشتیبان‌گیری و مدیریت اطلاعات.</p></div></div>
+      <div class="settings-grid"><section class="panel settings-panel"><h2>ظاهر برنامه</h2><div class="setting-row"><div><b>پوسته نمایش</b><small>روشن یا تاریک</small></div><div class="segmented"><button data-theme-choice="light">روشن</button><button data-theme-choice="dark">تاریک</button><button data-theme-choice="system" class="selected">خودکار</button></div></div><div class="setting-row"><div><b>واحد پول</b><small>واحد اصلی محاسبات</small></div><select id="currency-select"><option value="تومان">تومان</option><option value="ریال">ریال</option></select></div></section>
+      <section class="panel settings-panel"><h2>پشتیبان‌گیری و بازیابی</h2><p class="muted">یک فایل رمزنگاری‌نشده JSON از اطلاعات خود دریافت کنید و در جای امن نگه دارید.</p><div class="backup-actions"><button class="primary-button" id="backup-export">↓ دریافت نسخه پشتیبان</button><label class="outline-button file-button">↑ بازیابی از فایل<input type="file" id="backup-import" accept="application/json,.json" hidden></label></div><p class="tiny-note">قبل از بازیابی، یک نسخه پشتیبان از اطلاعات فعلی بگیرید. بازیابی، داده‌های فعلی را جایگزین می‌کند.</p></section>
+      <section class="panel settings-panel"><h2>ابزارهای تکمیلی</h2><div class="setting-row"><div><b>گاوصندوق دارایی</b><small>ثبت ارزش طلا، ارز و دارایی‌های دیگر</small></div><button class="outline-button" data-action="asset">＋ افزودن دارایی</button></div><div class="setting-row"><div><b>فروش و خدمات</b><small>ثبت فروش، هزینه و سود خالص خدمات</small></div><button class="outline-button" data-action="service">＋ ثبت فروش</button></div><div class="setting-row"><div><b>همکاران</b><small>ثبت سهم و تسویه با همکار</small></div><button class="outline-button" data-action="partner">＋ همکار</button></div></section></div>
+      <div class="danger-zone"><b>مدیریت اطلاعات محلی</b><p>پاک‌کردن داده‌ها برگشت‌پذیر نیست. فقط در صورت داشتن نسخه پشتیبان ادامه دهید.</p><button class="danger-button" id="clear-data">پاک‌کردن کامل اطلاعات این دستگاه</button></div>
+      <footer class="app-footer">حسابینو · نسخه آزمایشی نسل جدید · داده‌ها به‌صورت محلی ذخیره می‌شوند.</footer>
+    </section>
+
+    <nav class="mobile-nav" aria-label="ناوبری موبایل">
+      <button class="active" data-page="home"><i>⌂</i><span>خانه</span></button><button data-page="transactions"><i>⇄</i><span>تراکنش</span></button><button class="mobile-add" id="mobile-add" aria-label="ثبت جدید">＋</button><button data-page="accounts"><i>▤</i><span>حساب‌ها</span></button><button data-page="settings"><i>⚙</i><span>تنظیمات</span></button>
+    </nav>
+  </main>
+</div>
+
+<div class="modal-backdrop" id="modal-backdrop" aria-hidden="true"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-head"><div><p class="eyebrow">ثبت اطلاعات</p><h2 id="modal-title">ثبت جدید</h2></div><button class="icon-button" id="modal-close" aria-label="بستن">×</button></div><form id="entry-form"><div id="form-fields"></div><div class="form-error" id="form-error" role="alert"></div><div class="modal-actions"><button type="button" class="outline-button" id="modal-cancel">انصراف</button><button type="submit" class="primary-button">ذخیره اطلاعات</button></div></form></section></div>
+<div class="toast-region" id="toast-region" aria-live="polite"></div>
+<script src="./app.js" defer></script>
+</body></html>
