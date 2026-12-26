@@ -50,6 +50,12 @@
       </div>
     </header>
 
+    <section class="market-strip" aria-label="قیمت‌های بازار">
+      <div class="market-strip-head"><div><span class="market-live-dot"></span><b>نبض بازار</b><small>قیمت‌های بازار آزاد</small></div><span id="market-updated" class="market-updated">در حال دریافت قیمت…</span></div>
+      <div class="market-cards" id="market-cards"><div class="market-loading">دریافت قیمت دلار و طلای ۱۸ عیار…</div></div>
+      <a class="market-source" href="https://nerkhara.com/" target="_blank" rel="noopener">منبع قیمت‌ها: نرخ‌آرا ↗</a>
+    </section>
+
     <section class="page active" id="page-home">
       <div class="welcome-row"><div><p class="eyebrow">داشبورد مالی شما</p><h1>آرامش مالی از <span>شفافیت</span> شروع می‌شود.</h1><p class="muted">همه چیز را یک‌جا ببین؛ تصمیم‌های بهتر، با تصویر روشن‌تر.</p></div><div class="welcome-mark">✳</div></div>
       <div class="overview-grid">
@@ -84,14 +90,14 @@
 
       <section class="panel transactions-panel">
         <div class="section-heading inside"><div><h2>آخرین تراکنش‌ها</h2><p>مرور سریع فعالیت‌های مالی</p></div><button class="text-button" data-page="transactions">مشاهده همه ←</button></div>
-        <div class="table-wrap"><table><thead><tr><th>شرح تراکنش</th><th>دسته‌بندی</th><th>تاریخ</th><th>مبلغ</th></tr></thead><tbody id="recent-transactions"><tr><td colspan="4" class="table-empty">هنوز تراکنشی ثبت نشده است.</td></tr></tbody></table></div>
+        <div id="recent-transactions" class="transaction-feed"><div class="empty-state compact-empty">هنوز تراکنشی ثبت نشده است.</div></div>
       </section>
     </section>
 
     <section class="page" id="page-transactions">
       <div class="page-intro"><div><p class="eyebrow">دفتر مالی</p><h1>تراکنش‌ها</h1><p class="muted">تمام ورودی‌ها، خروجی‌ها و جابه‌جایی‌های مالی در یک دفتر مرتب.</p></div><button class="primary-button" data-action="income">＋ ثبت تراکنش</button></div>
       <div class="filter-row"><div class="segmented" id="transaction-filter"><button class="selected" data-filter="all">همه</button><button data-filter="income">درآمد</button><button data-filter="expense">هزینه</button><button data-filter="transfer">انتقال</button></div><input class="search-input" id="transaction-search" placeholder="جست‌وجو در تراکنش‌ها…" aria-label="جست‌وجو"></div>
-      <section class="panel"><div class="table-wrap"><table><thead><tr><th>شرح</th><th>نوع</th><th>حساب</th><th>تاریخ و ساعت</th><th>مبلغ</th><th></th></tr></thead><tbody id="all-transactions"><tr><td colspan="6" class="table-empty">هنوز تراکنشی ثبت نشده است.</td></tr></tbody></table></div></section>
+      <section class="panel transactions-feed-panel"><div id="all-transactions" class="transaction-feed"><div class="empty-state compact-empty">هنوز تراکنشی ثبت نشده است.</div></div></section>
     </section>
 
     <section class="page" id="page-accounts">
