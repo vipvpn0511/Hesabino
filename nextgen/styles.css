@@ -25,3 +25,29 @@
 .quick-icon{width:34px;height:34px;flex:none;border-radius:11px;display:grid;place-items:center;font-size:17px}.income-icon{background:var(--green-bg);color:var(--green)}.expense-icon{background:var(--red-bg);color:var(--red)}.transfer-icon{background:var(--blue-bg);color:var(--blue)}.debt-icon,.partner-icon{background:var(--gold-light);color:#a27c38}
 .quick-menu-note{font-size:8px;color:var(--muted);margin:14px 0 0;text-align:center}
 @media(max-width:820px){.quick-menu-backdrop{align-items:flex-end;padding:12px 12px calc(88px + env(safe-area-inset-bottom))}.quick-menu-panel{border-radius:23px 23px 18px 18px}.mobile-nav{justify-content:space-around}.mobile-nav button{min-width:50px}.mobile-nav .mobile-add{font-size:24px}}
+
+/* Dark theme contrast and component surfaces */
+:root[data-theme=dark] .insight-card{background:linear-gradient(145deg,#202b3d,#182335);border-color:#354257;color:var(--ink)}
+:root[data-theme=dark] .insight-card p{color:#b4c0d0}
+:root[data-theme=dark] .insight-icon{background:#4a402d;color:#f0d99e}
+:root[data-theme=dark] .insight-head .eyebrow{color:#e0c17a}
+:root[data-theme=dark] .soft-pill{background:#3a3428;color:#e0c17a}
+:root[data-theme=dark] .text-button{color:#e0c17a}
+:root[data-theme=dark] .eyebrow{color:#e0c17a}
+:root[data-theme=dark] .welcome-row h1 span{color:#e0c17a}
+:root[data-theme=dark] .welcome-mark{color:#e0c17a}
+:root[data-theme=dark] .mobile-nav button.active{color:#e0c17a}
+:root[data-theme=dark] .calendar-day.today .day-number{color:#e0c17a}
+:root[data-theme=dark] .danger-zone{border-color:#75434a;background:#38262d}
+:root[data-theme=dark] .field input::placeholder{color:#8492a7}
+:root[data-theme=dark] .segmented button.selected{box-shadow:0 2px 7px #0005}
+:root[data-theme=dark] .balance-card{box-shadow:0 17px 35px #0006}
+:root[data-theme=dark] .quick-card,.panel,.summary-tile,.account-card{box-shadow:0 5px 20px #0002}
+:root[data-theme=dark] .icon-button:hover,:root[data-theme=dark] .outline-button:hover{background:#263449}
+:root[data-theme=dark] .calendar-day.selected{background:#403925}
+:root[data-theme=dark] .progress-track{background:#29364a}
+:root[data-theme=dark] .chart-empty{background:#1b293d;color:#aab8ca}
+:root[data-theme=dark] .period-label{background:#1b293d}
+:root[data-theme=dark] .tag{background:#202d41;color:#bac6d6}
+:root[data-theme=dark] .mini-action{background:#202d41;color:#c0cada}
+:root[data-theme=dark] .search-input{background:var(--surface);color:var(--ink)}
